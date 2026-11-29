@@ -491,8 +491,44 @@
     if (box.hidden) return;
     if (!gloss) gloss = window.AIHLGloss.mount(box, glossText); else gloss.refresh();
   }
+  // 도식 도구 미리 보기(연습용, 저장하지 않음): 두 질문에 답하는 동안 4단계 도구를 써 볼 수 있다
+  ['text', 'sketch', 'upload'].forEach(function (k) {
+    $('pvTab-' + k).addEventListener('click', function () {
+      ['text', 'sketch', 'upload'].forEach(function (j) { $('pvTab-' + j).setAttribute('aria-selected', j === k ? 'true' : 'false'); $('pvPane-' + j).hidden = j !== k; });
+    });
+  });
+  var pvSeq = 0;
+  function pvDraw() {
+    var out = $('pvOut'), err = $('pvErr'), my = ++pvSeq; out.innerHTML = ''; err.textContent = '';
+    if (!RHM) { err.textContent = '도식 도구를 불러오지 못했습니다.'; return; }
+    RHM.renderText(norm($('pvText').value.split('\n')).join('\n') || $('pvText').value).then(function (r) {
+      if (r.errors && r.errors.length) { err.textContent = r.errors.join(' '); return; }
+      if (my !== pvSeq) return;
+      r.svg.removeAttribute('width'); r.svg.removeAttribute('height'); r.svg.classList.add('mc-svg'); out.innerHTML = ''; out.appendChild(r.svg);
+    }, function (e) { err.textContent = e.message; });
+  }
+  $('pvDraw').addEventListener('click', pvDraw);
+  $('mcPreview').addEventListener('toggle', function () { if (this.open && !$('pvOut').children.length) pvDraw(); });
+  $('pvOpen').addEventListener('click', function () {
+    if (!RHM) { alert('그림판 도구를 불러오지 못했습니다. 새로고침해 주세요.'); return; }
+    RHM.openSketch({ title: '연습용 그림판 — 저장되지 않습니다', help: '① 상자 글자를 두 번 눌러 이름을 바꿉니다. ② 사각형(2)·화살표(5)·글자(8)로 요소와 관계를 그려 봅니다. ③ 연습이 끝나면 [취소]나 [저장하고 닫기]를 누르세요. 연습용이라 저장되지 않아요.',
+      starter: function (lib) {
+        var n = ['동기', '경험', '성찰', '변화'], els = [];
+        n.forEach(function (t, i) {
+          els.push({ type: 'rectangle', id: 'p' + i, x: 200, y: 40 + i * 130, width: 240, height: 70, strokeColor: '#1e1e1e', strokeWidth: 2, roughness: 0, roundness: { type: 3 }, label: { text: t, fontSize: 20, fontFamily: 2 } });
+          if (i < n.length - 1) els.push({ type: 'arrow', x: 320, y: 112 + i * 130, width: 0, height: 56, points: [[0, 0], [0, 56]], strokeColor: '#1e1e1e', strokeWidth: 2, roughness: 0, start: { id: 'p' + i }, end: { id: 'p' + (i + 1) }, endArrowhead: 'arrow' });
+        });
+        return lib.convertToExcalidrawElements(els);
+      } });
+  });
+  $('pvFile').addEventListener('change', function () {
+    var f = this.files[0]; this.value = ''; if (!f || !/^image\//.test(f.type)) return;
+    var fr = new FileReader(); fr.onload = function () { $('pvImg').src = fr.result; $('pvImg').hidden = false; }; fr.readAsDataURL(f);
+  });
+
   function renderMC() {
     var isMC = !!STAGES[cur].mc, M = isMC ? MC() : {}, ph = M.phase || '';
+    $('mcPreview').hidden = !isMC || !!ph;
     renderGloss(isMC && !!ph);
     $('cpMap').hidden = !isMC || !ph;
     $('mcReview').hidden = !isMC || (ph !== 'review' && ph !== 'final');

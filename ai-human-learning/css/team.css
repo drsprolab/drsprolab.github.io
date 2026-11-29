@@ -153,3 +153,5 @@ html[data-theme="dark"]{--ph0:#8fb6e6;--ph1:#6cc5c0;--ph2:#e0b463;--ph3:#c3a2ec}
 .cp-pdf .tag{font-family:var(--f-mono);font-size:11px;padding:1px 6px;border-radius:4px;background:var(--gold);color:#fff;letter-spacing:.04em}
 html[data-theme="dark"] .cp-pdf{color:var(--paper)}
 .landing .cp-pdfs{justify-self:start}
+
+@media (max-width:760px){.cp-weeks{grid-template-columns:1fr}}

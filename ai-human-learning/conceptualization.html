@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" />
 <link rel="stylesheet" href="css/style.css?v=20261124" />
-<link rel="stylesheet" href="css/components.css?v=20261129" />
+<link rel="stylesheet" href="css/components.css?v=20261129b" />
 <link rel="stylesheet" href="css/report.css?v=20261129" />
 <link rel="stylesheet" href="css/glossary.css?v=20261129" />
 <style>
@@ -125,7 +125,9 @@ html[data-theme="dark"] .cp-pdf{color:var(--paper)}
 .cp-count{font-family:var(--f-mono)}
 .cp-count.ok{color:var(--good)}
 .cp-count.short{color:var(--danger);font-weight:600}
-@media (max-width:760px){.cp-flow,.cp-phases{grid-template-columns:repeat(4,minmax(0,1fr))}.cp-phases li{grid-column:span 2!important}.cp-weeks{grid-template-columns:1fr}}
+@media (max-width:900px){.cp-flow,.cp-phases{grid-template-columns:repeat(4,minmax(0,1fr))}.cp-phases li{grid-column:span 2!important}}
+@media (max-width:760px){.cp-weeks{grid-template-columns:1fr}}
+.cp-flow-item .t{overflow-wrap:anywhere}
 .cp-body{display:grid;grid-template-columns:minmax(0,1fr)}
 .cp-body.has-side{grid-template-columns:minmax(0,1fr) 340px}
 .cp-main{min-width:0}
@@ -167,6 +169,12 @@ html[data-theme="dark"] .cp-pdf{color:var(--paper)}
 .mc-extra summary{cursor:pointer;color:var(--muted)}
 .mc-seq{font:inherit;font-size:15px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);width:100%}
 .mc-go{margin-top:10px}
+.mc-preview{margin:0 22px 18px;padding:12px 16px;border:1px dashed var(--ph3);border-radius:10px;background:var(--paper)}
+.mc-preview summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.mc-preview summary b{color:var(--ph3);font-size:15px}
+.mc-preview summary span{font-size:13px;color:var(--muted)}
+.mc-preview[open] summary{margin-bottom:10px}
+@media (max-width:560px){.mc-preview{margin-inline:16px}}
 .mc-go .hint{font-size:13px;color:var(--muted)}
 .mc-review,.mc-final{margin:0 22px 18px;padding:16px;border:1px solid var(--ph3);border-radius:10px}
 .mc-review h3,.mc-final h3{margin:0 0 8px;font-size:16px;color:var(--ph3)}
@@ -220,6 +228,7 @@ html[data-theme="dark"] .cp-pdf{color:var(--paper)}
 .rh-sketch-canvas .excalidraw{position:absolute;inset:0}
 .rh-sketch-loading{margin:40px auto;text-align:center;color:#5a6573}
 .rh-sketch-loading.is-error{color:#c4241f;font-weight:600}
+@media (max-width:560px){.cp-flow,.cp-phases{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-phases li{grid-column:span 1!important}.cp-flow-item{min-height:0}.cp-flow-item .t{overflow-wrap:anywhere}.cp-flowwrap{padding:14px}.cp-pdfs .cp-pdf{font-size:13px}}
 @media (max-width:560px){.cp-steps{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.cp-steps li{scroll-snap-align:start}.cp-msg{max-width:100%}.cp-chat,.cp-input{padding-inline:16px}.cp-panel-head{padding-inline:16px}}
 </style>
 </head>
@@ -335,6 +344,33 @@ html[data-theme="dark"] .cp-pdf{color:var(--paper)}
             <button class="btn btn-primary" type="submit" id="cpSend">답하기</button>
           </div>
         </form>
+        <details class="mc-preview" id="mcPreview" hidden>
+          <summary><b>도식 도구 미리 보기</b> <span>두 질문에 답하면 쓰게 될 그림 그리기 도구를 미리 써 볼 수 있어요 (연습용 · 저장되지 않음)</span></summary>
+          <div class="mc-tabs" role="tablist">
+            <button type="button" role="tab" id="pvTab-text" aria-selected="true">① 글로 쓰면 도식으로</button>
+            <button type="button" role="tab" id="pvTab-sketch">② 그림판에서 그리기</button>
+            <button type="button" role="tab" id="pvTab-upload">③ 손그림 사진 올리기</button>
+          </div>
+          <div class="mc-pane" id="pvPane-text">
+            <p class="hint">한 줄에 하나씩 <code>개념 A → 개념 B : 관계</code>로 적고 [도식 그리기]를 누르면 아래처럼 그림이 그려집니다. 예시를 고쳐 보세요.</p>
+            <textarea id="pvText" rows="4">동기 → 경험 : 시작하게 한다
+경험 → 성찰 : 의미를 만든다
+성찰 → 변화 : 행동을 바꾼다
+관계 → 성찰 : 피드백을 준다</textarea>
+            <div class="mc-bar"><button type="button" class="btn btn-primary btn-sm" id="pvDraw">도식 그리기</button></div>
+            <p class="mc-err" id="pvErr" role="alert"></p>
+            <div class="mc-out" id="pvOut"></div>
+          </div>
+          <div class="mc-pane" id="pvPane-sketch" hidden>
+            <p class="hint">큰 그림판(Excalidraw)이 화면 전체로 열립니다. 상자 글자를 두 번 눌러 이름을 바꾸고, 위쪽 도구로 사각형·화살표·글자를 더해 그립니다. 연습용이라 [저장하고 닫기]를 눌러도 저장되지 않아요.</p>
+            <div class="mc-bar"><button type="button" class="btn btn-primary btn-sm" id="pvOpen">연습용 그림판 열어 보기</button></div>
+          </div>
+          <div class="mc-pane" id="pvPane-upload" hidden>
+            <p class="hint">종이에 그린 도식을 휴대폰으로 찍어 올리면 아래처럼 보입니다. 연습용이라 이 화면에만 잠깐 보여요.</p>
+            <div class="mc-bar"><label class="btn btn-primary btn-sm mc-file">사진 골라 보기<input type="file" id="pvFile" accept="image/*" hidden></label></div>
+            <img class="mc-img" id="pvImg" alt="올려 본 사진" hidden>
+          </div>
+        </details>
         <section class="cp-map" id="cpMap" hidden aria-labelledby="cpMapTitle">
           <h3 id="cpMapTitle">실제 학습이 일어나는 과정을 순서대로 작성해 보아요</h3>
           <p class="mc-note">편한 방법 하나를 고르세요. 연구 도움(Research help)과 같은 도식 도구입니다. 다 만들었으면 아래 [이 과정으로 도식 완성하기]를 누르세요.</p>
@@ -412,6 +448,6 @@ html[data-theme="dark"] .cp-pdf{color:var(--paper)}
 <script src="js/report.js?v=20261129e"></script>
 <script src="js/glossary.js?v=20261129"></script>
 <script src="js/glossary-ui.js?v=20261129"></script>
-<script src="js/concept.js?v=20261129j"></script>
+<script src="js/concept.js?v=20261129k"></script>
 </body>
 </html>
