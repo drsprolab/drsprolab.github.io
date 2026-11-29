@@ -5,7 +5,7 @@
  * Claude 중계: hrd-intro-backend/Concept.gs (HRD개론과 같은 웹앱). 요청 POST { harness, step, goal, question, guide, history, course }
  *   - 중계가 읽는 step·goal에 수업·주차·스캐폴딩 지침·앞 단계 답을 함께 넣는다(중계를 다시 배포하지 않아도 되도록).
  * 답은 이 브라우저(localStorage)에만 저장한다: aihl-w<주차>-s<단계>. 보낸 답은 고칠 수 없다.
- * 단계는 앞 단계를 마쳐야 열린다. 주소 끝에 ?all 을 붙이면 모든 단계가 열린다(교수자 미리보기). */
+ * 어느 단계든 카드를 누르면 그 단계 질문으로 바로 가서 시작한다(순서대로 하기를 권함). */
 (function () {
   'use strict';
   var ASK_URL = 'https://script.google.com/macros/s/AKfycbz0-YhA73OcU0QqDDUrXS2eIDOd3E6Ij0Wg3m-7ND1Dh2hxiCRSXHXkfP0Ww9ln894c/exec';
@@ -21,7 +21,7 @@
   function load(w, s) { try { return JSON.parse(localStorage.getItem(key(w, s))) || { history: [], done: false }; } catch (e) { return { history: [], done: false }; } }
   function save(w, s, st) { try { localStorage.setItem(key(w, s), JSON.stringify(st)); } catch (e) { /* 저장 불가 브라우저: 화면에서만 진행 */ } }
   function mine(w, s) { return load(w, s).history.filter(function (m) { return m.role === 'me'; }).map(function (m) { return m.text; }); }
-  function isOpen(w, i) { return ALL || i === 0 || load(w, i).history.length > 0 || load(w, i - 1).done; }
+  function isOpen() { return true; }   // 교수님 요청(2026-11-29): 어느 단계든 눌러 바로 시작한다(순서대로 하기를 권함)
 
   var wk = 1, cur = 0, state = null, busy = false, failed = false;
   try { wk = Math.min(WEEKS.length, Math.max(1, +localStorage.getItem('aihl-week') || 1)); } catch (e) { /* 무시 */ }
@@ -69,7 +69,7 @@
       var S = STAGES[i], open = isOpen(wk, i), saved = load(wk, i);
       var li = document.createElement('li'), b = document.createElement(open ? 'button' : 'div');
       b.className = 'cp-step ph' + S.phase;
-      if (open) { b.type = 'button'; b.addEventListener('click', function () { select(i); }); }
+      if (open) { b.type = 'button'; b.addEventListener('click', function () { select(i); $('concept').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(function () { var t = $('cpAnswer'); if (t && !t.closest('[hidden]')) t.focus({ preventScroll: true }); }, 400); }); }
       else b.setAttribute('disabled', '');
       if (i === cur) b.setAttribute('aria-current', 'step');
       b.innerHTML = '<span class="no"></span><span class="ko"></span><span class="en"></span><span class="q"></span><span class="st"></span>';
