@@ -17,6 +17,8 @@
   function card(t, hit) {
     return '<li class="gl-term"><div class="gl-h"><b>' + esc(t.ko) + '</b><span class="gl-en">' + esc(t.en) + '</span><span class="gl-cl">' + esc(cl(t.c).ko) + '</span></div>' +
       '<p>' + esc(t.def) + '</p><div class="gl-src">' + esc(t.src) + '</div>' +
+      (t.more ? '<details class="gl-more"><summary>기본 개념과 핵심 요소 보기</summary><p>' + esc(t.more) + '</p>' +
+        (t.points && t.points.length ? '<div class="gl-pk">핵심 요소</div><ul>' + t.points.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</details>' : '') +
       (hit && hit.length ? '<div class="gl-hit">내 글에서 이어진 말: ' + hit.map(function (k) { return '<span>' + esc(k) + '</span>'; }).join('') + '</div>' : '') + '</li>';
   }
   function mount(box, getText, opts) {
