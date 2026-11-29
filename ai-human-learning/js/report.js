@@ -137,17 +137,20 @@
     });
   }
   // A4 PDF로 내려받기. html 은 .rp 스타일이 입혀진 요약 내용
+  function pdfOpts(filename) {
+    return { margin: [12, 12, 14, 12], filename: filename, image: { type: 'jpeg', quality: 0.95 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['.rp-step', '.rp-box', '.rp-img', '.rp-k', 'li'] } };
+  }
   function pdf(html, filename) {
     var host = document.createElement('div');
     host.className = 'rp rp-print';
     host.innerHTML = html;
-    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:720px;background:#fff;color:#16202b';
-    document.body.appendChild(host);
+    // 화면 밖으로 옮기면(left:-10000px) html2pdf가 빈 영역을 찍으므로, 문서에 붙이지 않은 채 넘긴다(html2pdf가 복제해서 그린다)
+    host.style.cssText = 'width:720px;background:#fff;color:#16202b';
     var done = function () { host.remove(); };
     return loadH2P().then(function (h2p) {
-      return h2p().set({ margin: [12, 12, 14, 12], filename: filename, image: { type: 'jpeg', quality: 0.95 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['css', 'legacy'], avoid: ['.rp-step', '.rp-box', '.rp-img', '.rp-k', 'li'] } }).from(host).save();
+      return h2p().set(pdfOpts(filename)).from(host).save();
     }).then(done, function () {
       done();
       var wnd = window.open('', '_blank');
@@ -164,5 +167,5 @@
   }
 
   window.AIHLReport = { esc: esc, para: para, name: name, weekDone: weekDone, weekData: weekData, diagramPng: diagramPng,
-    summaryHTML: summaryHTML, teamText: teamText, relLines: relLines, flowEl: flowEl, flowRels: flowRels, stage: stage, pdf: pdf, copy: copy, fmtDate: fmtDate };
+    summaryHTML: summaryHTML, teamText: teamText, pdfOpts: pdfOpts, loadH2P: loadH2P, relLines: relLines, flowEl: flowEl, flowRels: flowRels, stage: stage, pdf: pdf, copy: copy, fmtDate: fmtDate };
 })();
