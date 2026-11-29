@@ -147,10 +147,10 @@ html[data-theme="dark"]{--ph0:#8fb6e6;--ph1:#6cc5c0;--ph2:#e0b463;--ph3:#c3a2ec}
 /* PDF 내려받기 버튼(Conceptualization과 같음) */
 .cp-pdfs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
 .cp-pdfs .cp-pdf{margin:0!important}
-.cp-pdf{justify-self:start;align-self:start;width:auto;max-width:100%;display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 8px;font-size:12.5px;font-weight:500;color:var(--accent);background:var(--paper);border:1px solid var(--line);border-radius:99px;text-decoration:none;transition:border-color .15s,background .15s}
-.cp-pdf:hover{color:var(--accent);text-decoration:none;border-color:var(--accent);background:var(--accent-soft)}
+.cp-pdf{justify-self:start;align-self:start;width:auto;max-width:100%;display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 8px;font-size:12.5px;font-weight:500;color:var(--accent);background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);border-radius:99px;box-shadow:0 1px 2px rgba(22,32,43,.10),0 1px 0 rgba(255,255,255,.6) inset;text-decoration:none;transition:border-color .15s,background .15s,box-shadow .15s}
+.cp-pdf:hover{color:var(--accent);text-decoration:none;border-color:var(--accent);box-shadow:0 2px 6px rgba(29,79,134,.18)}
 .cp-pdf .ic{font-size:12px;line-height:1}
-.cp-pdf .tag{font-family:var(--f-mono);font-size:10px;padding:0 4px;border-radius:3px;background:var(--tint);color:var(--muted);letter-spacing:.03em}
+.cp-pdf .tag{font-family:var(--f-mono);font-size:10px;padding:0 4px;border-radius:3px;background:var(--paper);color:var(--muted);letter-spacing:.03em}
 
 @media (max-width:760px){.cp-weeks{grid-template-columns:1fr}}
 
