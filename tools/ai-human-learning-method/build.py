@@ -10,11 +10,12 @@ import html, json, pathlib, re, subprocess, sys, tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = ROOT / 'ai-human-learning/js/weeks.js'
 OUT = ROOT / 'ai-human-learning/materials/aihl-teaching-method.pdf'
+OUT_Q = ROOT / 'ai-human-learning/materials/aihl-question-principles-1.pdf'  # 질문 구조 및 작동 원리 1 (개인 학습), 한 장
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
 raw = SRC.read_text(encoding='utf-8')
 D = json.loads(re.sub(r'^\s*window\.AIHL\s*=\s*', '', raw).rstrip().rstrip(';'))
-ST, PH, WK, TM = D['stages'], D['phases'], D['weeks'], D['team']
+ST, PH, WK, TM, AX = D['stages'], D['phases'], D['weeks'], D['team'], D['axes']
 e = html.escape
 
 PHC = ['#1d4f86', '#2b7a78', '#9a6b12', '#6b3fa0']   # 스캐폴딩 단계 색 (페이지와 같음)
@@ -221,6 +222,55 @@ def fig_team():
     return ''.join(o)
 
 
+def fig_qflow():
+    """질문이 만들어지는 길: 학생의 답 → 수업 페이지가 함께 보내는 것 → Claude → 다음 질문 / 단계 마침."""
+    o = [f'<svg viewBox="0 0 760 246" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans KR, sans-serif">', arrow_defs(), '<g transform="translate(0,16)">']
+    o.append(f'<rect x="8" y="70" width="110" height="70" rx="10" fill="{PHS[0]}" stroke="{PHC[0]}" stroke-width="1.6"/>')
+    o.append(T(63, 100, '학생의 답', 13.5, 600, PHC[0])); o.append(T(63, 120, '100자 이상', 11, 400, MUTED))
+    o.append(f'<line x1="120" y1="105" x2="146" y2="105" stroke="{MUTED}" stroke-width="1.6" marker-end="url(#ah)"/>')
+    o.append(f'<rect x="150" y="8" width="300" height="194" rx="10" fill="#fff" stroke="{INK}" stroke-width="1.3" stroke-dasharray="5 4"/>')
+    o.append(T(300, 28, '수업 페이지가 답과 함께 보내는 것', 12.5, 600))
+    items = ['① 질문 생성 4원칙', '② 이 단계의 질문 가이드', '③ 스캐폴딩 국면(지원의 양)', '④ 앞 단계·앞 주차에서 쓴 답', '⑤ 06 단계: SSCI 논문의 정의·근거', '⑥ 확인할 사항 · 종료 조건 · 최소 답 2개']
+    for i, t in enumerate(items):
+        o.append(f'<rect x="164" y="{40 + i*26}" width="272" height="22" rx="5" fill="{TINT}"/>')
+        o.append(T(174, 55 + i*26, t, 11.5, 500, INK, 'start'))
+    o.append(f'<line x1="452" y1="105" x2="478" y2="105" stroke="{MUTED}" stroke-width="1.6" marker-end="url(#ah)"/>')
+    o.append(f'<rect x="482" y="70" width="104" height="70" rx="35" fill="{PHC[3]}"/>')
+    o.append(T(534, 101, 'Claude', 14, 600, '#fff')); o.append(T(534, 120, '중계(Apps Script)', 10, 400, '#fff'))
+    o.append(f'<line x1="588" y1="92" x2="616" y2="62" stroke="{MUTED}" stroke-width="1.5" marker-end="url(#ah)"/>')
+    o.append(f'<line x1="588" y1="118" x2="616" y2="150" stroke="{MUTED}" stroke-width="1.5" marker-end="url(#ah)"/>')
+    o.append(f'<rect x="620" y="28" width="132" height="56" rx="8" fill="#fff" stroke="{PHC[1]}" stroke-width="1.5"/>')
+    o.append(T(686, 50, '다음 질문', 12.5, 600, PHC[1])); o.append(T(686, 70, '학생의 말을 인용해 잇는다', 10, 400, MUTED))
+    o.append(f'<rect x="620" y="124" width="132" height="56" rx="8" fill="#fff" stroke="{PHC[2]}" stroke-width="1.5"/>')
+    o.append(T(686, 146, '단계 마침', 12.5, 600, PHC[2])); o.append(T(686, 166, '종료 조건 + 답 2개 이상', 10, 400, MUTED))
+    o.append(f'<path d="M686,180 L686,218 L470,218" fill="none" stroke="{PHC[2]}" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#ah)"/>')
+    o.append(T(570, 213, '다음 단계가 열린다', 10.5, 500, PHC[2]))
+    o.append('</g>')
+    # 되돌아가는 고리: 다음 질문 → 학생의 답 (상자 위로 지나간다)
+    o.append(f'<path d="M686,42 L686,8 L63,8 L63,82" fill="none" stroke="{PHC[1]}" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#ah)"/>')
+    o.append(f'<rect x="230" y="1" width="230" height="14" fill="#fff"/>')
+    o.append(T(345, 12, '학생이 다시 멈추고 생각해 답한다', 10.5, 500, PHC[1]))
+    o.append('</svg>')
+    return ''.join(o)
+
+
+def axes_html():
+    return '<div class="axes">' + ''.join(f'<div class="ax"><span class="axn">{a["no"]}</span><div><b>{e(a["ko"])}</b><p>{e(a["desc"])}</p></div></div>' for a in AX) + '</div>'
+
+
+def guide_table(example=True):
+    w1 = WK[0]['steps']
+    rows = []
+    for i, s in enumerate(ST):
+        c = PHC[s['phase']]
+        ex = f'<td class="first">{e(w1[i]["script"][0].replace(chr(10), " "))}</td>' if example else ''
+        rows.append(f'''<tr><td class="no" style="color:{c}">{'MC' if s.get('mc') else f"{s['no']:02d}"}</td>
+<td><b>{e(s['ko'])}</b><span class="chip" style="background:{PHS[s['phase']]};color:{c}">{e(PH[s['phase']]['ko'])}</span></td>
+<td>{e(s['guide'])}</td>{ex}</tr>''')
+    head = '<th></th><th>단계</th><th>질문 가이드 (AI가 이대로 묻는다)</th>' + ('<th>1주차 첫 질문 예시</th>' if example else '')
+    return f'<table class="tbl gt"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table>'
+
+
 def stage_table():
     rows = []
     for s in ST:
@@ -311,6 +361,11 @@ ol.rules {{ margin: 0; padding-left: 18px; }} ol.rules li {{ margin-bottom: 5px;
 .lit p {{ margin: 2px 0; }} .lit b {{ color: {PHC[2]}; font-size: 8pt; margin-right: 4px; }}
 .lit-h b {{ color: {INK}; font-size: 9.6pt; }} .lit-h span {{ font-size: 7.8pt; color: {MUTED}; font-style: italic; margin-left: 6px; }}
 .lit .apa {{ color: {MUTED}; font-size: 7.9pt; }} .lit .chk {{ font-weight: 600; }}
+.axes {{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 4px; }}
+.ax {{ display: flex; gap: 8px; padding: 8px 10px; border: 1px solid {LINE}; border-left: 3px solid {PHC[0]}; border-radius: 6px; font-size: 8.8pt; line-height: 1.5; }}
+.ax p {{ margin: 2px 0 0; color: {MUTED}; }}
+.axn {{ flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: {PHC[0]}; color: #fff; font-size: 9pt; font-weight: 600; }}
+.tbl.gt {{ font-size: 8.4pt; }} .tbl.gt td:nth-child(2) {{ width: 118px; }}
 .foot {{ margin-top: 16px; padding-top: 8px; border-top: 1px solid {LINE}; font-size: 8.4pt; color: {MUTED}; }}
 code {{ font-family: "IBM Plex Mono", monospace; font-size: 9pt; background: {TINT}; padding: 0 4px; border-radius: 3px; }}
 '''
@@ -366,6 +421,16 @@ pages.append(f'''<section class="page">
 <h2>단계마다 학생이 하는 일과 질문의 모양</h2>
 <p class="lead">○○ 자리에는 그 주차의 핵심 개념(인간의 학습, AI의 학습, 함께 학습)이 들어간다.</p>
 {stage_table()}
+</section>''')
+
+
+pages.append(f'''<section class="page">
+<div class="eyebrow">2-1. 질문 구조와 작동 원리</div>
+<h2>AI는 학생의 답을 읽고, 네 가지 원칙과 단계별 가이드에 따라 묻는다</h2>
+<p class="lead">질문은 미리 써 둔 문장을 차례로 읽는 방식이 아니다. 학생이 답을 보내면 수업 페이지가 그 답과 함께 아래 원칙, 이 단계의 질문 가이드, 앞 단계의 답을 Claude에 보내고, Claude가 그 답에 이어지는 다음 질문을 만든다.</p>
+{axes_html()}
+<figure>{fig_qflow()}<figcaption><b>그림 2-1. 질문이 만들어지는 길.</b> 단계의 첫 질문은 정해 둔 질문으로 시작하고, 그 뒤의 질문은 학생의 답에서 만들어진다. 한 단계에서 학생 답이 두 개가 되기 전에는 단계를 끝내지 않는다.</figcaption></figure>
+{guide_table(example=False)}
 </section>''')
 
 pages.append(f'''<section class="page">
@@ -457,9 +522,32 @@ doc = f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>AI�
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>{CSS}</style></head><body>{''.join(pages)}</body></html>'''
 
+QCSS = CSS.replace('@page {{ size: A4; margin: 16mm 15mm 16mm; }}'.replace('{{','{').replace('}}','}'), '@page { size: A4 landscape; margin: 9mm 11mm; }')
+qdoc = f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>질문 구조 및 작동 원리 1 (개인 학습)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>{QCSS}
+body {{ font-size: 8.6pt; line-height: 1.45; }} h1 {{ font-size: 16pt; margin: 0 0 2px; }} .lead {{ font-size: 8.8pt; margin-bottom: 4px; }}
+.q-top {{ display: grid; grid-template-columns: 1.05fr 1fr; gap: 10px; align-items: start; }}
+.q-top figure {{ margin: 0; padding: 6px 8px 2px; }} .axes {{ margin-top: 0; gap: 5px; }} .ax {{ padding: 5px 8px; font-size: 8.2pt; }}
+.tbl.gt {{ font-size: 7.9pt; line-height: 1.4; margin-top: 8px; }} .tbl.gt td {{ padding: 4px 5px; }} .tbl.gt td:nth-child(3) {{ width: 46%; }}
+.foot {{ margin-top: 6px; padding-top: 4px; }}
+</style></head><body><section class="page">
+<div class="eyebrow">DET0000 AI와 인간의 학습 · 질문 구조 및 작동 원리 1 (개인 학습)</div>
+<h1>AI는 학생의 답을 읽고, 네 가지 원칙과 단계별 가이드에 따라 묻는다</h1>
+<p class="lead">학생이 답을 보내면 수업 페이지가 그 답과 함께 4원칙, 이 단계의 질문 가이드, 스캐폴딩 국면, 앞 단계의 답(06 단계는 SSCI 논문까지)을 Claude에 보낸다. Claude는 학생의 말을 인용해 다음 질문을 만들고, 종료 조건을 채우고 답이 두 개 이상이면 단계를 마친다.</p>
+<div class="q-top">{axes_html()}<figure>{fig_qflow()}</figure></div>
+{guide_table(example=True)}
+<div class="foot">○○ 자리에는 그 주차의 주제(1주차 인간의 학습 · 2주차 AI의 학습 · 3주차 인간과 AI의 함께 학습)가 들어간다. · PRO AnalytiX Lab, 한양대학교 교육공학과</div>
+</section></body></html>'''
+
 tmp = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(tempfile.mkdtemp()) / 'method.html'
 tmp.write_text(doc, encoding='utf-8')
 OUT.parent.mkdir(parents=True, exist_ok=True)
 subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--virtual-time-budget=15000',
                 f'--print-to-pdf={OUT}', tmp.as_uri()], check=True, capture_output=True)
 print(OUT, OUT.stat().st_size, 'bytes')
+qtmp = tmp.with_name(tmp.stem + '-q.html')
+qtmp.write_text(qdoc, encoding='utf-8')
+subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--virtual-time-budget=15000',
+                f'--print-to-pdf={OUT_Q}', qtmp.as_uri()], check=True, capture_output=True)
+print(OUT_Q, OUT_Q.stat().st_size, 'bytes')

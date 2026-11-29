@@ -12,6 +12,7 @@
   var D = window.AIHL, STAGES = D.stages, PHASES = D.phases, WEEKS = D.weeks;
   var ALL = /[?&]all\b/.test(location.search);
   var MIN_CHARS = 100;  // 답의 최소 글자 수
+  var MIN_TURNS = 2;    // 한 단계에서 최소 학생 답 수(그 전에는 단계를 끝내지 않는다)
 
   function $(id) { return document.getElementById(id); }
   function pad(n) { return String(n).padStart(2, '0'); }
@@ -140,7 +141,12 @@
     out.push('[수업] ' + D.course);
     out.push('[이번 주] ' + wk + '주차 「' + W.title + '」 — ' + W.summary);
     out.push('[이 단계의 문답 역할] 소크라테스식 문답 ' + S.no + '단계 「' + S.ko + '」: ' + S.does + '. AI의 역할: ' + S.role + '.');
+    out.push('[질문 생성 4원칙 — 모든 질문에 지킨다]\n' + D.axes.map(function (a) { return a.no + ') ' + a.ko + ': ' + a.desc; }).join('\n'));
+    out.push('[이 단계의 질문 가이드 — 이대로 묻는다] ' + S.guide.replace(/○○/g, W.topic));
     out.push('[지도 방식] ' + PHASES[S.phase].guide);
+    var nAns = state.history.filter(function (m) { return m.role === 'me'; }).length;
+    out.push('[종료 판단] 학생 답이 ' + MIN_TURNS + '개가 되기 전에는 종료 조건을 채웠어도 done을 false로 하고, 학생의 답에서 생각을 한 걸음 더 이어 가게 하는 질문을 한다. (지금 학생 답 ' + nAns + '개)');
+    if (cur > 0) out.push('[첫 질문] 이 단계의 첫 질문도 앞 단계에서 학생이 쓴 답의 표현을 짧게 인용해 이어 묻는다.');
     out.push('[답의 길이] 학생은 답마다 ' + MIN_CHARS + '자 이상 써야 한다. 한 단어나 짧은 말로 끝날 질문은 피하고, 생각과 그 이유·장면을 함께 풀어 쓰게 묻는다.');
     var prev = [];
     for (var j = 0; j < cur; j++) {
@@ -172,6 +178,8 @@
         .then(function (r) { return r.json(); })
         .then(function (res) {
           if (res.error) throw new Error(res.error);
+          var nMe = s.history.filter(function (m) { return m.role === 'me'; }).length;
+          if (res.done && nMe < MIN_TURNS) { res.done = false; if (!res.question || /여기까지|마치|마무리/.test(res.question)) throw new Error('early-done'); }
           if (res.done) { s.done = true; s.finishedAt = new Date().toISOString(); }
           if (res.question) { s.history.push({ role: 'ai', label: res.label, text: res.question }); }
         })

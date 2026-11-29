@@ -17,6 +17,9 @@
   - 답 저장: 학생 브라우저 localStorage `aihl-w<주차>-s<단계 1~8>`만. 교수님이 모아 볼 수 없다
 - 이름: 개인 학습은 이름(aihl-name)을 적어야 시작된다(`concept.js` gate). 주차 8단계를 모두 마치면 요약(`js/report.js`, `css/report.css`)을 화면에 보여 주고 [나의 답 PDF]·[팀 학습용 복사]를 준다. PDF는 html2pdf.js(cdnjs 0.10.1), 실패하면 인쇄 창
 - `team.html`·`js/team.js` 팀 학습(탭 4번째): 팀 이름+팀원 2명 이상(aihl-team) → 주차별(aihl-team-w<주차>) 0 개인 학습 모으기(복사 글 붙여 넣기, [나의 정의]/[핵심 관계] 표시로 읽음) → ① 팀 정의 → ② 학습 단계 → ③ 최종 모형(같은 도식 도구) → 팀 요약·PDF. 단계 문구는 weeks.js `team`. AI 촉진 질문은 같은 중계, 팀원 이름 대신 '팀원 1, 2…'로 보냄
+- 질문 생성 원칙(2026-11-29 교수님 지정): weeks.js `axes`(4원칙: 답을 주지 않는다 / 생각을 한 걸음 더 / 구체화하며 거둔다(페이딩 아웃) / 학생의 답에서 만든다)와 `stages[].guide`(01 표상 → 02 표상이 왜·주제와 관련 → 03 근거, 인지적·경험적 가정 → 04 실제 경험 → 05 HRD 학생으로서 구체화, 처음 생각의 수정·변형·고도화 → 06 문헌으로 구체화·검증·수정 → 07 하나의 정의로 수렴 → MC 실습 유도). `concept.js` context()가 둘 다 Claude에 보낸다. 주차별 주제어는 `weeks[].topic`(○○ 자리)
+  - 한 단계에서 학생 답이 `MIN_TURNS`(2)개 전에는 done을 무시한다(프롬프트에도 지시)
+- 한 장 PDF `materials/aihl-question-principles-1.pdf`(질문 구조 및 작동 원리 1, 가로 A4)도 build.py가 함께 만든다. 페이지 버튼·자료 링크에 `?v=` 붙여 캐시를 피한다(PDF를 다시 만들면 값 올리기)
 - 교수법 PDF `materials/aihl-teaching-method.pdf`: `python3 tools/ai-human-learning-method/build.py`로 weeks.js에서 만든다(Chrome 필요). weeks.js를 고치면 PDF도 다시 만든다
 - `js/common.js` 비밀번호: 지금은 HRD개론과 같은 해시를 쓴다. 저장 키는 `aihl-pass`. 바꾸려면 새 비밀번호의 SHA-256 값을 `PASS_HASH`에 넣는다
 - 목록 링크: `_data/teaching.yml` undergraduate의 DET0000 항목(`review_label: "27-1"`)
