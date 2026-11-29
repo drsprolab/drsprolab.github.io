@@ -9,6 +9,7 @@
   var ASK_URL = 'https://script.google.com/macros/s/AKfycbz0-YhA73OcU0QqDDUrXS2eIDOd3E6Ij0Wg3m-7ND1Dh2hxiCRSXHXkfP0Ww9ln894c/exec';
   var D = window.AIHL, STAGES = D.stages, PHASES = D.phases, WEEKS = D.weeks;
   var ALL = /[?&]all\b/.test(location.search);
+  var MIN_CHARS = 100;  // 답의 최소 글자 수
 
   function $(id) { return document.getElementById(id); }
   function pad(n) { return String(n).padStart(2, '0'); }
@@ -134,6 +135,7 @@
     out.push('[이번 주] ' + wk + '주차 「' + W.title + '」 — ' + W.summary);
     out.push('[이 단계의 문답 역할] 소크라테스식 문답 ' + S.no + '단계 「' + S.ko + '」: ' + S.does + '. AI의 역할: ' + S.role + '.');
     out.push('[지도 방식] ' + PHASES[S.phase].guide);
+    out.push('[답의 길이] 학생은 답마다 ' + MIN_CHARS + '자 이상 써야 한다. 한 단어나 짧은 말로 끝날 질문은 피하고, 생각과 그 이유·장면을 함께 풀어 쓰게 묻는다.');
     var prev = [];
     for (var j = 0; j < cur; j++) {
       var a = mine(wk, j);
@@ -237,11 +239,21 @@
     e.preventDefault();
     var t = $('cpAnswer').value.trim();
     if (!t || busy || state.done) { $('cpAnswer').focus(); return; }
+    if (len(t) < MIN_CHARS) { $('cpCount').classList.add('short'); $('cpAnswer').focus(); return; }
     push({ role: 'me', text: t, at: new Date().toISOString() });
-    $('cpAnswer').value = '';
+    $('cpAnswer').value = ''; count();
     save(wk, cur, state);
     next(); refresh(); renderSteps();
   });
+  // 답은 최소 MIN_CHARS자(공백 포함, 앞뒤 공백·연속 공백 제외)
+  function len(t) { return t.replace(/\s+/g, ' ').trim().length; }
+  function count() {
+    var n = len($('cpAnswer').value), c = $('cpCount');
+    c.textContent = n + ' / ' + MIN_CHARS + '자' + (n < MIN_CHARS ? ' · ' + (MIN_CHARS - n) + '자 더 써 주세요' : ' ✓');
+    if (n >= MIN_CHARS) c.classList.remove('short');
+    c.classList.toggle('ok', n >= MIN_CHARS);
+  }
+  $('cpAnswer').addEventListener('input', count);
   $('cpAnswer').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('cpForm').requestSubmit(); }
   });
@@ -255,4 +267,5 @@
 
   renderFlow();
   selectWeek(wk);
+  count();
 })();

@@ -101,6 +101,9 @@ html[data-theme="dark"]{--ph0:#8fb6e6;--ph1:#6cc5c0;--ph2:#e0b463;--ph3:#c3a2ec}
 .cp-map .elab-bg{fill:var(--tint)}
 .cp-map .elab{fill:var(--ph3);font-size:12px;font-family:var(--f-body)}
 .cp-pdf{display:inline-flex;margin-top:14px}
+.cp-count{font-family:var(--f-mono)}
+.cp-count.ok{color:var(--good)}
+.cp-count.short{color:var(--danger);font-weight:600}
 @media (max-width:760px){.cp-flow,.cp-phases{grid-template-columns:repeat(4,minmax(0,1fr))}.cp-phases li{grid-column:span 2!important}.cp-weeks{grid-template-columns:1fr}}
 @media (max-width:560px){.cp-steps{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.cp-steps li{scroll-snap-align:start}.cp-msg{max-width:100%}.cp-chat,.cp-input{padding-inline:16px}.cp-panel-head{padding-inline:16px}}
 </style>
@@ -166,10 +169,10 @@ html[data-theme="dark"]{--ph0:#8fb6e6;--ph1:#6cc5c0;--ph2:#e0b463;--ph3:#c3a2ec}
     <p class="cp-wait" id="cpWait" hidden>AI가 다음 질문을 생각하고 있어요…</p>
     <p class="cp-wait" id="cpRetry" hidden>질문을 불러오지 못했어요. <button class="btn btn-sm" type="button">다시 시도</button></p>
     <form class="cp-input" id="cpForm" novalidate>
-      <label for="cpAnswer" class="hint">바로 답하지 말고, 잠시 멈춰 생각한 뒤 내 말로 적어 보세요.</label>
+      <label for="cpAnswer" class="hint">바로 답하지 말고, 잠시 멈춰 생각한 뒤 내 말로 적어 보세요. 답은 100자 이상 써 주세요.</label>
       <textarea id="cpAnswer" maxlength="2000" placeholder="나의 답"></textarea>
       <div class="bar">
-        <span class="hint">⌘/Ctrl + Enter로 보내기 · 보낸 답은 고칠 수 없습니다</span>
+        <span class="hint"><span class="cp-count" id="cpCount" aria-live="polite"></span> · ⌘/Ctrl + Enter로 보내기 · 보낸 답은 고칠 수 없습니다</span>
         <button class="btn btn-primary" type="submit" id="cpSend">답하기</button>
       </div>
     </form>
@@ -195,6 +198,6 @@ html[data-theme="dark"]{--ph0:#8fb6e6;--ph1:#6cc5c0;--ph2:#e0b463;--ph3:#c3a2ec}
 
 <script src="js/common.js?v=20261124"></script>
 <script src="js/weeks.js?v=20261129"></script>
-<script src="js/concept.js?v=20261129"></script>
+<script src="js/concept.js?v=20261129b"></script>
 </body>
 </html>
