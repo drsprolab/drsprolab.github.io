@@ -144,6 +144,28 @@ def fig_mc():
     return ''.join(o)
 
 
+def fig_mcflow():
+    """MC 진행 흐름 7단계(두 줄)."""
+    fl = ST[7]['flow']
+    o = [f'<svg viewBox="0 0 760 190" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans KR, sans-serif">', arrow_defs()]
+    who = ['학생', '학생', 'AI', '학생', 'AI', '학생', 'AI']
+    pos = [(10, 14), (196, 14), (382, 14), (568, 14), (568, 110), (382, 110), (196, 110)]
+    for i, (t, (x, y)) in enumerate(zip(fl, pos)):
+        c = PHC[3] if who[i] == 'AI' else PHC[0]
+        o.append(f'<rect x="{x}" y="{y}" width="176" height="64" rx="10" fill="{PHS[3] if who[i] == "AI" else "#fff"}" stroke="{c}" stroke-width="1.6"/>')
+        o.append(f'<circle cx="{x + 20}" cy="{y + 22}" r="12" fill="{c}"/>')
+        o.append(T(x + 20, y + 26, str(i + 1), 11.5, 600, '#fff'))
+        o.append(T(x + 40, y + 27, t, 12, 600, INK, 'start'))
+        o.append(T(x + 40, y + 48, who[i] + (' · 학생 답만으로' if who[i] == 'AI' and i == 4 else '') + (' · 글→도식 / 그림판 / 사진' if i == 3 else ''), 10.5, 400, MUTED, 'start'))
+    for a, b in [(0, 1), (1, 2), (2, 3)]:
+        o.append(f'<line x1="{pos[a][0] + 178}" y1="46" x2="{pos[b][0] - 4}" y2="46" stroke="{MUTED}" stroke-width="1.5" marker-end="url(#ah)"/>')
+    o.append(f'<line x1="656" y1="80" x2="656" y2="106" stroke="{MUTED}" stroke-width="1.5" marker-end="url(#ah)"/>')
+    for a, b in [(4, 5), (5, 6)]:
+        o.append(f'<line x1="{pos[a][0] - 2}" y1="142" x2="{pos[b][0] + 180}" y2="142" stroke="{MUTED}" stroke-width="1.5" marker-end="url(#ah)"/>')
+    o.append('</svg>')
+    return ''.join(o)
+
+
 def fig_weeks():
     """그림 5. 3주 흐름과 앞 주차의 답을 끌어오는 연결."""
     o = [f'<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans KR, sans-serif">', arrow_defs()]
@@ -365,7 +387,8 @@ ol.rules {{ margin: 0; padding-left: 18px; }} ol.rules li {{ margin-bottom: 5px;
 .ax {{ display: flex; gap: 8px; padding: 8px 10px; border: 1px solid {LINE}; border-left: 3px solid {PHC[0]}; border-radius: 6px; font-size: 8.8pt; line-height: 1.5; }}
 .ax p {{ margin: 2px 0 0; color: {MUTED}; }}
 .axn {{ flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: {PHC[0]}; color: #fff; font-size: 9pt; font-weight: 600; }}
-.tbl.gt {{ font-size: 8.4pt; }} .tbl.gt td:nth-child(2) {{ width: 118px; }}
+.tbl.gt {{ font-size: 8pt; line-height: 1.42; }} .tbl.gt td {{ padding: 4px 6px; }} .tbl.gt td:nth-child(2) {{ width: 118px; }}
+.qp figure {{ margin: 8px 0 8px; padding: 6px 8px 4px; }} .qp figure svg {{ max-height: 60mm; }} .qp .axes {{ gap: 4px; }} .qp .ax {{ padding: 5px 8px; font-size: 8.4pt; }}
 .foot {{ margin-top: 16px; padding-top: 8px; border-top: 1px solid {LINE}; font-size: 8.4pt; color: {MUTED}; }}
 code {{ font-family: "IBM Plex Mono", monospace; font-size: 9pt; background: {TINT}; padding: 0 4px; border-radius: 3px; }}
 '''
@@ -393,7 +416,7 @@ pages.append(f'''<section class="page">
 <table class="tbl"><thead><tr><th>수업 페이지 메뉴</th><th>하는 일</th><th>남는 것</th></tr></thead><tbody>
 <tr><td><b>Course Materials</b></td><td>강의자료와 이 수업 구성안(PDF)을 내려받는다.</td><td>—</td></tr>
 <tr><td><b>과제 제출</b></td><td>과제를 제출한다(준비 중).</td><td>—</td></tr>
-<tr><td><b>Conceptualization</b></td><td>이름을 적고 시작한다. 주차를 골라 문답 7단계와 Mind Conceptualization을 진행한다. 답은 100자 이상, 보낸 답은 고칠 수 없고, 화면 오른쪽에 나의 앞 단계 답이 보인다. 06 단계는 SSCI 논문으로 검증하고, MC 단계는 도식 도구로 그린다.</td><td>주차를 마치면 <b>나의 학습 요약</b>(처음 생각 → 나의 정의, 개념 도식, 단계별 답, 읽은 문헌)과 <b>PDF</b>, 팀 학습용 복사 글</td></tr>
+<tr><td><b>Conceptualization</b></td><td>이름을 적고 시작한다. 주차를 골라 문답 7단계와 Mind Conceptualization을 진행한다. 답은 100자 이상, 보낸 답은 고칠 수 없고, 화면 오른쪽에 나의 앞 단계 답이 보인다. 06 단계는 SSCI 논문으로 검증하고, MC 단계는 두 질문 → AI 정리 → 과정 도식 → 대화 요약 → 부분별 수정 → 최종 개념 순서로 진행한다.</td><td>MC를 마치면 <b>나의 최종 개념 PDF</b>, 주차를 마치면 <b>나의 학습 요약</b>(최종 개념, 처음 생각 → 나의 정의, 과정 도식, 단계별 답, 읽은 문헌)과 <b>PDF</b>, 팀 학습용 복사 글</td></tr>
 <tr><td><b>팀 학습</b></td><td>팀 이름과 팀원 이름을 적고 시작한다. 팀원 개인 결과를 모아 ① 팀 학습의 정의 ② 학습 단계 ③ 최종 모형을 세운다. AI가 촉진 질문으로 토론을 돕는다.</td><td><b>팀 학습 요약</b>(팀원 정의, 팀 정의, 학습 단계, 최종 모형, 함께 답한 질문)과 <b>PDF</b></td></tr>
 </tbody></table>
 <h3>주차별 결과물</h3>
@@ -413,7 +436,7 @@ pages.append(f'''<section class="page">
 <div class="card" style="--c:{PHC[3]}"><b>페이딩과 Mind Conceptualization</b>뒤로 갈수록 힌트를 거두고 확인 질문만 남긴다. 학생은 핵심 개념과 관계를 도식으로 그려 개념을 스스로 정립한다.</div>
 </div>
 <h3>왜 이 순서인가</h3>
-<p>먼저 멈춤과 첫 생각(01–02)에서 학생이 이미 가진 개념이 드러난다. 그 개념이 어디서 왔는지는 이유와 경험(03–04)을 물으며 확인한다. 05에서 회고와 지금의 생각을 잇고, 06에서 반례와 문헌으로 스스로 시험해 본 뒤, 07에서 생각이 어떻게 바뀌었는지 돌아보며 하나의 정의로 모은다. MC는 그 정의를 구조로 그려 보는 단계다.</p>
+<p>먼저 멈춤과 첫 생각(01–02)에서 학생이 이미 가진 개념이 드러난다. 그 개념이 어디서 왔는지는 이유와 경험(03–04)을 물으며 확인한다. 05에서 회고와 지금의 생각을 잇고, 06에서 반례와 문헌으로 스스로 시험해 본 뒤, 07에서 생각이 어떻게 바뀌었는지 돌아보며 하나의 정의로 모은다. MC에서는 꼭 필요한 요소와 순서를 정해 과정을 그리고, 정리된 내 생각을 스스로 고쳐 최종 개념으로 세운다.</p>
 </section>''')
 
 pages.append(f'''<section class="page">
@@ -424,7 +447,7 @@ pages.append(f'''<section class="page">
 </section>''')
 
 
-pages.append(f'''<section class="page">
+pages.append(f'''<section class="page qp">
 <div class="eyebrow">2-1. 질문 구조와 작동 원리</div>
 <h2>AI는 학생의 답을 읽고, 네 가지 원칙과 단계별 가이드에 따라 묻는다</h2>
 <p class="lead">질문은 미리 써 둔 문장을 차례로 읽는 방식이 아니다. 학생이 답을 보내면 수업 페이지가 그 답과 함께 아래 원칙, 이 단계의 질문 가이드, 앞 단계의 답을 Claude에 보내고, Claude가 그 답에 이어지는 다음 질문을 만든다.</p>
@@ -443,13 +466,17 @@ pages.append(f'''<section class="page">
 
 pages.append(f'''<section class="page">
 <div class="eyebrow">4. Mind Conceptualization</div>
-<h2>문제에 대한 개념을 나의 도식으로 정립한다</h2>
-<p>MC는 매 주차의 마지막 단계로, 성찰과 수렴(07)에서 세운 정의를 구조로 바꾼다. 학생은 핵심 개념 3~6개를 고른 뒤 개념 사이의 관계를 한 줄에 하나씩 <code>A → B : 관계</code> 형식으로 적고, 수업 페이지는 이 줄을 읽어 곧바로 도식으로 그려 준다. 도식 도구는 연구 도움(Research help)에서 쓰는 것과 같다. ① 글로 쓰면 도식으로(Graphviz) ② 그림판(Excalidraw)에서 직접 그리기 ③ 손그림 사진 올리기 중에서 고르면 되고, 결과는 PNG로 받는다.</p>
-<figure>{fig_mc()}<figcaption><b>그림 4. 도식의 형식.</b> 상자는 핵심 개념, 화살표와 말은 관계(방향과 이유), 중심은 나의 정의, 점선은 그 개념이 성립하는 조건·경계다.</figcaption></figure>
+<h2>꼭 필요한 요소와 순서를 정하고, 과정을 그린 뒤, 스스로 고쳐 최종 개념을 세운다</h2>
+<p>MC는 매 주차의 마지막 단계다. 이 단계는 자유 문답이 아니라 정해진 순서로 진행한다. 먼저 두 가지를 묻는다. ‘○○을 정의할 때 꼭 들어가야 하는 요소(조건)는 무엇인가’, 그리고 ‘가장 중요한 요소, 곧 첫 번째 순서에 와야 할 요소는 무엇이고 왜 그런가’. 두 답이 들어오면 AI는 더 묻지 않고 학생의 답만으로 필수 요소와 과정을 정리해 보여 준다(“이렇게 정리하고 계시군요!”). 이어 “그럼 도식으로 만들어 볼까요?”라는 안내와 함께 학생이 실제 학습이 일어나는 과정을 순서대로 도식으로 만든다.</p>
+<figure>{fig_mcflow()}<figcaption><b>그림 4. MC의 진행 흐름.</b> 남색은 학생이 하는 일, 보라색은 AI가 하는 일이다. AI는 이 단계에서 새 내용을 더하지 않고, 학생이 쓴 답만 정리한다.</figcaption></figure>
 <div class="cards">
-<div class="card" style="--c:{PHC[3]}"><b>학생이 내는 것</b>① 나의 정의(한두 문장) ② 핵심 개념 3~6개 ③ 관계 줄(A → B : 관계) ④ 도식을 설명하는 한 문장</div>
-<div class="card" style="--c:{PHC[2]}"><b>보는 것</b>관계에 방향과 이유가 있는가 · 과정과 조건이 함께 드러나는가 · 처음 생각과 달라진 점을 스스로 말하는가</div>
+<div class="card" style="--c:{PHC[0]}"><b>4단계 · 과정을 도식으로</b>연구 도움(Research help)과 같은 도구를 쓴다. ① 글로 쓰면 도식으로: <code>A → B : 관계</code>를 한 줄에 하나씩 적으면 Graphviz로 그려진다(3단계 정리의 과정이 미리 채워진다). ② 그림판(Excalidraw)에서 그리기 ③ 손그림 사진 올리기. ②③을 고르면 과정의 순서를 한 줄 글로도 적는다.</div>
+<div class="card" style="--c:{PHC[3]}"><b>5단계 · 대화 전체 요약</b>도식과 함께 “당신이 생각하는 ○○의 정의는 이렇군요. 그리고 그 과정은 이렇게 정리하셨습니다”를 보여 준다. 정리는 이 주차 8단계에서 학생이 쓴 답만 가지고 만들며 네 부분으로 나눈다: 정의 · 꼭 필요한 요소 · 가장 먼저 오는 요소와 이유 · 학습이 일어나는 과정.</div>
+<div class="card" style="--c:{PHC[0]}"><b>6단계 · 부분별로 스스로 고치기</b>네 부분마다 오른쪽 칸에 고칠 내용을 적거나, 고칠 것이 없으면 [없음]을 누른다. 네 칸이 모두 채워져야 다음으로 넘어간다.</div>
+<div class="card" style="--c:{PHC[3]}"><b>7단계 · 최종 개념 도출</b>[최종 개념 도출해 보기]를 누르면 고칠 내용을 반영한 ‘나의 최종 개념’(정의·요소·첫 요소·과정)과 도식이 나온다. 최종 개념 PDF와 과정 도식 PNG를 내려받을 수 있고, 주차 요약에도 들어간다.</div>
 </div>
+<h3>보는 것</h3>
+<p>꼭 필요한 요소를 자신의 말로 고르는가 · 첫 번째 요소와 그 이유를 말하는가 · 과정의 순서와 요소 사이의 관계가 드러나는가 · 정리된 내용을 스스로 고쳐 최종 개념으로 만드는가</p>
 </section>''')
 
 pages.append(f'''<section class="page">
@@ -511,6 +538,8 @@ pages.append(f'''<section class="page">
 <li>단계는 앞 단계를 마쳐야 열린다. 문답이 생각이 나아가는 순서대로 짜여 있기 때문이다.</li>
 <li>답하는 동안 화면 오른쪽에는 앞 단계에서 쓴 내 답이 보인다. 학생은 그것을 확인하면서 왼쪽에 이번 단계의 답을 이어 쓴다.</li>
 <li>06 단계에서는 SSCI 논문의 정의와 근거를 함께 읽는다. AI는 제시된 논문 밖의 문헌을 지어내지 않는다.</li>
+<li>한 단계에서 학생 답이 두 개가 되기 전에는 단계를 끝내지 않는다. 답마다 생각을 한 걸음 더 하게 묻는다.</li>
+<li>MC에서 AI가 보여 주는 정리와 요약은 학생이 쓴 답만으로 만든다. 학생은 그 정리를 부분별로 스스로 고쳐 최종 개념을 세운다.</li>
 <li>개인 학습은 이름을 적어야 시작하고, 팀 학습은 팀 이름과 팀원 이름을 적어야 시작한다. 이름은 요약과 PDF에 들어간다.</li>
 <li>주차를 마치면 학생은 자신의 학습 요약을 화면에서 보고 PDF로 내려받는다. 팀 학습도 요약과 PDF로 남긴다.</li>
 </ol>
