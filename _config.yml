@@ -48,6 +48,7 @@ exclude:
   - research-help-backend
   - hrd-intro-backend
   - hrd-intro/CLAUDE.md
+  - ai-human-learning/CLAUDE.md
   - _config.preview.yml
   - LOCAL_REVIEW.md
   - ENGLISH_REVIEW.md
