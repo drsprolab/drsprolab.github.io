@@ -528,8 +528,8 @@ qdoc = f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>질
 <style>{QCSS}
 body {{ font-size: 8.6pt; line-height: 1.45; }} h1 {{ font-size: 16pt; margin: 0 0 2px; }} .lead {{ font-size: 8.8pt; margin-bottom: 4px; }}
 .q-top {{ display: grid; grid-template-columns: 1.05fr 1fr; gap: 10px; align-items: start; }}
-.q-top figure {{ margin: 0; padding: 6px 8px 2px; }} .axes {{ margin-top: 0; gap: 5px; }} .ax {{ padding: 5px 8px; font-size: 8.2pt; }}
-.tbl.gt {{ font-size: 7.9pt; line-height: 1.4; margin-top: 8px; }} .tbl.gt td {{ padding: 4px 5px; }} .tbl.gt td:nth-child(3) {{ width: 46%; }}
+.q-top figure {{ margin: 0; padding: 4px 6px 0; }} .q-top svg {{ max-height: 52mm; }} .axes {{ margin-top: 0; gap: 5px; }} .ax {{ padding: 5px 8px; font-size: 8.2pt; }}
+.tbl.gt {{ font-size: 7.5pt; line-height: 1.36; margin-top: 6px; }} .tbl.gt td {{ padding: 3px 5px; }} .tbl.gt td:nth-child(3) {{ width: 50%; }} .tbl.gt .chip {{ font-size: 7pt; }}
 .foot {{ margin-top: 6px; padding-top: 4px; }}
 </style></head><body><section class="page">
 <div class="eyebrow">DET0000 AI와 인간의 학습 · 질문 구조 및 작동 원리 1 (개인 학습)</div>

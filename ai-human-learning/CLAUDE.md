@@ -13,7 +13,8 @@
   - 단계는 앞 단계를 마쳐야 열린다. `conceptualization.html?all` 은 전부 연다(미리보기)
   - 화면: 왼쪽 = 지금 단계 문답, 오른쪽 = 나의 앞 단계 답(앞 주차 `refs` 포함). 앞 답이 없으면 오른쪽 칸은 숨긴다
   - 06 단계: weeks.js `steps[5].lit`의 SSCI 논문(APA·DOI·정의·근거·검증 질문)을 보여 주고 AI에게도 넘긴다. AI에게는 목록 밖 문헌을 지어내지 말라고 지시. 서지·DOI는 2026-11-29 웹 검색으로 확인
-  - MC 단계 도식 도구: `/assets/js/research-help-model.js`(연구 도움과 같은 모듈)를 쓴다. ① 글→도식(Graphviz) ② 그림판(Excalidraw, `openSketch`의 title·help·starter 옵션) ③ 손그림 사진. 저장 `aihl-w<주차>-mc`. 이 모듈을 고치면 research-help에도 영향이 있다
+  - MC 단계(2026-11-29 교수님 지정 흐름, concept.js `mcNext`·`renderMC`): ① 필수 요소 질문 → ② 첫 요소·이유 질문(둘 다 고정 문구, weeks.js steps[7].script) → ③ AI 정리(학생 두 답만, “이렇게 정리하고 계시군요!”) → ④ “그럼 도식으로 만들어 볼까요?” 과정 작성(글과 화살표 = 순서 목록+관계 / 직접 그려 올리기 = 그림판·사진+순서 글) → ⑤ 대화 전체 요약 4부분(정의·필수 요소·첫 요소와 이유·과정, [정의] 같은 표시로 파싱, 실패 시 학생 답 그대로) → ⑥ 부분별 고칠 내용 또는 ‘없음’ → ⑦ 최종 개념 도출(고칠 내용 반영)·PDF·PNG. 상태는 aihl-w<주차>-s8 의 `mc`. 과정 도식은 report.js `flowEl`(세로 흐름도)
+  - (이전) MC 단계 도식 도구: `/assets/js/research-help-model.js`(연구 도움과 같은 모듈)를 쓴다. ① 글→도식(Graphviz) ② 그림판(Excalidraw, `openSketch`의 title·help·starter 옵션) ③ 손그림 사진. 저장 `aihl-w<주차>-mc`. 이 모듈을 고치면 research-help에도 영향이 있다
   - 답 저장: 학생 브라우저 localStorage `aihl-w<주차>-s<단계 1~8>`만. 교수님이 모아 볼 수 없다
 - 이름: 개인 학습은 이름(aihl-name)을 적어야 시작된다(`concept.js` gate). 주차 8단계를 모두 마치면 요약(`js/report.js`, `css/report.css`)을 화면에 보여 주고 [나의 답 PDF]·[팀 학습용 복사]를 준다. PDF는 html2pdf.js(cdnjs 0.10.1), 실패하면 인쇄 창
 - `team.html`·`js/team.js` 팀 학습(탭 4번째): 팀 이름+팀원 2명 이상(aihl-team) → 주차별(aihl-team-w<주차>) 0 개인 학습 모으기(복사 글 붙여 넣기, [나의 정의]/[핵심 관계] 표시로 읽음) → ① 팀 정의 → ② 학습 단계 → ③ 최종 모형(같은 도식 도구) → 팀 요약·PDF. 단계 문구는 weeks.js `team`. AI 촉진 질문은 같은 중계, 팀원 이름 대신 '팀원 1, 2…'로 보냄

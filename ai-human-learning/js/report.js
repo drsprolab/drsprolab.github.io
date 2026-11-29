@@ -29,14 +29,52 @@
     return out;
   }
 
+  // 학습 과정 도식(위에서 아래로): steps [{name, rel(다음 단계로 가는 관계)}], extras ['A → B : 관계']
+  var flowSeq = 0;
+  var FLOWC = ['#1d4f86', '#2b7a78', '#9a6b12', '#6b3fa0'];
+  function flowEl(steps, extras) {
+    var NS = 'http://www.w3.org/2000/svg', W = 640, bw = 360, bh = 52, gap = 50, x = (W - bw) / 2, n = steps.length;
+    var ex = (extras || []).filter(Boolean).slice(0, 8), H = 20 + n * bh + (n - 1) * gap + (ex.length ? 34 + ex.length * 24 : 0) + 16;
+    function el(t, a, txt) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; }
+    var svg = el('svg', { xmlns: NS, viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'font-family': 'IBM Plex Sans KR, Apple SD Gothic Neo, sans-serif' });
+    svg.appendChild(el('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
+    var mid = 'fa' + (++flowSeq), defs = el('defs', {}), mk = el('marker', { id: mid, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto' });
+    mk.appendChild(el('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#5a6573' })); defs.appendChild(mk); svg.appendChild(defs);
+    steps.forEach(function (st, i) {
+      var y = 20 + i * (bh + gap), c = FLOWC[Math.min(3, Math.floor(i * 4 / Math.max(1, n)))];
+      svg.appendChild(el('rect', { x: x, y: y, width: bw, height: bh, rx: 12, fill: '#ffffff', stroke: c, 'stroke-width': 2 }));
+      svg.appendChild(el('circle', { cx: x + 30, cy: y + bh / 2, r: 15, fill: c }));
+      svg.appendChild(el('text', { x: x + 30, y: y + bh / 2 + 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 600, fill: '#ffffff' }, String(i + 1)));
+      svg.appendChild(el('text', { x: x + 56, y: y + bh / 2 + 6, 'font-size': 17, 'font-weight': 600, fill: '#16202b' }, String(st.name).slice(0, 22)));
+      if (i < n - 1) {
+        var ay = y + bh;
+        svg.appendChild(el('line', { x1: W / 2, y1: ay + 3, x2: W / 2, y2: ay + gap - 4, stroke: '#5a6573', 'stroke-width': 1.8, 'marker-end': 'url(#' + mid + ')' }));
+        if (st.rel) svg.appendChild(el('text', { x: W / 2 + 14, y: ay + gap / 2 + 5, 'font-size': 13, fill: '#6b3fa0', 'font-weight': 500 }, String(st.rel).slice(0, 16)));
+      }
+    });
+    if (ex.length) {
+      var y0 = 20 + n * bh + (n - 1) * gap + 30;
+      svg.appendChild(el('text', { x: x, y: y0, 'font-size': 12.5, 'font-weight': 600, fill: '#5a6573' }, '그 밖의 연결'));
+      ex.forEach(function (l, k) { svg.appendChild(el('text', { x: x, y: y0 + 22 + k * 24, 'font-size': 14, fill: '#16202b' }, l)); });
+    }
+    return svg;
+  }
+  function flowRels(steps, extras) {
+    var out = [];
+    for (var i = 0; i + 1 < steps.length; i++) out.push(steps[i].name + ' → ' + steps[i + 1].name + (steps[i].rel ? ' : ' + steps[i].rel : ''));
+    return out.concat(extras || []);
+  }
+
   function weekData(w) {
     var W = WEEKS[w - 1], mc = get('aihl-w' + w + '-mc') || {};
-    var rels = relLines(mc.text != null ? mc.text.split('\n') : mine(w, 7));
+    var M = stage(w, 7).mc || {}, F = M.final || null;
+    var rels = M.steps ? flowRels(M.steps, M.extras) : relLines(mc.text != null ? mc.text.split('\n') : mine(w, 7));
     var fin = stage(w, 7).finishedAt || stage(w, 6).finishedAt;
     return {
+      final: F, steps: M.steps || null, extras: M.extras || [], mcMode: M.mode || 'text',
       w: w, title: W.title, output: W.output, name: name(), date: fmtDate(fin),
-      first: last(mine(w, 1)), def: last(mine(w, 6)), rels: rels,
-      img: (mc.sketch && mc.sketch.png) || mc.upload || '', mcText: rels.join('\n'),
+      first: last(mine(w, 1)), def: F ? F.def : last(mine(w, 6)), rels: rels,
+      img: M.mode === 'draw' ? ((mc.sketch && mc.sketch.png) || mc.upload || '') : (M.steps ? '' : ((mc.sketch && mc.sketch.png) || mc.upload || '')), mcText: rels.join('\n'),
       lit: W.steps[5].lit || [],
       stages: STAGES.map(function (S, i) { return { no: S.mc ? 'MC' : pad(i + 1), ko: S.ko, q: W.steps[i].q, answers: mine(w, i) }; })
     };
@@ -46,6 +84,7 @@
   function diagramPng(d) {
     if (d.img) return Promise.resolve(d.img);
     var RHM = window.ResearchHelpModel;
+    if (d.steps && d.steps.length && RHM) return RHM.svgToPng(flowEl(d.steps, d.extras)).catch(function () { return ''; });
     if (!RHM || !d.rels.length) return Promise.resolve('');
     var norm = d.rels.map(function (l) { var p = l.split(' : '); return p[0].replace(' → ', ' -> ') + (p[1] ? ' : ' + p[1].replace(/[:>]/g, ' ').slice(0, 12) : ''); }).join('\n');
     return RHM.renderText(norm).then(function (r) { return r.svg ? RHM.svgToPng(r.svg) : ''; }).catch(function () { return ''; });
@@ -58,6 +97,13 @@
     h.push('<div class="rp-head"><div class="rp-eyebrow">DET0000 AI와 인간의 학습 · ' + d.w + '주차 학습 요약</div>');
     h.push('<h3 class="rp-title">' + esc(d.title) + '</h3>');
     h.push('<div class="rp-meta"><span>학습자 <b>' + esc(d.name || '이름 없음') + '</b></span><span>' + esc(d.date) + '</span><span>결과물: ' + esc(d.output) + '</span></div></div>');
+    if (d.final) {
+      var F = d.final;
+      h.push('<div class="rp-sec"><div class="rp-k">나의 최종 개념 · ' + esc(d.title) + '</div><div class="rp-box em"><p><b>' + para(F.def) + '</b></p></div>' +
+        '<div class="rp-defs" style="margin-top:8px"><div class="rp-box"><div class="rp-k">꼭 필요한 요소</div><p>' + para(F.elems) + '</p></div>' +
+        '<div class="rp-box"><div class="rp-k">가장 먼저 오는 요소와 이유</div><p>' + para(F.first) + '</p></div>' +
+        '<div class="rp-box"><div class="rp-k">학습이 일어나는 과정</div><p>' + para(F.proc) + '</p></div></div></div>');
+    }
     h.push('<div class="rp-change"><div class="rp-box"><div class="rp-k">처음 생각 · 02 사고의 시작</div><p>' + para(d.first || '—') + '</p></div>' +
       '<div class="rp-arrow" aria-hidden="true">→</div>' +
       '<div class="rp-box em"><div class="rp-k">나의 정의 · 07 성찰과 수렴</div><p>' + para(d.def || '—') + '</p></div></div>');
@@ -118,5 +164,5 @@
   }
 
   window.AIHLReport = { esc: esc, para: para, name: name, weekDone: weekDone, weekData: weekData, diagramPng: diagramPng,
-    summaryHTML: summaryHTML, teamText: teamText, relLines: relLines, pdf: pdf, copy: copy, fmtDate: fmtDate };
+    summaryHTML: summaryHTML, teamText: teamText, relLines: relLines, flowEl: flowEl, flowRels: flowRels, stage: stage, pdf: pdf, copy: copy, fmtDate: fmtDate };
 })();
