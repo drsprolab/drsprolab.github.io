@@ -1,0 +1,355 @@
+#!/usr/bin/env python3
+"""AI와 인간의 학습 — 수업 구성안·교수기법 PDF 만들기.
+
+내용은 ai-human-learning/js/weeks.js(window.AIHL) 하나에서 읽는다. 페이지와 PDF가 늘 같게 하려는 것.
+사용:  python3 tools/ai-human-learning-method/build.py
+결과:  ai-human-learning/materials/aihl-teaching-method.pdf  (Google Chrome으로 인쇄)
+"""
+import html, json, pathlib, re, subprocess, sys, tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SRC = ROOT / 'ai-human-learning/js/weeks.js'
+OUT = ROOT / 'ai-human-learning/materials/aihl-teaching-method.pdf'
+CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+
+raw = SRC.read_text(encoding='utf-8')
+D = json.loads(re.sub(r'^\s*window\.AIHL\s*=\s*', '', raw).rstrip().rstrip(';'))
+ST, PH, WK = D['stages'], D['phases'], D['weeks']
+e = html.escape
+
+PHC = ['#1d4f86', '#2b7a78', '#9a6b12', '#6b3fa0']   # 스캐폴딩 단계 색 (페이지와 같음)
+PHS = ['#e6edf6', '#e3f1f0', '#f6eedd', '#efe8f7']
+INK, MUTED, LINE, TINT = '#16202b', '#5a6573', '#dde2e8', '#f3f5f8'
+
+# 도식 상자용 두 줄 이름
+SHORT = {1: ('생성적', '인지적 멈춤'), 2: ('사고의', '시작'), 3: ('그렇게', '생각한 이유'), 4: ('경험을 통한', '반추'),
+         5: ('회고와 지금', '사고의 결합'), 6: ('스스로 생각한', '것의 검증'), 7: ('성찰과', '수렴'), 8: ('Mind', 'Conceptualization')}
+
+
+def T(x, y, s, size=13, w=400, fill=INK, anchor='middle', extra=''):
+    return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{w}" fill="{fill}" text-anchor="{anchor}" {extra}>{e(s)}</text>'
+
+
+def arrow_defs():
+    return (f'<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+            f'<path d="M0,0 L10,5 L0,10 z" fill="{MUTED}"/></marker></defs>')
+
+
+def fig_overview():
+    """그림 1. 교수기법 전체 구조: 문답 7단계 + MC / 스캐폴딩 4국면 / 페이딩 / QBL 바탕."""
+    W, bw, gap, x0 = 760, 86, 8, 8
+    o = [f'<svg viewBox="0 0 {W} 330" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans KR, sans-serif">', arrow_defs()]
+    o.append(f'<line x1="{x0}" y1="22" x2="{W-10}" y2="22" stroke="{MUTED}" stroke-width="1.3" marker-end="url(#ah)"/>')
+    o.append(T(x0, 14, '소크라테스식 문답 — 생각의 흐름', 11.5, 600, MUTED, 'start'))
+    for i, s in enumerate(ST):
+        x = x0 + i * (bw + gap); c = PHC[s['phase']]; mc = s.get('mc')
+        o.append(f'<rect x="{x}" y="34" width="{bw}" height="78" rx="8" fill="{c if mc else "#fff"}" stroke="{c}" stroke-width="1.5"/>')
+        o.append(f'<rect x="{x}" y="34" width="{bw}" height="5" rx="2" fill="{c}"/>')
+        a, b = SHORT[s['no']]
+        o.append(T(x + bw / 2, 58, 'MC' if mc else f"{s['no']:02d}", 11, 600, '#fff' if mc else c, extra='font-family="IBM Plex Mono, monospace"'))
+        o.append(T(x + bw / 2, 80, a, 11.5 if mc else 12.5, 600, '#fff' if mc else INK))
+        o.append(T(x + bw / 2, 97, b, 9.6 if mc else 12.5, 600, '#fff' if mc else INK))
+    # 스캐폴딩 4국면
+    o.append(T(x0, 132, '스캐폴딩 — 질문으로 생각을 받쳐 주는 방식', 11.5, 600, MUTED, 'start'))
+    for p in range(4):
+        x = x0 + p * 2 * (bw + gap); w = 2 * bw + gap
+        o.append(f'<rect x="{x}" y="140" width="{w}" height="32" rx="6" fill="{PHC[p]}"/>')
+        o.append(T(x + w / 2, 161, PH[p]['ko'], 13, 600, '#fff'))
+    # 페이딩 쐐기
+    o.append(T(x0, 192, '지원의 양 — 페이딩(점점 거두기)', 11.5, 600, MUTED, 'start'))
+    o.append(f'<polygon points="{x0},200 {W-8},236 {W-8},242 {x0},258" fill="{PHS[0]}" stroke="{PHC[0]}" stroke-width="1"/>')
+    o.append(T(x0 + 12, 234, 'AI의 도움 많음', 11.5, 600, PHC[0], 'start'))
+    o.append(T(W - 14, 228, '학생 스스로', 11.5, 600, PHC[3], 'end'))
+    # QBL 바탕
+    o.append(f'<rect x="{x0}" y="276" width="{W-16}" height="42" rx="8" fill="{TINT}" stroke="{INK}" stroke-width="1.2" stroke-dasharray="5 4"/>')
+    o.append(T(W / 2, 295, '바탕: QBL 질문 기반 학습', 13.5, 600))
+    o.append(T(W / 2, 311, '질문 → 멈춤 → 나의 답 → 그 답에서 나온 다음 질문 → …  (정답을 먼저 주지 않는다)', 11.5, 400, MUTED))
+    o.append('</svg>')
+    return ''.join(o)
+
+
+def fig_layers():
+    """그림 2. 네 층의 관계(기반-문답-지원-산출)."""
+    o = [f'<svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans KR, sans-serif">', arrow_defs()]
+    rows = [('산출', 'Mind Conceptualization', '문제에 대한 개념 정립 — 나의 정의와 개념 도식', PHC[3], 250),
+            ('지원', '스캐폴딩 × 페이딩', '생각 활성화 → 사고 확장 → 성찰 통합·수렴 유도 → 개념 정립·페이딩', PHC[1], 170),
+            ('구조', '소크라테스식 문답 7단계', '멈춤 → 시작 → 이유 → 반추 → 결합 → 검증 → 성찰·수렴', PHC[0], 90),
+            ('기반', 'QBL 질문 기반 학습', '질문이 수업을 이끌고, 학생의 답이 다음 질문을 만든다', INK, 10)]
+    for i, (tag, name, desc, c, inset) in enumerate(rows):
+        y = 10 + i * 60; x = inset * 0.6 + 10; w = 740 - inset * 1.2
+        o.append(f'<rect x="{x}" y="{y}" width="{w}" height="50" rx="8" fill="#fff" stroke="{c}" stroke-width="1.6"/>')
+        o.append(f'<rect x="{x}" y="{y}" width="56" height="50" rx="8" fill="{c}"/>')
+        o.append(T(x + 28, y + 30, tag, 13, 600, '#fff'))
+        o.append(T(x + 70, y + 22, name, 14, 600, INK, 'start'))
+        o.append(T(x + 70, y + 40, desc, 11.5, 400, MUTED, 'start'))
+    o.append('</svg>')
+    return ''.join(o)
+
+
+def fig_fading():
+    """그림 3. 단계별 AI 지원(막대)과 학생 주도(선)."""
+    W, H, x0, y0, bw = 760, 270, 60, 210, 70
+    o = [f'<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans KR, sans-serif">']
+    for lv in range(1, 5):
+        y = y0 - lv * 40
+        o.append(f'<line x1="{x0}" y1="{y}" x2="{W-10}" y2="{y}" stroke="{LINE}"/>')
+        o.append(T(x0 - 8, y + 4, ['', '최소', '적음', '중간', '많음'][lv], 11, 400, MUTED, 'end'))
+    o.append(f'<line x1="{x0}" y1="{y0}" x2="{W-10}" y2="{y0}" stroke="{INK}"/>')
+    pts = []
+    for i, s in enumerate(ST):
+        sup = PH[s['phase']]['support']; x = x0 + 14 + i * (bw + 16); c = PHC[s['phase']]
+        o.append(f'<rect x="{x}" y="{y0 - sup*40}" width="{bw}" height="{sup*40}" rx="4" fill="{PHS[s["phase"]]}" stroke="{c}"/>')
+        o.append(T(x + bw / 2, y0 + 18, 'MC' if s.get('mc') else f"{s['no']:02d}", 11.5, 600, c, extra='font-family="IBM Plex Mono, monospace"'))
+        o.append(T(x + bw / 2, y0 + 34, SHORT[s['no']][1] if s['no'] != 8 else '개념 정립', 10.5, 400, MUTED))
+        pts.append(f"{x + bw/2},{y0 - (5 - sup) * 40}")
+    o.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{PHC[3]}" stroke-width="2.2" stroke-dasharray="6 4"/>')
+    for p in pts:
+        x, y = p.split(','); o.append(f'<circle cx="{x}" cy="{y}" r="4" fill="{PHC[3]}"/>')
+    o.append(f'<rect x="{W-250}" y="8" width="14" height="10" fill="{PHS[0]}" stroke="{PHC[0]}"/>')
+    o.append(T(W - 230, 17, 'AI 지원(스캐폴딩)', 11.5, 400, INK, 'start'))
+    o.append(f'<line x1="{W-120}" y1="13" x2="{W-100}" y2="13" stroke="{PHC[3]}" stroke-width="2.2" stroke-dasharray="6 4"/>')
+    o.append(T(W - 94, 17, '학생 주도', 11.5, 400, INK, 'start'))
+    o.append('</svg>')
+    return ''.join(o)
+
+
+def fig_mc():
+    """그림 4. Mind Conceptualization 형식: 개념(상자)·관계(화살표+말)·조건(점선)·정의(중심)."""
+    o = [f'<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans KR, sans-serif">', arrow_defs()]
+    nodes = {'A': (130, 60), 'B': (380, 40), 'C': (630, 60), 'D': (630, 240), 'E': (130, 240)}
+    links = [('A', 'B', '관계 ①'), ('B', 'C', '관계 ②'), ('C', 'D', '관계 ③'), ('E', 'A', '관계 ④')]
+    for a, b, r in links:
+        (x1, y1), (x2, y2) = nodes[a], nodes[b]
+        dx, dy = x2 - x1, y2 - y1; L = (dx * dx + dy * dy) ** .5
+        k1 = min(62 / max(abs(dx), 1e-6), 20 / max(abs(dy), 1e-6)) * L
+        sx, sy = x1 + dx / L * k1, y1 + dy / L * k1; ex, ey = x2 - dx / L * k1, y2 - dy / L * k1
+        o.append(f'<line x1="{sx:.0f}" y1="{sy:.0f}" x2="{ex:.0f}" y2="{ey:.0f}" stroke="{MUTED}" stroke-width="1.4" marker-end="url(#ah)"/>')
+        mx, my = (sx + ex) / 2, (sy + ey) / 2
+        o.append(f'<rect x="{mx-30}" y="{my-11}" width="60" height="22" rx="4" fill="#fff"/>')
+        o.append(T(mx, my + 4, r, 11.5, 500, PHC[3]))
+    for n, (x, y) in nodes.items():
+        o.append(f'<rect x="{x-60}" y="{y-18}" width="120" height="36" rx="8" fill="#fff" stroke="{PHC[3]}" stroke-width="1.5"/>')
+        o.append(T(x, y + 5, f'핵심 개념 {n}', 13, 600))
+    for n in ('B', 'D', 'E'):
+        x, y = nodes[n]; tx, ty = 380, 150
+        o.append(f'<line x1="{x}" y1="{y + (18 if y < 150 else -18)}" x2="{tx + (0 if n == "B" else (60 if x > tx else -60))}" y2="{ty + (-24 if n == "B" else 0)}" stroke="{LINE}" stroke-width="1.2"/>')
+    o.append(f'<rect x="300" y="126" width="160" height="48" rx="24" fill="{PHC[3]}"/>')
+    o.append(T(380, 147, '나의 정의', 14, 600, '#fff'))
+    o.append(T(380, 164, '한두 문장', 11, 400, '#fff'))
+    o.append(f'<rect x="300" y="226" width="200" height="48" rx="8" fill="none" stroke="{PHC[2]}" stroke-width="1.4" stroke-dasharray="5 4"/>')
+    o.append(T(400, 246, '조건 · 경계', 12.5, 600, PHC[2]))
+    o.append(T(400, 263, '이것이 없으면 성립하지 않는다', 11, 400, MUTED))
+    o.append('</svg>')
+    return ''.join(o)
+
+
+def fig_weeks():
+    """그림 5. 3주 흐름과 앞 주차의 답을 끌어오는 연결."""
+    o = [f'<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans KR, sans-serif">', arrow_defs()]
+    xs = [10, 265, 520]; w = 230
+    for i, (x, wk) in enumerate(zip(xs, WK)):
+        o.append(f'<rect x="{x}" y="10" width="{w}" height="150" rx="10" fill="#fff" stroke="{PHC[0]}" stroke-width="1.5"/>')
+        o.append(f'<rect x="{x}" y="10" width="{w}" height="34" rx="10" fill="{PHC[0]}"/><rect x="{x}" y="30" width="{w}" height="14" fill="{PHC[0]}"/>')
+        o.append(T(x + 14, 32, f"{wk['no']}주차", 13, 600, '#fff', 'start'))
+        title = wk['title']; lines = [title] if len(title) <= 14 else [title[:title.rfind(' ', 0, 15)], title[title.rfind(' ', 0, 15) + 1:]]
+        for j, ln in enumerate(lines):
+            o.append(T(x + 14, 68 + j * 19, ln, 14, 600, INK, 'start'))
+        out = wk['output'].split(' + ')
+        o.append(T(x + 14, 118, '결과물', 11, 600, PHC[3], 'start'))
+        for j, ln in enumerate(out):
+            o.append(T(x + 14, 135 + j * 15, '· ' + ln, 11, 400, MUTED, 'start'))
+        if i < 2:
+            o.append(f'<line x1="{x + w + 2}" y1="85" x2="{xs[i+1] - 4}" y2="85" stroke="{MUTED}" stroke-width="1.5" marker-end="url(#ah)"/>')
+    carries = [(125, 380, 192, '1주차 정의·조건 → 2주차 05 비교, 06 검증의 기준'),
+               (125, 635, 232, '1·2주차 정의 → 3주차 05 결합'),
+               (125, 635, 272, '1주차 첫 생각 → 3주차 MC 3주간 성찰')]
+    for x1, x2, y, label in carries:
+        o.append(f'<path d="M{x1},160 L{x1},{y} L{x2},{y} L{x2},164" fill="none" stroke="{PHC[3]}" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#ah)"/>')
+        o.append(f'<rect x="{(x1+x2)/2 - 150}" y="{y-11}" width="300" height="20" fill="#fff"/>')
+        o.append(T((x1 + x2) / 2, y + 4, label, 11.5, 500, PHC[3]))
+    o.append('</svg>')
+    return ''.join(o)
+
+
+def stage_table():
+    rows = []
+    for s in ST:
+        c = PHC[s['phase']]
+        rows.append(f'''<tr><td class="no" style="color:{c}">{'MC' if s.get('mc') else f"{s['no']:02d}"}</td>
+<td><b>{e(s['ko'])}</b><div class="en">{e(s['en'])}</div><span class="chip" style="background:{PHS[s['phase']]};color:{c}">{e(PH[s['phase']]['ko'])}</span></td>
+<td>{e(s['does'])}</td><td class="ask">“{e(s['ask'])}”</td><td>{e(s['role'])}</td></tr>''')
+    return ('<table class="tbl"><thead><tr><th></th><th>단계</th><th>학생이 하는 일</th><th>질문의 모양</th><th>AI·교수자의 역할</th></tr></thead><tbody>'
+            + ''.join(rows) + '</tbody></table>')
+
+
+def phase_table():
+    rows = []
+    for i, p in enumerate(PH):
+        stg = ', '.join(('MC' if s.get('mc') else f"{s['no']:02d}") + ' ' + s['ko'] for s in ST if s['phase'] == i)
+        dots = '●' * p['support'] + '○' * (4 - p['support'])
+        rows.append(f'<tr><td><b style="color:{PHC[i]}">{e(p["ko"])}</b><div class="en">{e(p["en"])}</div></td><td>{e(stg)}</td><td>{e(p["how"])}</td><td class="dots" style="color:{PHC[i]}">{dots}</td></tr>')
+    return ('<table class="tbl"><thead><tr><th>스캐폴딩</th><th>적용 단계</th><th>AI의 질문 방식</th><th>지원</th></tr></thead><tbody>'
+            + ''.join(rows) + '</tbody></table>')
+
+
+def week_page(wk):
+    rows = []
+    for i, st in enumerate(wk['steps']):
+        s = ST[i]; c = PHC[s['phase']]
+        refs = ''
+        if st.get('refs'):
+            refs = '<div class="ref">끌어오는 답: ' + ', '.join(f"{a}주차 {('MC' if b == 8 else f'{b:02d}')}" for a, b in st['refs']) + '</div>'
+        first = st['script'][0].replace('\n', ' ')
+        rows.append(f'''<tr><td class="no" style="color:{c}">{'MC' if s.get('mc') else f"{s['no']:02d}"}</td>
+<td><b>{e(s['ko'])}</b><span class="chip" style="background:{PHS[s['phase']]};color:{c}">{e(PH[s['phase']]['ko'])}</span></td>
+<td><b>{e(st['q'])}</b><div class="first">{e(first)}</div>{refs}</td>
+<td><ul>{''.join(f'<li>{e(x)}</li>' for x in st['check'])}</ul></td><td>{e(st['end'])}</td></tr>''')
+    return f'''<section class="page">
+<div class="eyebrow">6. 주차별 문답 설계</div>
+<h2>{wk['no']}주차 · {e(wk['title'])}</h2>
+<p class="lead">{e(wk['summary'])}</p>
+<p class="out"><b>결과물</b> {e(wk['output'])}</p>
+<table class="tbl wk"><thead><tr><th></th><th>문답 단계</th><th>핵심 질문 · AI의 첫 질문</th><th>AI가 확인할 사항</th><th>단계 종료 조건</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+</section>'''
+
+
+CSS = f'''
+@page {{ size: A4; margin: 16mm 15mm 16mm; }}
+* {{ box-sizing: border-box; }}
+body {{ margin: 0; font-family: "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif; color: {INK}; font-size: 10.2pt; line-height: 1.62; word-break: keep-all; -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
+.page {{ break-after: page; }}
+.page:last-child {{ break-after: auto; }}
+.eyebrow {{ font-family: "IBM Plex Mono", monospace; font-size: 8.2pt; letter-spacing: .12em; text-transform: uppercase; color: {PHC[0]}; margin-bottom: 4px; }}
+h1 {{ font-size: 25pt; line-height: 1.28; margin: 0 0 8px; letter-spacing: -.01em; }}
+h2 {{ font-size: 16pt; margin: 0 0 8px; line-height: 1.35; }}
+h3 {{ font-size: 11.5pt; margin: 18px 0 6px; }}
+p {{ margin: 0 0 8px; }}
+.lead {{ color: {MUTED}; font-size: 10.6pt; }}
+.out {{ font-size: 9.6pt; margin-bottom: 10px; }} .out b {{ color: {PHC[3]}; margin-right: 6px; }}
+.cover-top {{ border-top: 4px solid {PHC[0]}; padding-top: 14px; margin-bottom: 18px; }}
+.meta {{ display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }}
+.meta span {{ font-size: 8.8pt; padding: 2px 9px; border: 1px solid {LINE}; border-radius: 99px; color: {MUTED}; }}
+figure {{ margin: 12px 0 14px; padding: 12px 12px 8px; border: 1px solid {LINE}; border-radius: 10px; break-inside: avoid; }}
+figure svg {{ display: block; width: 100%; height: auto; }}
+figcaption {{ font-size: 8.6pt; color: {MUTED}; margin-top: 6px; }}
+figcaption b {{ color: {INK}; }}
+.principles {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }}
+.principles div {{ padding: 10px 12px; background: {TINT}; border-radius: 8px; font-size: 9.4pt; }}
+.principles b {{ display: block; font-size: 10pt; margin-bottom: 2px; }}
+.cards {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }}
+.card {{ padding: 10px 12px; border: 1px solid {LINE}; border-left: 4px solid var(--c); border-radius: 8px; font-size: 9.4pt; break-inside: avoid; }}
+.card b {{ display: block; font-size: 10.4pt; color: var(--c); }}
+.tbl {{ width: 100%; border-collapse: collapse; font-size: 8.9pt; line-height: 1.5; }}
+.tbl th {{ text-align: left; font-weight: 600; font-size: 8.4pt; color: {MUTED}; border-bottom: 1.5px solid {INK}; padding: 5px 6px; }}
+.tbl td {{ border-bottom: 1px solid {LINE}; padding: 7px 6px; vertical-align: top; }}
+.tbl tr {{ break-inside: avoid; }}
+.tbl .no {{ font-family: "IBM Plex Mono", monospace; font-weight: 600; width: 26px; }}
+.tbl .en {{ font-size: 8pt; color: {MUTED}; font-style: italic; }}
+.tbl .ask {{ color: {PHC[0]}; }}
+.tbl .dots {{ letter-spacing: 1px; white-space: nowrap; }}
+.tbl ul {{ margin: 0; padding-left: 14px; }}
+.tbl.wk {{ font-size: 8.2pt; line-height: 1.45; }}
+.tbl.wk td {{ padding: 5px 6px; }}
+.tbl.wk td:nth-child(2) {{ width: 92px; }}
+.tbl.wk td:nth-child(3) {{ width: 36%; }}
+.first {{ color: {MUTED}; margin-top: 3px; }}
+.ref {{ margin-top: 4px; font-size: 7.9pt; color: {PHC[3]}; }}
+.chip {{ display: inline-block; margin-top: 3px; padding: 0 6px; border-radius: 4px; font-size: 7.8pt; font-weight: 600; }}
+ol.rules {{ margin: 0; padding-left: 18px; }} ol.rules li {{ margin-bottom: 5px; }}
+.box {{ padding: 12px 14px; border-radius: 10px; background: {TINT}; margin: 10px 0; break-inside: avoid; }}
+.foot {{ margin-top: 16px; padding-top: 8px; border-top: 1px solid {LINE}; font-size: 8.4pt; color: {MUTED}; }}
+code {{ font-family: "IBM Plex Mono", monospace; font-size: 9pt; background: {TINT}; padding: 0 4px; border-radius: 3px; }}
+'''
+
+pages = []
+pages.append(f'''<section class="page">
+<div class="cover-top"><div class="eyebrow">DET0000 AI와 인간의 학습 · 수업 구성안</div>
+<h1>질문으로 스스로 개념을 세우는 수업<br>— 나의 교수기법</h1>
+<p class="lead">학생에게 먼저 생각하게 하고, 그 생각에 이어지는 소크라테스식 질문으로 개념을 스스로 세우게 한다. QBL을 바탕으로 문답을 짜고, 스캐폴딩과 페이딩으로 생각을 받쳤다가 거두며, 마지막에 Mind Conceptualization으로 문제에 대한 개념을 정립한다.</p>
+<div class="meta"><span>학부</span><span>27-1</span><span>3주 구성</span><span>PRO AnalytiX Lab · 한양대학교 교육공학과</span></div></div>
+<figure>{fig_overview()}<figcaption><b>그림 1. 교수기법의 전체 구조.</b> 매 주차는 소크라테스식 문답 7단계를 거쳐 Mind Conceptualization(MC)으로 끝난다. 두 단계씩 스캐폴딩 국면이 바뀌고, 뒤로 갈수록 AI의 도움을 거두어 학생이 스스로 개념을 세운다.</figcaption></figure>
+<div class="principles">
+<div><b>먼저 생각한다</b>정답을 먼저 주지 않는다. 질문 앞에서 멈추고 나의 말로 첫 생각을 꺼낸다.</div>
+<div><b>질문이 이끈다 (QBL)</b>한 번에 질문 하나. 학생의 답을 인용해 다음 질문을 만든다.</div>
+<div><b>받쳤다가 거둔다</b>생각 활성화에서 개념 정립까지, 도움은 점점 줄인다(페이딩).</div>
+<div><b>개념으로 맺는다</b>나의 정의와 개념 도식(Mind Conceptualization)이 매 주차의 결과물이다.</div>
+</div>
+</section>''')
+
+pages.append(f'''<section class="page">
+<div class="eyebrow">1. 교수기법의 네 층</div>
+<h2>QBL 위에 문답을 세우고, 스캐폴딩으로 받치고, 개념으로 맺는다</h2>
+<figure>{fig_layers()}<figcaption><b>그림 2. 네 층의 관계.</b> 아래층이 위층을 받친다. QBL은 수업 전체의 방법, 소크라테스식 문답은 질문의 순서, 스캐폴딩·페이딩은 질문의 도움 정도, Mind Conceptualization은 도달점이다.</figcaption></figure>
+<div class="cards">
+<div class="card" style="--c:{INK}"><b>QBL 질문 기반 학습</b>수업은 설명이 아니라 질문으로 진행된다. 학생의 답이 다음 질문의 재료가 되고, 보낸 답은 고치지 않아 생각의 궤적이 그대로 남는다.</div>
+<div class="card" style="--c:{PHC[0]}"><b>소크라테스식 문답 7단계</b>생성적 인지적 멈춤 → 사고의 시작 → 그렇게 생각한 이유 → 경험을 통한 반추 → 회고와 지금 사고의 결합 → 스스로 생각한 것에 대한 검증 → 성찰과 수렴.</div>
+<div class="card" style="--c:{PHC[1]}"><b>스캐폴딩</b>생각 활성화 → 사고 확장 → 성찰 통합·수렴 유도 → 개념 정립. 막히면 질문을 쪼개거나 장면을 제시하되, 답은 주지 않는다.</div>
+<div class="card" style="--c:{PHC[3]}"><b>페이딩과 Mind Conceptualization</b>뒤로 갈수록 힌트를 거두고 확인 질문만 남긴다. 학생은 핵심 개념과 관계를 도식으로 그려 개념을 스스로 정립한다.</div>
+</div>
+<h3>왜 이 순서인가</h3>
+<p>멈춤과 첫 생각(01–02)으로 학생이 가진 개념을 먼저 드러내고, 이유와 경험(03–04)으로 그 개념의 뿌리를 확인한다. 회고와 지금의 생각을 잇고(05) 반례로 스스로 시험한 뒤(06), 변화를 성찰해 하나의 정의로 모은다(07). 마지막으로 정의를 구조로 그려(MC) 개념을 단단하게 만든다.</p>
+</section>''')
+
+pages.append(f'''<section class="page">
+<div class="eyebrow">2. 소크라테스식 문답 7단계</div>
+<h2>단계마다 학생이 하는 일과 질문의 모양</h2>
+<p class="lead">○○ 자리에는 그 주차의 핵심 개념(인간의 학습, AI의 학습, 함께 학습)이 들어간다.</p>
+{stage_table()}
+</section>''')
+
+pages.append(f'''<section class="page">
+<div class="eyebrow">3. 스캐폴딩과 페이딩</div>
+<h2>도움은 많이 주고 시작해서, 스스로 서도록 거둔다</h2>
+<figure>{fig_fading()}<figcaption><b>그림 3. 단계별 AI 지원과 학생 주도.</b> 막대는 AI가 주는 도움(예시·장면·쪼갠 질문)의 양, 점선은 학생이 스스로 생각을 이끄는 정도다.</figcaption></figure>
+{phase_table()}
+<div class="box"><b>지키는 것</b> — 어느 국면에서도 정답이나 정의를 먼저 알려 주지 않고, 학생의 답을 평가하거나 칭찬하지 않는다. 도움은 ‘생각할 거리’로만 준다.</div>
+</section>''')
+
+pages.append(f'''<section class="page">
+<div class="eyebrow">4. Mind Conceptualization</div>
+<h2>문제에 대한 개념을 나의 도식으로 정립한다</h2>
+<p>매 주차의 마지막 단계. 학생은 성찰과 수렴(07)에서 세운 정의를 구조로 바꾼다. 핵심 개념 3~6개를 고르고, 개념 사이의 관계를 한 줄에 하나씩 <code>A → B : 관계</code> 형식으로 적는다. 수업 페이지는 이 줄들을 읽어 바로 도식으로 그려 준다.</p>
+<figure>{fig_mc()}<figcaption><b>그림 4. 도식의 형식.</b> 상자는 핵심 개념, 화살표와 말은 관계(방향과 이유), 중심은 나의 정의, 점선은 그 개념이 성립하는 조건·경계다.</figcaption></figure>
+<div class="cards">
+<div class="card" style="--c:{PHC[3]}"><b>학생이 내는 것</b>① 나의 정의(한두 문장) ② 핵심 개념 3~6개 ③ 관계 줄(A → B : 관계) ④ 도식을 설명하는 한 문장</div>
+<div class="card" style="--c:{PHC[2]}"><b>보는 것</b>관계에 방향과 이유가 있는가 · 과정과 조건이 함께 드러나는가 · 처음 생각과 달라진 점을 스스로 말하는가</div>
+</div>
+</section>''')
+
+pages.append(f'''<section class="page">
+<div class="eyebrow">5. 3주 구성</div>
+<h2>인간의 학습 → AI의 학습 → 함께 학습</h2>
+<p class="lead">세 주차 모두 같은 문답 흐름(그림 1)을 따른다. 앞 주차에서 세운 정의와 조건은 다음 주차 질문의 기준으로 다시 꺼내 쓴다.</p>
+<figure>{fig_weeks()}<figcaption><b>그림 5. 3주의 흐름.</b> 점선은 앞 주차의 답을 끌어오는 곳이다. AI는 그 답을 인용해 질문한다.</figcaption></figure>
+{''.join(f'<h3>{w["no"]}주차 · {e(w["title"])}</h3><p>{e(w["summary"])}</p>' for w in WK)}
+</section>''')
+
+pages += [week_page(w) for w in WK]
+
+pages.append(f'''<section class="page">
+<div class="eyebrow">7. 운영 원칙</div>
+<h2>AI 안내자와 수업 페이지가 지키는 것</h2>
+<ol class="rules">
+<li>한 번에 질문 하나만, 짧고 분명하게 묻는다.</li>
+<li>정답이나 정의를 먼저 알려 주지 않고, 학생의 답을 평가하거나 칭찬하지 않는다.</li>
+<li>학생이 방금 쓴 말을 인용해 그 뜻을 명료하게 하거나, 그 밑의 가정을 드러내는 질문을 한다.</li>
+<li>막히면 질문을 쪼개거나 장면을 제시한다(스캐폴딩). 뒤 단계로 갈수록 이 도움을 줄인다(페이딩).</li>
+<li>단계 종료 조건을 채우면 그 단계를 마치고, 다음 단계는 앞 단계의 답을 이어받아 묻는다.</li>
+<li>앞 주차의 정의·조건·첫 생각을 다음 주차의 비교·검증·성찰에 다시 꺼낸다.</li>
+<li>보낸 답은 고칠 수 없다. 생각이 바뀐 과정 자체가 성찰의 재료이기 때문이다.</li>
+<li>단계는 앞 단계를 마쳐야 열린다. 문답의 순서가 곧 사고의 순서다.</li>
+</ol>
+<div class="box"><b>수업 페이지</b> — hrdpro.hanyang.ac.kr/ai-human-learning/ 의 Conceptualization 탭. 주차를 고르고 단계별로 AI의 질문에 답한다. 답은 학생의 브라우저에 저장된다.</div>
+<div class="foot">AI와 인간의 학습(DET0000) · 수업 구성안 · PRO AnalytiX Lab, 한양대학교 교육공학과</div>
+</section>''')
+
+doc = f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>AI와 인간의 학습 — 수업 구성안 · 교수기법</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>{CSS}</style></head><body>{''.join(pages)}</body></html>'''
+
+tmp = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(tempfile.mkdtemp()) / 'method.html'
+tmp.write_text(doc, encoding='utf-8')
+OUT.parent.mkdir(parents=True, exist_ok=True)
+subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--virtual-time-budget=15000',
+                f'--print-to-pdf={OUT}', tmp.as_uri()], check=True, capture_output=True)
+print(OUT, OUT.stat().st_size, 'bytes')

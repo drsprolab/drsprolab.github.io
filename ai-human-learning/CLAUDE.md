@@ -6,6 +6,12 @@
 
 - `index.html` Course Materials: `MATERIALS` 배열이 비어 있다
 - `submit.html` 과제 제출: 자리만 있다("준비 중"). 백엔드는 아직 없다
-- `conceptualization.html`·`js/concept.js`: HRD개론에서 그대로 복사했다. 같은 Claude 중계(Apps Script `hrd-intro-backend/Concept.gs`)를 쓴다. localStorage 키만 `aihl-concept-w1-`로 분리했다
+- `conceptualization.html`: 3주 × (소크라테스식 문답 7단계 + Mind Conceptualization). 2026-11-29 교수님 구성안대로 다시 만들었다
+  - 내용은 `js/weeks.js`(window.AIHL, 순수 JSON) 한 곳에만: 문답 단계, 스캐폴딩 4국면(+페이딩), 주차별 단계 질문·확인할 사항·종료 조건·`refs`(앞 주차에서 끌어올 답)
+  - `js/concept.js`: 화면과 Claude 요청. 중계(`hrd-intro-backend/Concept.gs`, HRD개론과 같은 웹앱)를 다시 배포하지 않아도 되게 수업·스캐폴딩 지침·앞 단계 답을 `step`·`goal`에 넣어 보낸다. `course` 필드도 보내지만, Concept.gs의 `systemFor_`가 이를 쓰려면 교수님이 새 버전으로 다시 배포해야 한다(그 전에는 시스템 프롬프트 첫 줄이 HRD개론 소개)
+  - 단계는 앞 단계를 마쳐야 열린다. `conceptualization.html?all` 은 전부 연다(미리보기)
+  - MC 단계는 학생 답의 `A → B : 관계` 줄을 SVG 도식으로 그린다
+  - 답 저장: 학생 브라우저 localStorage `aihl-w<주차>-s<단계 1~8>`만. 교수님이 모아 볼 수 없다
+- 교수법 PDF `materials/aihl-teaching-method.pdf`: `python3 tools/ai-human-learning-method/build.py`로 weeks.js에서 만든다(Chrome 필요). weeks.js를 고치면 PDF도 다시 만든다
 - `js/common.js` 비밀번호: 지금은 HRD개론과 같은 해시를 쓴다. 저장 키는 `aihl-pass`. 바꾸려면 새 비밀번호의 SHA-256 값을 `PASS_HASH`에 넣는다
 - 목록 링크: `_data/teaching.yml` undergraduate의 DET0000 항목(`review_label: "27-1"`)

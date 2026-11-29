@@ -1,5 +1,7 @@
 /**
  * HRD개론(DET1003) Conceptualization — Claude 질문 중계 (Google Apps Script 웹앱)
+ * AI와 인간의 학습(DET0000, ai-human-learning/) Conceptualization도 같은 웹앱을 쓴다.
+ *   요청에 course(수업 소개 문장)가 있으면 SYSTEM 첫 줄(HRD개론 소개)을 그 문장으로 바꾼다. 없으면 HRD개론 그대로.
  * 과제 제출(Code.gs)과는 별도의 Apps Script 프로젝트로 만든다.
  *
  * 설치(처음 한 번):
@@ -45,6 +47,15 @@ function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
+// course가 오면 첫 줄(수업 소개)만 바꾼다. 문답 규칙은 두 수업이 같다.
+function systemFor_(req) {
+  var course = String(req.course || '').slice(0, 600).trim();
+  if (!course) return SYSTEM;
+  var lines = SYSTEM.split('\n');
+  lines[0] = '당신은 대학 수업의 학습 안내자입니다. ' + course;
+  return lines.join('\n');
+}
+
 function ask_(req) {
   var key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
   if (!key) throw new Error('ANTHROPIC_API_KEY 스크립트 속성이 없습니다.');
@@ -73,7 +84,7 @@ function ask_(req) {
   var body = {
     model: MODEL,
     max_tokens: 16000,
-    system: SYSTEM + '\n\n' + stage,
+    system: systemFor_(req) + '\n\n' + stage,
     messages: messages,
     output_config: {
       effort: 'low',
