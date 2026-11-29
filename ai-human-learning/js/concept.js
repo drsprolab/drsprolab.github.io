@@ -91,6 +91,7 @@
   }
 
   function selectWeek(n) {
+    sumFor = 0;
     wk = n; try { localStorage.setItem('aihl-week', String(n)); } catch (e) { /* 무시 */ }
     var W = WEEKS[n - 1];
     $('wkTitle').textContent = n + '주차: ' + W.title;
@@ -130,6 +131,7 @@
     $('cpRetry').hidden = !failed;
     renderMap();
     renderSide();
+    renderSummary();
   }
 
   // 서버에 보낼 맥락: 수업·스캐폴딩 지침 + 이 주차 앞 단계 답 + 앞 주차에서 끌어올 답
@@ -376,7 +378,54 @@
     select(cur);
   });
 
+  // ── 주차를 마치면: 요약 + PDF + 팀 학습용 복사 ──
+  var R = window.AIHLReport, sumFor = 0;
+  function renderSummary() {
+    var done = R.weekDone(wk);
+    $('cpSummary').hidden = !done;
+    if (!done) { sumFor = 0; return; }
+    if (sumFor === wk + ':' + (state && state.finishedAt)) return;
+    sumFor = wk + ':' + (state && state.finishedAt);
+    $('sumTitle').textContent = wk + '주차를 마쳤습니다 · 나의 학습 요약';
+    var d = R.weekData(wk);
+    $('sumBody').innerHTML = R.summaryHTML(d, '');
+    R.diagramPng(d).then(function (png) { if (png && !$('cpSummary').hidden) $('sumBody').innerHTML = R.summaryHTML(d, png); });
+  }
+  $('sumPdf').addEventListener('click', function () {
+    var b = this, d = R.weekData(wk); b.disabled = true; b.textContent = 'PDF 만드는 중…';
+    R.diagramPng(d).then(function (png) {
+      return R.pdf(R.summaryHTML(d, png, { full: true }), 'AI와인간의학습_' + wk + '주차_' + (d.name || '나의답') + '.pdf');
+    }).then(function () { b.disabled = false; b.textContent = '나의 답 PDF 내려받기'; });
+  });
+  $('sumCopy').addEventListener('click', function () {
+    var b = this;
+    R.copy(R.teamText(wk)).then(function () { b.textContent = '복사했습니다 ✓'; setTimeout(function () { b.textContent = '팀 학습용 복사'; }, 2000); });
+  });
+
+  // ── 이름: 적어야 개인 학습을 시작할 수 있다 ──
+  function myName() { try { return (localStorage.getItem('aihl-name') || '').trim(); } catch (e) { return ''; } }
+  var started = false;
+  function gate() {
+    var n = myName();
+    $('cpName').hidden = !!n; $('cpLearn').hidden = !n;
+    if (!n) { $('cpNameInput').focus(); return; }
+    $('cpWhoName').textContent = n;
+    if (!started) { started = true; selectWeek(wk); count(); }
+  }
+  $('cpNameForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = $('cpNameInput').value.replace(/\s+/g, ' ').trim();
+    if (n.length < 2) { $('cpNameMsg').textContent = '이름을 두 글자 이상 적어 주세요.'; $('cpNameInput').focus(); return; }
+    try { localStorage.setItem('aihl-name', n); } catch (err) { /* 저장 불가: 이번 화면에서만 */ }
+    $('cpNameMsg').textContent = '';
+    gate();
+    if (!myName()) { $('cpName').hidden = true; $('cpLearn').hidden = false; $('cpWhoName').textContent = n; if (!started) { started = true; selectWeek(wk); count(); } }
+  });
+  $('cpWhoEdit').addEventListener('click', function () {
+    $('cpNameInput').value = myName();
+    $('cpName').hidden = false; $('cpNameInput').focus(); $('cpName').scrollIntoView({ block: 'center' });
+  });
+
   renderFlow();
-  selectWeek(wk);
-  count();
+  gate();
 })();

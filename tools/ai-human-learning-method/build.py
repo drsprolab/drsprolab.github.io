@@ -14,7 +14,7 @@ CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
 raw = SRC.read_text(encoding='utf-8')
 D = json.loads(re.sub(r'^\s*window\.AIHL\s*=\s*', '', raw).rstrip().rstrip(';'))
-ST, PH, WK = D['stages'], D['phases'], D['weeks']
+ST, PH, WK, TM = D['stages'], D['phases'], D['weeks'], D['team']
 e = html.escape
 
 PHC = ['#1d4f86', '#2b7a78', '#9a6b12', '#6b3fa0']   # 스캐폴딩 단계 색 (페이지와 같음)
@@ -171,6 +171,56 @@ def fig_weeks():
     return ''.join(o)
 
 
+def fig_cycle():
+    """그림 0. 한 주의 수업 흐름: 개인 학습 → 나의 요약 → 팀 학습 → 팀 요약 → 다음 주차."""
+    o = [f'<svg viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans KR, sans-serif">', arrow_defs()]
+    boxes = [('개인 학습', 'Conceptualization', '문답 7단계 + MC', PHC[0], '이름 입력 필수'),
+             ('나의 학습 요약', '화면 요약 · PDF', '팀 학습용 복사', PHC[1], ''),
+             ('팀 학습', '정의 → 단계 → 모형', 'AI 촉진 질문', PHC[3], '팀 이름·팀원 이름 필수'),
+             ('팀 학습 요약', '화면 요약 · PDF', '주차 결과물', PHC[2], '')]
+    w, gap, x0 = 160, 33, 10
+    for i, (a, b, c, col, tag) in enumerate(boxes):
+        x = x0 + i * (w + gap)
+        if tag:
+            o.append(f'<rect x="{x}" y="14" width="{w}" height="22" rx="11" fill="{PHS[3] if i == 2 else PHS[0]}"/>')
+            o.append(T(x + w / 2, 29, tag, 11, 600, col))
+        o.append(f'<rect x="{x}" y="46" width="{w}" height="110" rx="10" fill="#fff" stroke="{col}" stroke-width="1.8"/>')
+        o.append(f'<rect x="{x}" y="46" width="{w}" height="36" rx="10" fill="{col}"/><rect x="{x}" y="66" width="{w}" height="16" fill="{col}"/>')
+        o.append(T(x + w / 2, 70, a, 14, 600, '#fff'))
+        o.append(T(x + w / 2, 108, b, 12.5, 600))
+        o.append(T(x + w / 2, 132, c, 11.5, 400, MUTED))
+        if i < 3:
+            o.append(f'<line x1="{x + w + 3}" y1="101" x2="{x + w + gap - 5}" y2="101" stroke="{MUTED}" stroke-width="1.6" marker-end="url(#ah)"/>')
+    o.append(T(x0 + w + gap / 2 + w + gap / 2 + 20, 176, '복사한 글을 팀 페이지에 붙여 넣기', 11, 500, PHC[3]))
+    o.append(f'<path d="M{x0 + 3*(w+gap) + w/2},156 L{x0 + 3*(w+gap) + w/2},236 L{x0 + w/2},236 L{x0 + w/2},160" fill="none" stroke="{PHC[0]}" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#ah)"/>')
+    o.append(f'<rect x="230" y="226" width="300" height="20" fill="#fff"/>')
+    o.append(T(380, 241, '다음 주차로 — 앞 주차의 정의를 05·06에서 다시 꺼내 쓴다', 11.5, 600, PHC[0]))
+    o.append('</svg>')
+    return ''.join(o)
+
+
+def fig_team():
+    """그림 6. 팀 학습 흐름: 0 모으기 → ① 정의 → ② 단계 → ③ 모형, 아래에 AI 촉진 질문."""
+    o = [f'<svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans KR, sans-serif">', arrow_defs()]
+    w, gap, x0 = 160, 34, 10
+    for i, t in enumerate(TM):
+        x = x0 + i * (w + gap); col = INK if i == 0 else PHC[3]
+        o.append(f'<rect x="{x}" y="10" width="{w}" height="96" rx="10" fill="{"#fff" if i == 0 else PHS[3]}" stroke="{col}" stroke-width="1.6"/>')
+        o.append(f'<circle cx="{x + 22}" cy="34" r="13" fill="{col}"/>')
+        o.append(T(x + 22, 39, t['n'], 12, 600, '#fff'))
+        o.append(T(x + 42, 39, t['ko'], 13, 600, INK, 'start'))
+        o.append(T(x + w / 2, 78, t['out'], 11, 400, MUTED))
+        if i < len(TM) - 1:
+            o.append(f'<line x1="{x + w + 3}" y1="58" x2="{x + w + gap - 5}" y2="58" stroke="{MUTED}" stroke-width="1.5" marker-end="url(#ah)"/>')
+    x1 = x0 + (w + gap)
+    o.append(f'<rect x="{x1}" y="130" width="{760 - x1 - 10}" height="36" rx="8" fill="none" stroke="{PHC[3]}" stroke-width="1.3" stroke-dasharray="5 4"/>')
+    o.append(T(x1 + (760 - x1 - 10) / 2, 153, 'AI 촉진 질문 — 팀원 생각의 공통점과 차이를 짚어 토론과 합의를 이끈다(정답은 주지 않음)', 11.5, 500, PHC[3]))
+    o.append(T(x0 + w / 2, 153, '개인 학습 결과', 11.5, 600, MUTED))
+    o.append(T(x0 + w / 2, 186, '(각자의 브라우저에서 복사)', 10.5, 400, MUTED))
+    o.append('</svg>')
+    return ''.join(o)
+
+
 def stage_table():
     rows = []
     for s in ST:
@@ -205,7 +255,7 @@ def week_page(wk):
 <td><b>{e(st['q'])}</b><div class="first">{e(first)}</div>{refs}</td>
 <td><ul>{''.join(f'<li>{e(x)}</li>' for x in st['check'])}</ul></td><td>{e(st['end'])}</td></tr>''')
     return f'''<section class="page">
-<div class="eyebrow">6. 주차별 문답 설계</div>
+<div class="eyebrow">6. 주차별 문답 설계 (개인 학습)</div>
 <h2>{wk['no']}주차 · {e(wk['title'])}</h2>
 <p class="lead">{e(wk['summary'])}</p>
 <p class="out"><b>결과물</b> {e(wk['output'])}</p>
@@ -269,16 +319,33 @@ code {{ font-family: "IBM Plex Mono", monospace; font-size: 9pt; background: {TI
 pages = []
 pages.append(f'''<section class="page">
 <div class="cover-top"><div class="eyebrow">DET0000 AI와 인간의 학습 · 수업 구성안</div>
-<h1>질문으로 스스로 개념을 세우는 수업<br>— 나의 교수기법</h1>
-<p class="lead">학생에게 먼저 생각하게 하고, 그 생각에 이어지는 소크라테스식 질문으로 개념을 스스로 세우게 한다. QBL을 바탕으로 문답을 짜고, 스캐폴딩과 페이딩으로 생각을 받쳤다가 거두며, 마지막에 Mind Conceptualization으로 문제에 대한 개념을 정립한다.</p>
-<div class="meta"><span>학부</span><span>27-1</span><span>3주 구성</span><span>PRO AnalytiX Lab · 한양대학교 교육공학과</span></div></div>
+<h1>질문으로 스스로 개념을 세우는 수업<br>— 수업 구조와 교수기법</h1>
+<p class="lead">학생에게 먼저 생각하게 하고, 그 생각에 이어지는 소크라테스식 질문으로 개념을 스스로 세우게 한다. QBL을 바탕으로 문답을 짜고, 스캐폴딩과 페이딩으로 생각을 받쳤다가 거두며, 마지막에 Mind Conceptualization으로 문제에 대한 개념을 정립한다. 주차마다 개인 학습을 마치면, 팀원들이 각자의 개념을 모아 팀의 정의·학습 단계·최종 모형을 함께 세운다.</p>
+<div class="meta"><span>학부</span><span>27-1</span><span>3주 구성</span><span>개인 학습 → 팀 학습</span><span>PRO AnalytiX Lab · 한양대학교 교육공학과</span></div></div>
 <figure>{fig_overview()}<figcaption><b>그림 1. 교수기법의 전체 구조.</b> 매 주차는 소크라테스식 문답 7단계를 거쳐 Mind Conceptualization(MC)으로 끝난다. 두 단계씩 스캐폴딩 국면이 바뀌고, 뒤로 갈수록 AI의 도움을 거두어 학생이 스스로 개념을 세운다.</figcaption></figure>
 <div class="principles">
 <div><b>먼저 생각한다</b>정답을 먼저 주지 않는다. 질문 앞에서 멈추고 나의 말로 첫 생각을 꺼낸다.</div>
 <div><b>질문이 이끈다 (QBL)</b>한 번에 질문 하나. 학생의 답을 인용해 다음 질문을 만든다.</div>
 <div><b>받쳤다가 거둔다</b>생각 활성화에서 개념 정립까지, 도움은 점점 줄인다(페이딩).</div>
-<div><b>개념으로 맺는다</b>나의 정의와 개념 도식(Mind Conceptualization)이 매 주차의 결과물이다.</div>
+<div><b>개념으로 맺는다</b>나의 정의와 개념 도식(Mind Conceptualization)이 매 주차의 결과물이다.</div>\n<div><b>문헌으로 검증한다</b>06 단계에서 SSCI 논문의 정의와 근거에 내 생각을 비추어 본다.</div>\n<div><b>함께 세운다</b>개인의 개념을 모아 팀의 정의·학습 단계·최종 모형으로 넓힌다.</div>
 </div>
+</section>''')
+
+pages.append(f'''<section class="page">
+<div class="eyebrow">0. 수업 전체 구조</div>
+<h2>한 주는 개인 학습에서 시작해 팀 학습으로 맺는다</h2>
+<p class="lead">3주 동안 같은 주기를 세 번 돈다. 학생은 이름을 적고 개인 학습(Conceptualization 8단계)을 마친 뒤 자신의 학습 요약을 확인하고 PDF로 내려받는다. 이어 팀이 모여 팀원들의 개인 결과를 바탕으로 팀의 정의 → 학습 단계 → 최종 모형을 세우고, 팀 학습 요약을 PDF로 남긴다.</p>
+<figure>{fig_cycle()}<figcaption><b>그림 0. 한 주의 수업 흐름.</b> 개인 학습의 결과(정의·도식)가 팀 학습의 재료가 되고, 그 주차의 정의는 다음 주차의 비교·검증 단계에서 다시 쓰인다.</figcaption></figure>
+<table class="tbl"><thead><tr><th>수업 페이지 메뉴</th><th>하는 일</th><th>남는 것</th></tr></thead><tbody>
+<tr><td><b>Course Materials</b></td><td>강의자료와 이 수업 구성안(PDF)을 내려받는다.</td><td>—</td></tr>
+<tr><td><b>과제 제출</b></td><td>과제를 제출한다(준비 중).</td><td>—</td></tr>
+<tr><td><b>Conceptualization</b></td><td>이름을 적고 시작한다. 주차를 골라 문답 7단계와 Mind Conceptualization을 진행한다. 답은 100자 이상, 보낸 답은 고칠 수 없고, 화면 오른쪽에 나의 앞 단계 답이 보인다. 06 단계는 SSCI 논문으로 검증하고, MC 단계는 도식 도구로 그린다.</td><td>주차를 마치면 <b>나의 학습 요약</b>(처음 생각 → 나의 정의, 개념 도식, 단계별 답, 읽은 문헌)과 <b>PDF</b>, 팀 학습용 복사 글</td></tr>
+<tr><td><b>팀 학습</b></td><td>팀 이름과 팀원 이름을 적고 시작한다. 팀원 개인 결과를 모아 ① 팀 학습의 정의 ② 학습 단계 ③ 최종 모형을 세운다. AI가 촉진 질문으로 토론을 돕는다.</td><td><b>팀 학습 요약</b>(팀원 정의, 팀 정의, 학습 단계, 최종 모형, 함께 답한 질문)과 <b>PDF</b></td></tr>
+</tbody></table>
+<h3>주차별 결과물</h3>
+<table class="tbl"><thead><tr><th>주차</th><th>개인 학습</th><th>팀 학습</th></tr></thead><tbody>
+{''.join(f'<tr><td><b>{w["no"]}주차</b><div class="en">{e(w["title"])}</div></td><td>{e(w["output"])}</td><td>팀의 정의 · 학습 단계 · 최종 모형</td></tr>' for w in WK)}
+</tbody></table>
 </section>''')
 
 pages.append(f'''<section class="page">
@@ -324,7 +391,7 @@ pages.append(f'''<section class="page">
 pages.append(f'''<section class="page">
 <div class="eyebrow">5. 3주 구성</div>
 <h2>인간의 학습 → AI의 학습 → 함께 학습</h2>
-<p class="lead">세 주차 모두 같은 문답 흐름(그림 1)을 따른다. 앞 주차에서 세운 정의와 조건은 다음 주차 질문의 기준으로 다시 꺼내 쓴다.</p>
+<p class="lead">세 주차 모두 같은 문답 흐름(그림 1)을 따르고, 주차마다 개인 학습 뒤에 팀 학습(그림 6)이 이어진다. 앞 주차에서 세운 정의와 조건은 다음 주차 질문의 기준으로 다시 꺼내 쓴다.</p>
 <figure>{fig_weeks()}<figcaption><b>그림 5. 3주의 흐름.</b> 점선은 앞 주차의 답을 끌어오는 곳이다. AI는 그 답을 인용해 질문한다.</figcaption></figure>
 {''.join(f'<h3>{w["no"]}주차 · {e(w["title"])}</h3><p>{e(w["summary"])}</p>' for w in WK)}
 </section>''')
@@ -348,8 +415,25 @@ def lit_page():
 pages += [week_page(w) for w in WK]
 pages.append(lit_page())
 
+def team_table():
+    rows = ''.join(f'''<tr><td class="no" style="color:{PHC[3]}">{e(t['n'])}</td><td><b>{e(t['ko'])}</b></td><td>{e(t['does'])}</td><td class="ask">{('“' + e(t['q']) + '”') if t.get('q') else '—'}</td><td>{e(t['out'])}</td></tr>''' for t in TM)
+    return '<table class="tbl"><thead><tr><th></th><th>단계</th><th>팀이 하는 일</th><th>AI의 첫 촉진 질문</th><th>결과물</th></tr></thead><tbody>' + rows + '</tbody></table>'
+
+
 pages.append(f'''<section class="page">
-<div class="eyebrow">7. 운영 원칙</div>
+<div class="eyebrow">7. 팀 학습</div>
+<h2>개인의 개념을 모아 팀의 정의·학습 단계·최종 모형을 세운다</h2>
+<p class="lead">주차마다 개인 학습을 마친 뒤 팀 학습 메뉴에서 진행한다. 팀 이름과 팀원 이름(2명 이상)을 적어야 시작할 수 있다. 개인 학습 기록은 학생마다 자기 브라우저에 있으므로, 각자 학습 요약의 [팀 학습용 복사] 글을 팀 페이지에 붙여 넣어 모은다.</p>
+<figure>{fig_team()}<figcaption><b>그림 6. 팀 학습의 흐름.</b> 개인 결과를 모은 뒤 정의 → 단계 → 모형 순서로 합의한다. 단계마다 AI가 팀원 생각의 공통점과 차이를 짚는 질문을 던진다.</figcaption></figure>
+{team_table()}
+<div class="cards" style="margin-top:12px">
+<div class="card" style="--c:{PHC[3]}"><b>최종 모형 도구</b>개인 MC와 같은 도식 도구(글로 쓰면 도식으로 · 그림판 · 손그림 사진)를 쓴다. 팀원 도식의 관계 줄을 한 번에 불러와 고칠 수 있고, 그림판에는 팀의 학습 단계가 상자로 미리 놓인다.</div>
+<div class="card" style="--c:{PHC[2]}"><b>AI 촉진 질문</b>팀원 이름은 보내지 않고 ‘팀원 1, 2…’로 보낸다. 학생 한 명이 아니라 팀 전체에게 묻고, 한 번에 하나씩, 정답 없이 토론과 합의를 이끈다.</div>
+</div>
+</section>''')
+
+pages.append(f'''<section class="page">
+<div class="eyebrow">8. 운영 원칙</div>
 <h2>AI 안내자와 수업 페이지가 지키는 것</h2>
 <ol class="rules">
 <li>한 번에 질문 하나만, 짧고 분명하게 묻는다.</li>
@@ -362,8 +446,11 @@ pages.append(f'''<section class="page">
 <li>보낸 답은 고칠 수 없다. 생각이 바뀐 과정 자체가 성찰의 재료이기 때문이다.</li>
 <li>단계는 앞 단계를 마쳐야 열린다. 문답의 순서가 곧 사고의 순서다.</li>
 <li>답하는 동안 화면 오른쪽에 나의 앞 단계 답이 보인다. 왼쪽에는 지금 단계의 새 답을 쓰며, 앞의 생각을 확인하고 이어 간다.</li>
+<li>06 단계에서는 SSCI 논문의 정의와 근거를 함께 읽는다. AI는 제시된 논문 밖의 문헌을 지어내지 않는다.</li>
+<li>개인 학습은 이름을 적어야 시작하고, 팀 학습은 팀 이름과 팀원 이름을 적어야 시작한다. 이름은 요약과 PDF에 들어간다.</li>
+<li>주차를 마치면 학생은 자신의 학습 요약을 화면에서 보고 PDF로 내려받는다. 팀 학습도 요약과 PDF로 남긴다.</li>
 </ol>
-<div class="box"><b>수업 페이지</b> — hrdpro.hanyang.ac.kr/ai-human-learning/ 의 Conceptualization 탭. 주차를 고르고 단계별로 AI의 질문에 답한다. 답은 학생의 브라우저에 저장된다.</div>
+<div class="box"><b>수업 페이지</b> — hrdpro.hanyang.ac.kr/ai-human-learning/ 의 Conceptualization(개인 학습)과 팀 학습 탭. 답과 도식은 학생의 브라우저에 저장되며, 교수자가 모아 보려면 학생이 내려받은 PDF를 제출받는다.</div>
 <div class="foot">AI와 인간의 학습(DET0000) · 수업 구성안 · PRO AnalytiX Lab, 한양대학교 교육공학과</div>
 </section>''')
 

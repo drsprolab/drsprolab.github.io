@@ -1,0 +1,122 @@
+/* AI와 인간의 학습 · 학습 요약과 PDF (개인 Conceptualization, 팀 학습 공용)
+ * - 개인: 한 주차 8단계를 마치면 요약을 화면에 보여 주고 PDF로 내려받게 한다.
+ * - 팀 학습용 복사: 요약을 [표시]가 붙은 글로 만들어 팀 학습 페이지에 붙여 넣게 한다(팀 페이지가 이 표시로 정의·관계를 읽는다).
+ * - PDF는 html2pdf.js(그림으로 찍어 A4 PDF)로 만든다. 불러오지 못하면 인쇄 창(PDF로 저장)으로 대신한다.
+ * 데이터: localStorage aihl-w<주차>-s<1~8>(문답), aihl-w<주차>-mc(도식), aihl-name(이름) */
+(function () {
+  'use strict';
+  var D = window.AIHL, STAGES = D.stages, WEEKS = D.weeks;
+  var H2P = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+
+  function get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function para(t) { return esc(t).replace(/\n/g, '<br>'); }
+  function name() { try { return localStorage.getItem('aihl-name') || ''; } catch (e) { return ''; } }
+  function stage(w, i) { return get('aihl-w' + w + '-s' + (i + 1)) || { history: [], done: false }; }
+  function mine(w, i) { return stage(w, i).history.filter(function (m) { return m.role === 'me'; }).map(function (m) { return m.text; }); }
+  function last(a) { return a.length ? a[a.length - 1] : ''; }
+  function weekDone(w) { for (var i = 0; i < STAGES.length; i++) if (!stage(w, i).done) return false; return true; }
+  function fmtDate(iso) { var d = iso ? new Date(iso) : new Date(); return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.'; }
+
+  // 'A → B : 관계' 줄만 뽑기
+  function relLines(texts) {
+    var out = [];
+    texts.join('\n').split(/\n+/).forEach(function (line) {
+      var m = line.replace(/^[\s\-•*\d.)]+/, '').replace(/[()（）]/g, ' ').match(/^(.+?)\s*(?:→|->|=>|⇒|➔|⟶|➜)\s*(.+?)(?:\s*[:：]\s*(.+))?$/);
+      if (m) out.push(m[1].trim() + ' → ' + m[2].trim() + (m[3] ? ' : ' + m[3].trim() : ''));
+    });
+    return out;
+  }
+
+  function weekData(w) {
+    var W = WEEKS[w - 1], mc = get('aihl-w' + w + '-mc') || {};
+    var rels = relLines(mc.text != null ? mc.text.split('\n') : mine(w, 7));
+    var fin = stage(w, 7).finishedAt || stage(w, 6).finishedAt;
+    return {
+      w: w, title: W.title, output: W.output, name: name(), date: fmtDate(fin),
+      first: last(mine(w, 1)), def: last(mine(w, 6)), rels: rels,
+      img: (mc.sketch && mc.sketch.png) || mc.upload || '', mcText: rels.join('\n'),
+      lit: W.steps[5].lit || [],
+      stages: STAGES.map(function (S, i) { return { no: S.mc ? 'MC' : pad(i + 1), ko: S.ko, q: W.steps[i].q, answers: mine(w, i) }; })
+    };
+  }
+
+  // 도식 그림: 그림판/사진이 있으면 그것, 없으면 관계 줄을 Graphviz로 그려 PNG로
+  function diagramPng(d) {
+    if (d.img) return Promise.resolve(d.img);
+    var RHM = window.ResearchHelpModel;
+    if (!RHM || !d.rels.length) return Promise.resolve('');
+    var norm = d.rels.map(function (l) { var p = l.split(' : '); return p[0].replace(' → ', ' -> ') + (p[1] ? ' : ' + p[1].replace(/[:>]/g, ' ').slice(0, 12) : ''); }).join('\n');
+    return RHM.renderText(norm).then(function (r) { return r.svg ? RHM.svgToPng(r.svg) : ''; }).catch(function () { return ''; });
+  }
+
+  // 화면·PDF 공용 요약 HTML
+  function summaryHTML(d, png, opts) {
+    opts = opts || {};
+    var h = [];
+    h.push('<div class="rp-head"><div class="rp-eyebrow">DET0000 AI와 인간의 학습 · ' + d.w + '주차 학습 요약</div>');
+    h.push('<h3 class="rp-title">' + esc(d.title) + '</h3>');
+    h.push('<div class="rp-meta"><span>학습자 <b>' + esc(d.name || '이름 없음') + '</b></span><span>' + esc(d.date) + '</span><span>결과물: ' + esc(d.output) + '</span></div></div>');
+    h.push('<div class="rp-change"><div class="rp-box"><div class="rp-k">처음 생각 · 02 사고의 시작</div><p>' + para(d.first || '—') + '</p></div>' +
+      '<div class="rp-arrow" aria-hidden="true">→</div>' +
+      '<div class="rp-box em"><div class="rp-k">나의 정의 · 07 성찰과 수렴</div><p>' + para(d.def || '—') + '</p></div></div>');
+    h.push('<div class="rp-sec"><div class="rp-k">나의 개념 도식 · Mind Conceptualization</div>');
+    if (png) h.push('<img class="rp-img" src="' + png + '" alt="나의 개념 도식">');
+    if (d.rels.length) h.push('<ul class="rp-rels">' + d.rels.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>');
+    if (!png && !d.rels.length) h.push('<p class="rp-muted">도식이 아직 없습니다.</p>');
+    h.push('</div>');
+    h.push('<div class="rp-sec"><div class="rp-k">생각의 흐름 · 단계별 나의 답</div><ol class="rp-steps">');
+    d.stages.forEach(function (s) {
+      var a = s.answers, body = opts.full ? a.map(function (t) { return '<p>' + para(t) + '</p>'; }).join('')
+        : '<p>' + para(last(a) || '—') + '</p>' + (a.length > 1 ? '<details><summary>이 단계의 답 ' + a.length + '개 모두 보기</summary>' + a.slice(0, -1).map(function (t) { return '<p>' + para(t) + '</p>'; }).join('') + '</details>' : '');
+      h.push('<li class="rp-step"><div class="rp-step-h"><span class="no">' + s.no + '</span><b>' + esc(s.ko) + '</b><span class="q">' + esc(s.q) + '</span></div>' + body + '</li>');
+    });
+    h.push('</ol></div>');
+    if (d.lit.length) h.push('<div class="rp-sec"><div class="rp-k">06 검증에 함께 읽은 문헌</div><ul class="rp-lit">' + d.lit.map(function (L) { return '<li>' + esc(L.apa) + ' https://doi.org/' + esc(L.doi) + '</li>'; }).join('') + '</ul></div>');
+    return h.join('');
+  }
+
+  // 팀 학습용 복사 글: 팀 페이지가 [나의 정의], [핵심 관계] 표시로 읽는다
+  function teamText(w) {
+    var d = weekData(w);
+    return ['■ AI와 인간의 학습 · ' + w + '주차 · ' + (d.name || '이름 없음'),
+      '[처음 생각] ' + (d.first || ''), '[나의 정의] ' + (d.def || ''), '[핵심 관계]'].concat(d.rels).join('\n');
+  }
+
+  function loadH2P() {
+    if (window.html2pdf) return Promise.resolve(window.html2pdf);
+    return new Promise(function (ok, fail) {
+      var s = document.createElement('script'); s.src = H2P; s.onload = function () { ok(window.html2pdf); }; s.onerror = fail; document.head.appendChild(s);
+    });
+  }
+  // A4 PDF로 내려받기. html 은 .rp 스타일이 입혀진 요약 내용
+  function pdf(html, filename) {
+    var host = document.createElement('div');
+    host.className = 'rp rp-print';
+    host.innerHTML = html;
+    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:720px;background:#fff;color:#16202b';
+    document.body.appendChild(host);
+    var done = function () { host.remove(); };
+    return loadH2P().then(function (h2p) {
+      return h2p().set({ margin: [12, 12, 14, 12], filename: filename, image: { type: 'jpeg', quality: 0.95 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'], avoid: ['.rp-step', '.rp-box', '.rp-img', '.rp-k', 'li'] } }).from(host).save();
+    }).then(done, function () {
+      done();
+      var wnd = window.open('', '_blank');
+      if (!wnd) { alert('PDF를 만들지 못했습니다. 팝업을 허용한 뒤 다시 시도해 주세요.'); return; }
+      wnd.document.write('<!doctype html><meta charset="utf-8"><title>' + esc(filename) + '</title><link rel="stylesheet" href="css/report.css"><body class="rp rp-print">' + html + '<script>setTimeout(function(){print()},500)<\/script>');
+      wnd.document.close();
+    });
+  }
+
+  function copy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); } catch (e) { /* 무시 */ } t.remove(); return Promise.resolve();
+  }
+
+  window.AIHLReport = { esc: esc, para: para, name: name, weekDone: weekDone, weekData: weekData, diagramPng: diagramPng,
+    summaryHTML: summaryHTML, teamText: teamText, relLines: relLines, pdf: pdf, copy: copy, fmtDate: fmtDate };
+})();

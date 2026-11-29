@@ -15,6 +15,8 @@
   - 06 단계: weeks.js `steps[5].lit`의 SSCI 논문(APA·DOI·정의·근거·검증 질문)을 보여 주고 AI에게도 넘긴다. AI에게는 목록 밖 문헌을 지어내지 말라고 지시. 서지·DOI는 2026-11-29 웹 검색으로 확인
   - MC 단계 도식 도구: `/assets/js/research-help-model.js`(연구 도움과 같은 모듈)를 쓴다. ① 글→도식(Graphviz) ② 그림판(Excalidraw, `openSketch`의 title·help·starter 옵션) ③ 손그림 사진. 저장 `aihl-w<주차>-mc`. 이 모듈을 고치면 research-help에도 영향이 있다
   - 답 저장: 학생 브라우저 localStorage `aihl-w<주차>-s<단계 1~8>`만. 교수님이 모아 볼 수 없다
+- 이름: 개인 학습은 이름(aihl-name)을 적어야 시작된다(`concept.js` gate). 주차 8단계를 모두 마치면 요약(`js/report.js`, `css/report.css`)을 화면에 보여 주고 [나의 답 PDF]·[팀 학습용 복사]를 준다. PDF는 html2pdf.js(cdnjs 0.10.1), 실패하면 인쇄 창
+- `team.html`·`js/team.js` 팀 학습(탭 4번째): 팀 이름+팀원 2명 이상(aihl-team) → 주차별(aihl-team-w<주차>) 0 개인 학습 모으기(복사 글 붙여 넣기, [나의 정의]/[핵심 관계] 표시로 읽음) → ① 팀 정의 → ② 학습 단계 → ③ 최종 모형(같은 도식 도구) → 팀 요약·PDF. 단계 문구는 weeks.js `team`. AI 촉진 질문은 같은 중계, 팀원 이름 대신 '팀원 1, 2…'로 보냄
 - 교수법 PDF `materials/aihl-teaching-method.pdf`: `python3 tools/ai-human-learning-method/build.py`로 weeks.js에서 만든다(Chrome 필요). weeks.js를 고치면 PDF도 다시 만든다
 - `js/common.js` 비밀번호: 지금은 HRD개론과 같은 해시를 쓴다. 저장 키는 `aihl-pass`. 바꾸려면 새 비밀번호의 SHA-256 값을 `PASS_HASH`에 넣는다
 - 목록 링크: `_data/teaching.yml` undergraduate의 DET0000 항목(`review_label: "27-1"`)
