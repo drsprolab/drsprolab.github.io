@@ -477,8 +477,23 @@
     var M = MC(); M.phase = 'draw'; M.review = null; M.rev = {}; M.final = null; state.done = false; save(wk, cur, state); refresh(); renderSteps();
   });
 
+  // 학습 용어사전: 이 주차에 쓴 모든 답과 도식·최종 개념으로 이어지는 용어를 고른다
+  var gloss = null;
+  function glossText() {
+    var M = MC(), t = [];
+    for (var j = 0; j < STAGES.length; j++) t = t.concat(j === cur ? myAns() : mine(wk, j));
+    t.push(M.text || '', M.seq || '', M.sum || '');
+    if (M.final) t.push(M.final.def, M.final.elems, M.final.first, M.final.proc);
+    return t.join('\n');
+  }
+  function renderGloss(show) {
+    var box = $('cpGloss'); box.hidden = !show || !window.AIHLGloss;
+    if (box.hidden) return;
+    if (!gloss) gloss = window.AIHLGloss.mount(box, glossText); else gloss.refresh();
+  }
   function renderMC() {
     var isMC = !!STAGES[cur].mc, M = isMC ? MC() : {}, ph = M.phase || '';
+    renderGloss(isMC && !!ph);
     $('cpMap').hidden = !isMC || !ph;
     $('mcReview').hidden = !isMC || (ph !== 'review' && ph !== 'final');
     $('mcFinal').hidden = !isMC || ph !== 'final';
@@ -523,6 +538,11 @@
   });
   $('cpRetry').querySelector('button').addEventListener('click', function () { next(); });
   $('cpNext').addEventListener('click', function () { select(cur + 1); $('concept').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('cpResetAll').addEventListener('click', function () {
+    if (!confirm(wk + '주차 01~MC 모든 단계의 답과 도식을 지우고 처음부터 다시 작성할까요? 지운 기록은 되살릴 수 없습니다.')) return;
+    try { for (var j = 0; j < STAGES.length; j++) localStorage.removeItem(key(wk, j)); localStorage.removeItem('aihl-w' + wk + '-mc'); } catch (e) { /* 무시 */ }
+    sumFor = 0; select(0); $('concept').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   $('cpReset').addEventListener('click', function () {
     if (!confirm('이 단계에서 주고받은 기록을 모두 지우고 처음부터 다시 할까요?')) return;
     try { localStorage.removeItem(key(wk, cur)); } catch (e) { /* 무시 */ }

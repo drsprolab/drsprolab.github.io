@@ -18,7 +18,8 @@
 <link rel="stylesheet" href="css/style.css?v=20261124" />
 <link rel="stylesheet" href="css/components.css?v=20261129" />
 <link rel="stylesheet" href="css/report.css?v=20261129" />
-<link rel="stylesheet" href="css/team.css?v=20261129" />
+<link rel="stylesheet" href="css/team.css?v=20261129b" />
+<link rel="stylesheet" href="css/glossary.css?v=20261129" />
 <style>
 #pw-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:var(--paper,#fff)}
 #pw-gate form{width:min(100%,380px);display:grid;gap:12px}
@@ -60,7 +61,12 @@
   <section class="landing" aria-labelledby="pageTitle">
     <div class="eyebrow">DET0000 AI와 인간의 학습 · TEAM LEARNING</div>
     <h1 id="pageTitle">개인의 개념을 모아 팀의 개념으로</h1>
-    <p class="lede">주차마다 개인 학습(Conceptualization 8단계)을 마친 뒤, 팀원들이 각자 세운 정의와 도식을 모아 팀 전체의 학습 정의 → 학습 단계 → 최종 모형을 함께 세웁니다. AI는 팀이 서로의 생각을 비교하고 합의하도록 질문으로 돕습니다.</p>
+    <p class="lede">개인 학습에서 세운 내 개념을 팀원들과 나누고, 서로의 생각에 비추어 스스로 검증하면서 더 넓고 분명한 개념을 함께 세웁니다.</p>
+    <ol class="cp-how" aria-label="이렇게 진행합니다">
+      <li><span class="n">1</span><div><b>팀 이름과 팀원 이름을 적습니다</b><span>그다음 팀원마다 개인 학습 요약의 [팀 학습용 복사] 글을 붙여 넣어요.</span></div></li>
+      <li><span class="n">2</span><div><b>1~5 단계를 차례로 함께 채웁니다</b><span>키워드 → 준비 요소 → 과정 → 단계별 학습 요소 → 팀의 정의와 과정. 막히면 [AI에게 질문 받기]를 눌러요.</span></div></li>
+      <li><span class="n">3</span><div><b>팀 요약을 PDF로 남깁니다</b><span>팀원마다 내 개념이 어떻게 넓어졌는지도 함께 적어요.</span></div></li>
+    </ol>
   </section>
 
   <section class="tm-setup" id="tmSetup" hidden aria-labelledby="tmSetupTitle">
@@ -80,11 +86,14 @@
   <div id="tmLearn" hidden>
     <div class="tm-teambar"><span>팀 <b id="tmTeamShow"></b></span><span class="tm-who" id="tmWhoShow"></span><button type="button" class="cp-reset" id="tmEditTeam">팀 정보 바꾸기</button></div>
     <nav class="cp-weeks" id="tmWeeks" aria-label="주차 선택"></nav>
+    <p class="tm-goal" id="tmGoal"></p>
     <ol class="tm-flow" aria-label="팀 학습 순서">
       <li><a href="#tmS0"><span>0</span>개인 학습 모으기</a></li>
-      <li><a href="#tmS1"><span>①</span>팀 학습의 정의</a></li>
-      <li><a href="#tmS2"><span>②</span>학습 단계</a></li>
-      <li><a href="#tmS3"><span>③</span>최종 모형</a></li>
+      <li><a href="#tmS1"><span>1</span>핵심 키워드 공유</a></li>
+      <li><a href="#tmS2"><span>2</span>개인 준비 요소</a></li>
+      <li><a href="#tmS3"><span>3</span>학습 과정 공유</a></li>
+      <li><a href="#tmS4"><span>4</span>단계별 학습 요소</a></li>
+      <li><a href="#tmS5"><span>5</span>팀의 정의와 과정</a></li>
       <li><a href="#tmSum"><span>✓</span>팀 요약 · PDF</a></li>
     </ol>
 
@@ -95,40 +104,63 @@
     </section>
 
     <section class="tm-sec" id="tmS1" aria-labelledby="tmS1t">
-      <h2 id="tmS1t"><span class="n">①</span>팀 학습의 정의</h2>
-      <p class="tm-desc">팀원들의 정의를 나란히 놓고 같은 점과 다른 점을 찾은 뒤, 팀이 합의한 하나의 정의를 씁니다.</p>
-      <div class="rp"><div class="rp-defs" id="tmDefs"></div></div>
-      <div class="tm-ai" data-sec="def"></div>
-      <label class="tm-lbl" for="tmDef">우리 팀의 정의</label>
-      <textarea id="tmDef" rows="5" placeholder="우리 팀이 합의한 정의를 한두 문장으로 쓰고, 그렇게 합의한 이유를 덧붙여 주세요."></textarea>
-      <div class="tm-count" data-for="tmDef"></div>
+      <h2 id="tmS1t"><span class="n">1</span>핵심 키워드 공유</h2>
+      <p class="tm-desc" data-does="kw"></p>
+      <div class="tm-kw-members" id="tmKwMembers"></div>
+      <div class="tm-board"><div class="k">팀 키워드 보드 · 모든 키워드</div><div class="tm-board-chips" id="tmBoard"></div></div>
+      <div class="tm-ai" data-sec="kw"></div>
     </section>
 
     <section class="tm-sec" id="tmS2" aria-labelledby="tmS2t">
-      <h2 id="tmS2t"><span class="n">②</span>학습 단계</h2>
-      <p class="tm-desc">팀의 정의에 따르면 학습은 어떤 단계를 거쳐 일어나나요? 단계를 순서대로 적고, 각 단계에서 무엇이 일어나는지 설명합니다.</p>
-      <ol class="tm-stages" id="tmStages"></ol>
-      <div class="tm-row-actions"><button type="button" class="btn btn-sm" id="tmAddStage">+ 단계 추가</button></div>
-      <div class="tm-ai" data-sec="stages"></div>
+      <h2 id="tmS2t"><span class="n">2</span>개인 준비 요소</h2>
+      <p class="tm-desc" data-does="prep"></p>
+      <p class="hint">팀 키워드를 누르면 준비 요소로 옮겨집니다.</p>
+      <div class="tm-board-chips pick" id="tmPrepPick"></div>
+      <ol class="tm-rows" id="tmPrep"></ol>
+      <div class="tm-row-actions"><button type="button" class="btn btn-sm" id="tmAddPrep">+ 준비 요소 추가</button></div>
+      <div class="tm-ai" data-sec="prep"></div>
     </section>
 
     <section class="tm-sec" id="tmS3" aria-labelledby="tmS3t">
-      <h2 id="tmS3t"><span class="n">③</span>최종 모형</h2>
-      <p class="tm-desc">팀의 정의와 학습 단계를 하나의 도식으로 그립니다. 연구 도움(Research help)과 같은 도식 도구입니다.</p>
+      <h2 id="tmS3t"><span class="n">3</span>학습 과정 공유</h2>
+      <p class="tm-desc" data-does="proc"></p>
+      <div class="tm-compare" id="tmCompare"></div>
+      <div class="k tm-k">우리 팀의 학습 과정 (순서대로)</div>
+      <ol class="tm-rows" id="tmProc"></ol>
+      <div class="tm-row-actions"><button type="button" class="btn btn-sm" id="tmAddProc">+ 단계 추가</button></div>
+      <div class="tm-ai" data-sec="proc"></div>
+    </section>
+
+    <section class="tm-sec" id="tmS4" aria-labelledby="tmS4t">
+      <h2 id="tmS4t"><span class="n">4</span>단계별 학습 요소 탐구</h2>
+      <p class="tm-desc" data-does="elem"></p>
+      <ol class="tm-elems" id="tmElems"></ol>
+      <details class="tm-lit"><summary>개인 학습 06에서 읽은 SSCI 논문 보기</summary><ul id="tmLit"></ul></details>
+      <section class="gl-box tm-gloss" id="tmGloss" aria-label="학습 용어사전"></section>
+      <div class="tm-ai" data-sec="elem"></div>
+    </section>
+
+    <section class="tm-sec" id="tmS5" aria-labelledby="tmS5t">
+      <h2 id="tmS5t"><span class="n">5</span>팀의 학습 정의와 과정</h2>
+      <p class="tm-desc" data-does="final"></p>
+      <label class="tm-lbl" for="tmDef">우리 팀의 정의 — ○○이란 무엇인가?</label>
+      <textarea id="tmDef" rows="4" placeholder="키워드, 준비 요소, 과정, 단계별 학습 요소를 모아 우리 팀의 정의를 한두 문장으로 써 주세요."></textarea>
+      <div class="tm-count" data-for="tmDef"></div>
+      <div class="tm-lbl">최종 과정 모형</div>
       <div class="mc-tabs" role="tablist">
         <button type="button" role="tab" id="tmTab-text">① 글로 쓰면 도식으로</button>
         <button type="button" role="tab" id="tmTab-sketch">② 그림판에서 그리기</button>
         <button type="button" role="tab" id="tmTab-upload">③ 손그림 사진 올리기</button>
       </div>
       <div class="mc-pane" id="tmPane-text">
-        <label class="hint" for="tmModelText">한 줄에 하나씩 <code>개념 A → 개념 B : 관계</code> (관계는 12자 이내)</label>
+        <label class="hint" for="tmModelText">한 줄에 하나씩 <code>개념 A → 개념 B : 관계</code> (관계는 12자 이내). 3의 학습 과정이 미리 들어와 있어요.</label>
         <textarea id="tmModelText" rows="7"></textarea>
-        <div class="mc-bar"><button type="button" class="btn btn-primary btn-sm" id="tmDraw">도식 그리기</button><button type="button" class="btn btn-sm" id="tmFromMembers">팀원 도식에서 가져오기</button><button type="button" class="btn btn-sm" id="tmDl-text" hidden>PNG 내려받기</button></div>
+        <div class="mc-bar"><button type="button" class="btn btn-primary btn-sm" id="tmDraw">도식 그리기</button><button type="button" class="btn btn-sm" id="tmFromProc">3의 과정에서 다시 가져오기</button><button type="button" class="btn btn-sm" id="tmDl-text" hidden>PNG 내려받기</button></div>
         <p class="mc-err" id="tmErr" role="alert"></p>
         <div class="mc-out" id="tmOut"></div>
       </div>
       <div class="mc-pane" id="tmPane-sketch" hidden>
-        <p class="hint">큰 그림판(Excalidraw)이 열립니다. 팀의 학습 단계가 상자로 미리 놓여 있습니다.</p>
+        <p class="hint">큰 그림판(Excalidraw)이 열립니다. 팀의 학습 과정이 상자로 미리 놓여 있습니다.</p>
         <div class="mc-bar"><button type="button" class="btn btn-primary btn-sm" id="tmOpen">그림판 열기</button><a class="btn btn-sm" id="tmDl-sketch" hidden>PNG 내려받기</a></div>
         <img class="mc-img" id="tmImg-sketch" alt="그림판에서 그린 팀의 최종 모형" hidden>
       </div>
@@ -138,8 +170,10 @@
         <img class="mc-img" id="tmImg-upload" alt="올린 팀의 최종 모형" hidden>
       </div>
       <label class="tm-lbl" for="tmModelDesc">모형 설명</label>
-      <textarea id="tmModelDesc" rows="4" placeholder="이 모형이 무엇을 보여 주는지, 팀원 개인의 도식과 무엇이 달라졌는지 적어 주세요."></textarea>
-      <div class="tm-ai" data-sec="model"></div>
+      <textarea id="tmModelDesc" rows="3" placeholder="이 모형이 무엇을 보여 주는지 적어 주세요."></textarea>
+      <div class="tm-lbl">팀원마다 — 내 개념은 어떻게 넓어지고 분명해졌나요?</div>
+      <div class="tm-grow" id="tmGrow"></div>
+      <div class="tm-ai" data-sec="final"></div>
     </section>
 
     <section class="tm-sec tm-sum" id="tmSum" aria-labelledby="tmSumT">
@@ -162,8 +196,10 @@
 
 <script src="js/common.js?v=20261124"></script>
 <script src="/assets/js/research-help-model.js?v=20261129"></script>
-<script src="js/weeks.js?v=20261129g"></script>
+<script src="js/weeks.js?v=20261129h"></script>
 <script src="js/report.js?v=20261129e"></script>
-<script src="js/team.js?v=20261129b"></script>
+<script src="js/glossary.js?v=20261129"></script>
+<script src="js/glossary-ui.js?v=20261129"></script>
+<script src="js/team.js?v=20261129c"></script>
 </body>
 </html>
