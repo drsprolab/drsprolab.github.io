@@ -335,24 +335,30 @@ html[data-theme="dark"] .cp-pdf{color:var(--paper)}
         </form>
         <section class="cp-map" id="cpMap" hidden aria-labelledby="cpMapTitle">
           <h3 id="cpMapTitle">실제 학습이 일어나는 과정을 순서대로 작성해 보아요</h3>
-          <p class="mc-note">방법 하나를 고르세요. 연구 도움(Research help)과 같은 도식 도구입니다. 다 만들었으면 아래 [이 과정으로 도식 완성하기]를 누르세요.</p>
+          <p class="mc-note">편한 방법 하나를 고르세요. 연구 도움(Research help)과 같은 도식 도구입니다. 다 만들었으면 아래 [이 과정으로 도식 완성하기]를 누르세요.</p>
           <div class="mc-tabs" role="tablist">
-            <button type="button" role="tab" id="mcTab-text" aria-controls="mcPane-text">① 글과 화살표로 나타내기</button>
-            <button type="button" role="tab" id="mcTab-draw" aria-controls="mcPane-draw">② 직접 그려서 올리기</button>
+            <button type="button" role="tab" id="mcTab-text" aria-controls="mcPane-text">① 글로 쓰면 도식으로</button>
+            <button type="button" role="tab" id="mcTab-sketch" aria-controls="mcPane-sketch">② 그림판에서 그리기</button>
+            <button type="button" role="tab" id="mcTab-upload" aria-controls="mcPane-upload">③ 손그림 사진 올리기</button>
           </div>
           <div class="mc-pane" id="mcPane-text" role="tabpanel">
-            <p class="hint">학습이 일어나는 순서대로 요소를 적고, 다음 요소로 어떻게 이어지는지(관계)를 적어 주세요. ↑↓로 순서를 바꿀 수 있어요.</p>
-            <ol class="mc-steps" id="mcSteps"></ol>
-            <div class="mc-bar"><button type="button" class="btn btn-sm" id="mcAddStep">+ 요소 추가</button></div>
-            <details class="mc-extra"><summary>순서 밖의 연결 더하기 (선택)</summary>
-              <label class="hint" for="mcExtra">한 줄에 하나씩 <code>A → B : 관계</code> (예: 관계 → 성찰 : 피드백을 준다)</label>
-              <textarea id="mcExtra" rows="3"></textarea></details>
+            <label class="hint" for="mcText">학습이 일어나는 순서대로 한 줄에 하나씩 <code>개념 A → 개념 B : 관계</code> (관계는 12자 이내). 앞에서 정리한 과정이 미리 들어와 있어요.</label>
+            <textarea id="mcText" rows="6" placeholder="동기 → 경험 : 시작하게 한다&#10;경험 → 성찰 : 의미를 만든다"></textarea>
+            <div class="mc-bar"><button type="button" class="btn btn-primary btn-sm" id="mcDraw">도식 그리기</button><button type="button" class="btn btn-sm" id="mcDl-text" hidden>PNG 내려받기</button></div>
+            <p class="mc-err" id="mcErr" role="alert"></p>
             <div class="mc-out" id="mcOut"></div>
           </div>
-          <div class="mc-pane" id="mcPane-draw" role="tabpanel" hidden>
-            <p class="hint">그림판에서 그리거나, 종이에 그린 도식을 사진으로 올려 주세요.</p>
-            <div class="mc-bar"><button type="button" class="btn btn-primary btn-sm" id="mcOpen">그림판에서 그리기</button><label class="btn btn-sm mc-file">사진 올리기<input type="file" id="mcFile" accept="image/*" hidden></label></div>
-            <img class="mc-img" id="mcImg-draw" alt="내가 그린 과정 도식" hidden>
+          <div class="mc-pane" id="mcPane-sketch" role="tabpanel" hidden>
+            <p class="hint">큰 그림판(Excalidraw)이 열립니다. 상자·화살표·글자로 과정을 그리고 저장하세요.</p>
+            <div class="mc-bar"><button type="button" class="btn btn-primary btn-sm" id="mcOpen">그림판 열기</button></div>
+            <img class="mc-img" id="mcImg-sketch" alt="그림판에서 그린 과정 도식" hidden>
+          </div>
+          <div class="mc-pane" id="mcPane-upload" role="tabpanel" hidden>
+            <p class="hint">종이에 그린 도식을 사진으로 찍어 올려도 됩니다(JPG·PNG).</p>
+            <div class="mc-bar"><label class="btn btn-primary btn-sm mc-file">사진 고르기<input type="file" id="mcFile" accept="image/*" hidden></label></div>
+            <img class="mc-img" id="mcImg-upload" alt="올린 과정 도식" hidden>
+          </div>
+          <div class="mc-pane" id="mcSeqBox" hidden>
             <label class="hint" for="mcSeq">그린 과정의 순서를 글로도 적어 주세요 (정리에 쓰여요)</label>
             <input type="text" id="mcSeq" class="mc-seq" maxlength="200" placeholder="예: 동기 → 경험 → 성찰 → 변화">
           </div>
@@ -400,7 +406,7 @@ html[data-theme="dark"] .cp-pdf{color:var(--paper)}
 <script src="js/common.js?v=20261124"></script>
 <script src="/assets/js/research-help-model.js?v=20261129"></script>
 <script src="js/weeks.js?v=20261129g"></script>
-<script src="js/report.js?v=20261129d"></script>
-<script src="js/concept.js?v=20261129g"></script>
+<script src="js/report.js?v=20261129e"></script>
+<script src="js/concept.js?v=20261129h"></script>
 </body>
 </html>

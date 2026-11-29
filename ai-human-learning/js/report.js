@@ -68,13 +68,13 @@
   function weekData(w) {
     var W = WEEKS[w - 1], mc = get('aihl-w' + w + '-mc') || {};
     var M = stage(w, 7).mc || {}, F = M.final || null;
-    var rels = M.steps ? flowRels(M.steps, M.extras) : relLines(mc.text != null ? mc.text.split('\n') : mine(w, 7));
+    var rels = M.text != null ? relLines(M.text.split('\n')) : M.steps ? flowRels(M.steps, M.extras) : relLines(mc.text != null ? mc.text.split('\n') : mine(w, 7));
     var fin = stage(w, 7).finishedAt || stage(w, 6).finishedAt;
     return {
-      final: F, steps: M.steps || null, extras: M.extras || [], mcMode: M.mode || 'text',
+      final: F, steps: M.text != null ? null : (M.steps || null), extras: M.extras || [], mcMode: M.mode || 'text',
       w: w, title: W.title, output: W.output, name: name(), date: fmtDate(fin),
       first: last(mine(w, 1)), def: F ? F.def : last(mine(w, 6)), rels: rels,
-      img: M.mode === 'draw' ? ((mc.sketch && mc.sketch.png) || mc.upload || '') : (M.steps ? '' : ((mc.sketch && mc.sketch.png) || mc.upload || '')), mcText: rels.join('\n'),
+      img: M.mode === 'sketch' ? ((mc.sketch && mc.sketch.png) || '') : M.mode === 'upload' ? (mc.upload || '') : M.mode === 'text' ? '' : ((mc.sketch && mc.sketch.png) || mc.upload || ''), mcText: rels.join('\n'),
       lit: W.steps[5].lit || [],
       stages: STAGES.map(function (S, i) { return { no: S.mc ? 'MC' : pad(i + 1), ko: S.ko, q: W.steps[i].q, answers: mine(w, i) }; })
     };

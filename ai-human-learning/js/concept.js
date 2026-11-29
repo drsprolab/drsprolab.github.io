@@ -284,7 +284,6 @@
     for (var j = 0; j < STAGES.length; j++) { var a = j === cur ? myAns() : mine(wk, j); if (a.length) out.push(pad(j + 1) + ' ' + STAGES[j].ko + ': ' + clip(a.join(' / '), 500)); }
     return out.join('\n');
   }
-  function procLine() { var M = MC(); return M.mode === 'draw' ? (M.seq || '') : (M.steps || []).map(function (s) { return s.name; }).join(' → '); }
 
   function mcNext() {
     var st = WEEKS[wk - 1].steps[cur], me = myAns().length, ai = state.history.filter(function (m) { return m.role === 'ai'; }).length;
@@ -299,72 +298,62 @@
           s.mc = s.mc || {}; s.mc.sum = t; s.mc.phase = 'draw';
           s.history.push({ role: 'ai', label: 'AI 정리', text: '그럼 ' + topic() + '의 필수 요소와 과정을 이렇게 정리하고 계시군요!\n\n' + t });
           s.history.push({ role: 'ai', label: 'AI', text: '그럼 도식으로 만들어 볼까요? 아래에서 실제 ' + topic() + '이 일어나는 과정을 순서대로 작성해 보아요.' });
-          var m = t.match(/과정\s*[:：]\s*(.+)/);
-          if (m && !s.mc.steps) s.mc.steps = m[1].split(/\s*(?:→|->)\s*/).map(function (x) { return { name: x.replace(/[.。]$/, '').trim().slice(0, 22), rel: '' }; }).filter(function (x) { return x.name; }).slice(0, 8);
         })
         .catch(function () { failed = true; })
         .then(function () { busy = false; save(w, c, s); if (w === wk && c === cur) { $('cpChat').innerHTML = ''; s.history.forEach(addMsg); refresh(); } renderSteps(); });
     }
   }
 
-  // ④ 과정 작성
+  // ④ 과정 작성 — 이전 방식의 도식 도구 세 가지: ① 글로 쓰면 도식으로(Graphviz) ② 그림판 ③ 손그림 사진
+  var MODES = ['text', 'sketch', 'upload'];
+  function mode() { var m = MC().mode; return MODES.indexOf(m) >= 0 ? m : 'text'; }
   function mcTab(t) {
-    ['text', 'draw'].forEach(function (k) { $('mcTab-' + k).setAttribute('aria-selected', k === t ? 'true' : 'false'); $('mcPane-' + k).hidden = k !== t; });
+    MODES.forEach(function (k) { $('mcTab-' + k).setAttribute('aria-selected', k === t ? 'true' : 'false'); $('mcPane-' + k).hidden = k !== t; });
+    $('mcSeqBox').hidden = t === 'text';
     MC().mode = t; save(wk, cur, state);
   }
-  function renderStepsEditor() {
-    var M = MC(), ol = $('mcSteps'); ol.innerHTML = '';
-    if (!M.steps || !M.steps.length) M.steps = [{ name: '', rel: '' }, { name: '', rel: '' }, { name: '', rel: '' }];
-    M.steps.forEach(function (sp, i) {
-      var li = document.createElement('li'); li.className = 'mc-step';
-      li.innerHTML = '<span class="n"></span><div class="f"><input type="text" maxlength="22" class="nm" aria-label="요소 이름"><div class="relrow"><span aria-hidden="true">↓</span><input type="text" maxlength="12" class="rl" aria-label="다음 요소로 가는 관계(선택)"></div></div>' +
-        '<div class="ops"><button type="button" data-op="up" aria-label="위로">↑</button><button type="button" data-op="down" aria-label="아래로">↓</button><button type="button" data-op="del" aria-label="지우기">✕</button></div>';
-      li.querySelector('.n').textContent = i + 1;
-      var nm = li.querySelector('.nm'), rl = li.querySelector('.rl');
-      nm.value = sp.name || ''; nm.placeholder = i === 0 ? '첫 번째 요소 (예: 동기)' : (i + 1) + '번째 요소';
-      rl.value = sp.rel || ''; rl.placeholder = '다음으로 이어지는 관계 (선택, 예: 시작하게 한다)';
-      li.querySelector('.relrow').hidden = i === M.steps.length - 1;
-      nm.addEventListener('input', function () { sp.name = nm.value; save(wk, cur, state); drawFlow(); });
-      rl.addEventListener('input', function () { sp.rel = rl.value; save(wk, cur, state); drawFlow(); });
-      li.querySelector('.ops').addEventListener('click', function (e) {
-        var op = e.target.getAttribute('data-op'); if (!op) return;
-        if (op === 'del' && M.steps.length > 2) M.steps.splice(i, 1);
-        if (op === 'up' && i > 0) M.steps.splice(i - 1, 0, M.steps.splice(i, 1)[0]);
-        if (op === 'down' && i < M.steps.length - 1) M.steps.splice(i + 1, 0, M.steps.splice(i, 1)[0]);
-        save(wk, cur, state); renderStepsEditor(); drawFlow();
-      });
-      ol.appendChild(li);
-    });
-    $('mcExtra').value = (M.extras || []).join('\n');
-  }
-  function steps() { return (MC().steps || []).map(function (x) { return { name: clean(x.name), rel: clean(x.rel) }; }).filter(function (x) { return x.name; }); }
   function clean(t) { return String(t || '').replace(/\s+/g, ' ').trim(); }
-  function extras() { return R0.relLines(($('mcExtra').value || '').split('\n')); }
-  function drawFlow() {
-    var out = $('mcOut'), sp = steps(); out.innerHTML = '';
-    if (sp.length < 2) { out.innerHTML = '<p class="mc-empty">요소를 두 개 이상 적으면 여기에 도식이 그려집니다.</p>'; return; }
-    var svg = R0.flowEl(sp, extras()); svg.removeAttribute('width'); svg.removeAttribute('height'); svg.classList.add('mc-svg'); out.appendChild(svg);
+  // 'A → B : 관계' 줄을 도구 문법(A -> B : 관계)으로
+  function norm(lines) { return R0.relLines(lines).map(function (l) { var p = l.split(' : '); return p[0].replace(' → ', ' -> ') + (p[1] ? ' : ' + p[1].replace(/[:>]/g, ' ').slice(0, 12) : ''); }); }
+  function textLines() { return R0.relLines(($('mcText').value || '').split('\n')); }
+  var lastSvg = null;
+  function drawText(fromUser) {
+    var text = $('mcText').value, out = $('mcOut'), err = $('mcErr');
+    if (fromUser) { MC().text = text; save(wk, cur, state); }
+    err.textContent = ''; out.innerHTML = ''; lastSvg = null; $('mcDl-text').hidden = true;
+    if (!text.trim()) { out.innerHTML = '<p class="mc-empty">‘A → B : 관계’ 형식으로 한 줄에 하나씩 적고 [도식 그리기]를 누르세요.</p>'; return; }
+    if (!RHM) { err.textContent = '도식 도구를 불러오지 못했습니다. 새로고침해 주세요.'; return; }
+    RHM.renderText(norm(text.split('\n')).join('\n') || text).then(function (r) {
+      if (r.errors && r.errors.length) { err.textContent = r.errors.join(' '); return; }
+      r.svg.removeAttribute('width'); r.svg.removeAttribute('height'); r.svg.classList.add('mc-svg');
+      out.appendChild(r.svg); lastSvg = r.svg; $('mcDl-text').hidden = false;
+    }, function (e) { err.textContent = e.message; });
   }
   function showImg(kind, src) { var img = $('mcImg-' + kind); img.hidden = !src; if (src) img.src = src; }
   function starter(lib) {
-    var names = steps().map(function (x) { return x.name; }); if (names.length < 2) names = ['요소 1', '요소 2', '요소 3'];
+    var names = [];
+    textLines().forEach(function (l) { l.split(' : ')[0].split(' → ').forEach(function (n) { n = n.trim(); if (n && names.indexOf(n) < 0) names.push(n); }); });
+    if (names.length < 2) names = ['요소 1', '요소 2', '요소 3'];
     var els = []; names.slice(0, 7).forEach(function (n, i, a) {
       els.push({ type: 'rectangle', id: 's' + i, x: 200, y: 40 + i * 130, width: 240, height: 70, strokeColor: '#1e1e1e', strokeWidth: 2, roughness: 0, roundness: { type: 3 }, label: { text: n, fontSize: 20, fontFamily: 2 } });
       if (i + 1 < a.length) els.push({ type: 'arrow', x: 320, y: 112 + i * 130, width: 0, height: 56, points: [[0, 0], [0, 56]], strokeColor: '#1e1e1e', strokeWidth: 2, roughness: 0, start: { id: 's' + i }, end: { id: 's' + (i + 1) }, endArrowhead: 'arrow' });
     });
     return lib.convertToExcalidrawElements(els);
   }
-  $('mcTab-text').addEventListener('click', function () { mcTab('text'); });
-  $('mcTab-draw').addEventListener('click', function () { mcTab('draw'); });
-  $('mcAddStep').addEventListener('click', function () { var M = MC(); if (M.steps.length < 10) { M.steps.push({ name: '', rel: '' }); save(wk, cur, state); renderStepsEditor(); } });
-  $('mcExtra').addEventListener('input', function () { MC().extras = extras(); save(wk, cur, state); drawFlow(); });
+  MODES.forEach(function (k) { $('mcTab-' + k).addEventListener('click', function () { mcTab(k); }); });
+  $('mcDraw').addEventListener('click', function () { drawText(true); });
+  $('mcText').addEventListener('input', function () { MC().text = this.value; save(wk, cur, state); });
+  $('mcDl-text').addEventListener('click', function () {
+    if (!lastSvg || !RHM) return;
+    RHM.svgToPng(lastSvg).then(function (url) { var a = document.createElement('a'); a.href = url; a.download = 'AI와인간의학습_' + wk + '주차_과정도식.png'; document.body.appendChild(a); a.click(); a.remove(); });
+  });
   $('mcSeq').addEventListener('input', function () { MC().seq = this.value; save(wk, cur, state); });
   $('mcOpen').addEventListener('click', function () {
     if (!RHM) { alert('그림판 도구를 불러오지 못했습니다. 새로고침해 주세요.'); return; }
     var m = mcLoad();
     RHM.openSketch({ scene: m.sketch && m.sketch.scene, starter: starter, title: wk + '주차 · 실제 학습이 일어나는 과정 그리기',
       help: '① 상자 글자를 두 번 눌러 요소 이름을 바꿉니다. ② 사각형(2)·화살표(5)·글자(8)로 요소와 순서, 관계를 그립니다. ③ 다 그렸으면 [저장하고 닫기]를 누릅니다.'
-    }).then(function (r) { if (!r) return; var m2 = mcLoad(); m2.sketch = { png: r.dataUrl, scene: r.scene }; if (!mcSave(m2)) { m2.sketch = { png: r.dataUrl }; mcSave(m2); } m2.use = 'sketch'; mcSave(m2); showImg('draw', r.dataUrl); });
+    }).then(function (r) { if (!r) return; var m2 = mcLoad(); m2.sketch = { png: r.dataUrl, scene: r.scene }; if (!mcSave(m2)) { m2.sketch = { png: r.dataUrl }; mcSave(m2); } showImg('sketch', r.dataUrl); });
   });
   $('mcFile').addEventListener('change', function () {
     var file = this.files[0]; this.value = '';
@@ -376,29 +365,38 @@
         var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
         c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
         var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
-        var m = mcLoad(); m.upload = c.toDataURL('image/jpeg', 0.85); m.use = 'upload'; if (mcSave(m)) showImg('draw', m.upload);
+        var m = mcLoad(); m.upload = c.toDataURL('image/jpeg', 0.85); if (mcSave(m)) showImg('upload', m.upload);
       };
       img.src = fr.result;
     };
     fr.readAsDataURL(file);
   });
-  function drawImg() { var m = mcLoad(); return m.use === 'sketch' ? (m.sketch && m.sketch.png) : m.use === 'upload' ? m.upload : ((m.sketch && m.sketch.png) || m.upload); }
+  function drawImg() { var m = mcLoad(), md = mode(); return md === 'sketch' ? (m.sketch && m.sketch.png) : md === 'upload' ? m.upload : ''; }
+  // 정리 요청에 넣을 과정: 글이면 관계 줄, 그림이면 학생이 적은 순서 글
+  function procLine() { return mode() === 'text' ? textLines().join(' / ') : clean(MC().seq); }
+  // 3단계 정리의 '과정: A → B → C'를 관계 줄로 바꿔 글 칸을 미리 채운다
+  function prefillText() {
+    var M = MC(); if (M.text != null) return M.text;
+    var m = String(M.sum || '').match(/과정\s*[:：]\s*(.+)/), out = [];
+    if (m) { var ns = m[1].split(/\s*(?:→|->)\s*/).map(function (x) { return x.replace(/[.。]$/, '').trim().slice(0, 22); }).filter(Boolean); for (var i = 0; i + 1 < ns.length; i++) out.push(ns[i] + ' → ' + ns[i + 1] + ' : '); }
+    return out.join('\n');
+  }
 
   // ⑤ 도식 완성 → 대화 전체 요약
   $('mcDone').addEventListener('click', function () {
     var M = MC();
-    if (M.mode === 'draw') {
-      if (!drawImg()) { alert('그림판에서 그리거나 사진을 올려 주세요.'); return; }
-      if (clean(M.seq).length < 3) { alert('과정의 순서를 글로도 적어 주세요. 예: 동기 → 경험 → 성찰 → 변화'); $('mcSeq').focus(); return; }
-    } else if (steps().length < 2) { alert('요소를 두 개 이상 순서대로 적어 주세요.'); return; }
-    M.extras = extras(); M.phase = 'review'; M.review = null; M.rev = {}; M.final = null; save(wk, cur, state); makeReview();
+    if (mode() !== 'text') {
+      if (!drawImg()) { alert(mode() === 'sketch' ? '그림판에서 과정을 그린 뒤 저장해 주세요.' : '과정을 그린 사진을 올려 주세요.'); return; }
+      if (clean(M.seq).length < 3) { alert('그린 과정의 순서를 글로도 적어 주세요. 예: 동기 → 경험 → 성찰 → 변화'); $('mcSeq').focus(); return; }
+    } else { M.text = $('mcText').value; if (textLines().length < 1) { alert('‘A → B : 관계’ 형식으로 한 줄 이상 적어 주세요.'); $('mcText').focus(); return; } }
+    M.extras = []; M.steps = null; M.phase = 'review'; M.review = null; M.rev = {}; M.final = null; save(wk, cur, state); makeReview();
   });
   function makeReview() {
     var M = MC(), w = wk, c = cur, s = state, a = myAns();
     $('mcRvWait').hidden = false; $('mcRvRetry').hidden = true; $('mcRvList').innerHTML = ''; renderMC();
     var goal = RULE + '\n지금까지 학생이 이 주차 8단계에서 쓴 답과 학생이 만든 과정 도식만 가지고, 학생이 생각하는 ' + topic() + '을 정리한다. question에 아래 네 줄 형식 그대로 쓴다(각 줄 250자 이내, 줄 앞 표시를 그대로 둔다).\n' +
       '[정의] 학생이 생각하는 ' + topic() + '의 정의(07 단계와 MC 답을 중심으로, 학생의 말로)\n[요소] 학생이 꼭 필요하다고 한 요소들\n[첫요소] 학생이 가장 먼저 와야 한다고 한 요소와 그 이유\n[과정] 학생이 만든 과정 순서(화살표로)와 관계\n\n' +
-      '[학생의 답]\n' + allAnswers() + '\n\n[학생이 만든 과정] ' + procLine() + (M.extras && M.extras.length ? '\n[그 밖의 연결] ' + M.extras.join(' / ') : '');
+      '[학생의 답]\n' + allAnswers() + '\n\n[학생이 만든 과정] ' + procLine() + '';
     relay('요약', goal, [{ role: 'me', text: '지금까지 제가 쓴 답을 정리해 주세요.' }]).then(function (t) {
       var p = parseParts(t); if (!p.def) throw new Error('format');
       s.mc.review = p;
@@ -459,11 +457,12 @@
       '<div class="rp-defs"><div class="rp-box"><div class="rp-k">꼭 필요한 요소</div><p>' + p(F.elems) + '</p></div><div class="rp-box"><div class="rp-k">가장 먼저 오는 요소와 이유</div><p>' + p(F.first) + '</p></div><div class="rp-box"><div class="rp-k">학습이 일어나는 과정</div><p>' + p(F.proc) + '</p></div></div>';
   }
   function flowPng() {
-    var M = MC();
-    if (M.mode === 'draw' && drawImg()) return Promise.resolve(drawImg());
-    var sp = steps(); if (sp.length < 2 || !RHM) return Promise.resolve('');
-    return RHM.svgToPng(R0.flowEl(sp, M.extras)).catch(function () { return ''; });
+    if (mode() !== 'text') return Promise.resolve(drawImg() || '');
+    var lines = norm((MC().text || '').split('\n'));
+    if (!lines.length || !RHM) return Promise.resolve('');
+    return RHM.renderText(lines.join('\n')).then(function (r) { return r.svg ? RHM.svgToPng(r.svg) : ''; }).catch(function () { return ''; });
   }
+
   $('mcFinalPdf').addEventListener('click', function () {
     var b = this; b.disabled = true; b.textContent = 'PDF 만드는 중…';
     flowPng().then(function (png) { return R0.pdf(finalHTML(png), 'AI와인간의학습_' + wk + '주차_최종개념_' + (R0.name() || '나') + '.pdf'); })
@@ -485,12 +484,12 @@
     $('mcFinal').hidden = !isMC || ph !== 'final';
     if (!isMC || !ph) return;
     $('cpMap').classList.toggle('locked', ph !== 'draw');
-    mcTab(M.mode || 'text'); renderStepsEditor(); drawFlow(); $('mcSeq').value = M.seq || ''; showImg('draw', drawImg());
+    var md = mode(); mcTab(md); if (document.activeElement !== $('mcText')) { $('mcText').value = prefillText(); } if (ph === 'draw' && !lastSvg) drawText(false); $('mcSeq').value = M.seq || ''; var mm = mcLoad(); showImg('sketch', mm.sketch && mm.sketch.png); showImg('upload', mm.upload);
     if (ph === 'review' && !M.review && $('mcRvWait').hidden) { setTimeout(makeReview, 0); }
     if (ph === 'review' || ph === 'final') {
       var dg = $('mcRvDiagram'); dg.innerHTML = '';
-      if (M.mode === 'draw' && drawImg()) { var im = document.createElement('img'); im.className = 'mc-img'; im.src = drawImg(); im.alt = '나의 과정 도식'; dg.appendChild(im); }
-      else if (steps().length >= 2) { var sv = R0.flowEl(steps(), M.extras); sv.removeAttribute('width'); sv.removeAttribute('height'); sv.classList.add('mc-svg'); dg.appendChild(sv); }
+      if (md !== 'text' && drawImg()) { var im = document.createElement('img'); im.className = 'mc-img'; im.src = drawImg(); im.alt = '나의 과정 도식'; dg.appendChild(im); }
+      else if (RHM && (M.text || '').trim()) { RHM.renderText(norm(M.text.split('\n')).join('\n')).then(function (r) { if (r.svg) { r.svg.removeAttribute('width'); r.svg.removeAttribute('height'); r.svg.classList.add('mc-svg'); dg.innerHTML = ''; dg.appendChild(r.svg); } }); }
       $('mcRvLead').textContent = M.review ? '당신이 생각하는 ' + topic() + '의 정의는 이렇군요. 그리고 그 과정은 이렇게 정리하셨습니다. 지금까지 쓴 답만 가지고 정리했어요.' : '';
       renderReview();
     }
