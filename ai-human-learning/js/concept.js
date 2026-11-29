@@ -1,5 +1,7 @@
 /* AI와 인간의 학습 · Conceptualization (3주 × 소크라테스식 문답 7단계 + Mind Conceptualization)
  * 내용은 js/weeks.js(window.AIHL)에만 둔다. 교수법 PDF도 같은 파일로 만든다(tools/ai-human-learning-method/build.py).
+ * 화면: 왼쪽 = 지금 단계 문답, 오른쪽 = 나의 앞 단계 답. 06 단계는 weeks.js의 lit(SSCI 논문)을 함께 보여 주고 AI에게도 넘긴다.
+ * MC 단계 도식 도구는 /assets/js/research-help-model.js(연구 도움과 같은 도구)를 쓴다. 저장: aihl-w<주차>-mc
  * Claude 중계: hrd-intro-backend/Concept.gs (HRD개론과 같은 웹앱). 요청 POST { harness, step, goal, question, guide, history, course }
  *   - 중계가 읽는 step·goal에 수업·주차·스캐폴딩 지침·앞 단계 답을 함께 넣는다(중계를 다시 배포하지 않아도 되도록).
  * 답은 이 브라우저(localStorage)에만 저장한다: aihl-w<주차>-s<단계>. 보낸 답은 고칠 수 없다.
@@ -110,6 +112,7 @@
     $('cpGoal').innerHTML = '<strong>목적:</strong> ';
     $('cpGoal').appendChild(document.createTextNode(st.goal));
     $('cpChat').innerHTML = '';
+    renderLit();
     if (!state.history.length) next(); else state.history.forEach(addMsg);
     refresh(); renderSteps();
   }
@@ -126,6 +129,7 @@
     $('cpWait').hidden = !busy;
     $('cpRetry').hidden = !failed;
     renderMap();
+    renderSide();
   }
 
   // 서버에 보낼 맥락: 수업·스캐폴딩 지침 + 이 주차 앞 단계 답 + 앞 주차에서 끌어올 답
@@ -145,7 +149,8 @@
       var a = mine(r[0], r[1] - 1);
       prev.push('- ' + r[0] + '주차 ' + pad(r[1]) + ' ' + STAGES[r[1] - 1].ko + ': ' + (a.length ? clip(a.join(' / '), 500) : '(아직 답이 없음 — 학생에게 그때의 생각을 떠올려 적게 한다)'));
     });
-    if (prev.length) out.push('[학생이 앞에서 쓴 답 — 질문에 인용하거나 연결할 수 있다]\n' + prev.join('\n'));
+    if (prev.length) out.push('[학생이 앞에서 쓴 답 — 학생 화면 오른쪽에도 보인다. 질문에 인용하거나 연결할 수 있다]\n' + prev.join('\n'));
+    var lc = litContext(); if (lc) out.push(lc);
     return out.join('\n\n');
   }
 
@@ -183,57 +188,163 @@
 
   function push(m) { state.history.push(m); addMsg(m); }
 
-  // Mind Conceptualization: 'A → B : 관계' 줄을 읽어 도식으로 그린다
-  var NS = 'http://www.w3.org/2000/svg';
-  function el(tag, attrs, text) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
-  function parseLinks(texts) {
-    var links = [];
-    texts.join('\n').split(/\n+/).forEach(function (line) {
-      var m = line.replace(/^[\s\-•*\d.)]+/, '').match(/^(.+?)\s*(?:→|->|=>|⇒|➔)\s*(.+?)(?:\s*[:：]\s*(.+))?$/);
-      if (m) links.push({ a: clip(m[1], 18), b: clip(m[2], 18), r: clip(m[3] || '', 16) });
+  // ── 오른쪽: 나의 앞 단계 답 (앞 주차에서 끌어오는 답 + 이 주차 앞 단계 답) ──
+  function renderSide() {
+    var list = $('cpSideList'), st = WEEKS[wk - 1].steps[cur], items = [];
+    (st.refs || []).forEach(function (r) { items.push({ w: r[0], i: r[1] - 1, ref: true }); });
+    for (var j = 0; j < cur; j++) items.push({ w: wk, i: j });
+    items = items.filter(function (it) { return mine(it.w, it.i).length; });
+    list.innerHTML = '';
+    $('cpBody').classList.toggle('has-side', items.length > 0);
+    $('cpSide').hidden = !items.length;
+    var lastSame = -1;
+    items.forEach(function (it, k) { if (!it.ref) lastSame = k; });
+    items.forEach(function (it, k) {
+      var S = STAGES[it.i], d = document.createElement('details');
+      d.className = 'cp-prev' + (it.ref ? ' ref' : '');
+      if (k === lastSame || (lastSame < 0 && k === items.length - 1)) d.open = true;
+      d.innerHTML = '<summary><span class="no"></span><span class="t"></span></summary><div class="a"></div>';
+      d.querySelector('.no').textContent = (it.ref ? it.w + '주차 ' : '') + (S.mc ? 'MC' : pad(it.i + 1));
+      d.querySelector('.t').textContent = S.ko + ' — ' + WEEKS[it.w - 1].steps[it.i].q;
+      var box = d.querySelector('.a');
+      mine(it.w, it.i).forEach(function (t) { var p = document.createElement('p'); p.textContent = t; box.appendChild(p); });
+      list.appendChild(d);
     });
-    return links.slice(0, 16);
+  }
+
+  // ── 06 단계: 문헌(SSCI 논문)으로 검증하기 ──
+  function renderLit() {
+    var lit = WEEKS[wk - 1].steps[cur].lit || [], box = $('cpLit'), ol = $('cpLitList');
+    box.hidden = !lit.length; ol.innerHTML = '';
+    lit.forEach(function (L, k) {
+      var li = document.createElement('li'); li.className = 'cp-lit-item';
+      li.innerHTML = '<details' + (k === 0 ? ' open' : '') + '><summary><span class="c"></span><span class="j"></span></summary>' +
+        '<p class="apa"></p><dl><dt>이 논문의 정의</dt><dd class="def"></dd><dt>왜 그렇게 정의하는가</dt><dd class="why"></dd><dt>내 생각에 비추어 볼 질문</dt><dd class="chk"></dd></dl></details>';
+      li.querySelector('.c').textContent = L.concept;
+      li.querySelector('.j').textContent = L.journal + ' · SSCI';
+      var apa = li.querySelector('.apa'); apa.textContent = L.apa + ' ';
+      var a = document.createElement('a'); a.href = 'https://doi.org/' + L.doi; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'https://doi.org/' + L.doi;
+      apa.appendChild(a);
+      li.querySelector('.def').textContent = L.define;
+      li.querySelector('.why').textContent = L.why;
+      li.querySelector('.chk').textContent = L.check;
+      ol.appendChild(li);
+    });
+  }
+  function litContext() {
+    var lit = WEEKS[wk - 1].steps[cur].lit || [];
+    if (!lit.length) return '';
+    return '[문헌 기반 검증 — 학생 화면에 아래 SSCI 논문이 함께 보인다. 질문에서 논문의 정의와 근거를 학생의 생각과 견주게 하라. 아래 목록 밖의 문헌은 새로 들거나 지어내지 않는다. 논문 내용을 정답처럼 강요하지 말고, 학생이 스스로 같은 점·다른 점을 판단하게 한다.]\n' +
+      lit.map(function (L, k) { return (k + 1) + ') ' + L.apa + '\n   정의: ' + L.define + '\n   근거: ' + L.why; }).join('\n');
+  }
+
+  // ── Mind Conceptualization 도구: 연구 도움(research-help)의 도식 도구를 같이 쓴다 ──
+  //   ① 글로 쓰면 도식으로(Graphviz) ② 그림판(Excalidraw) ③ 손으로 그린 그림 사진 올리기
+  var RHM = window.ResearchHelpModel;
+  function mcKey() { return 'aihl-w' + wk + '-mc'; }
+  function mcLoad() { try { return JSON.parse(localStorage.getItem(mcKey())) || {}; } catch (e) { return {}; } }
+  function mcSave(m) { try { localStorage.setItem(mcKey(), JSON.stringify(m)); return true; } catch (e) { alert('이 브라우저에 저장하지 못했습니다(저장 공간 부족). 그림을 PNG로 내려받아 두세요.'); return false; } }
+  // 답에서 'A → B : 관계' 줄만 뽑아 도구 문법(A -> B : 관계)으로 바꾼다
+  function arrowLines(texts) {
+    var out = [];
+    texts.join('\n').split(/\n+/).forEach(function (line) {
+      var m = line.replace(/^[\s\-•*\d.)]+/, '').replace(/[()（）]/g, ' ').match(/^(.+?)\s*(?:→|->|=>|⇒|➔|⟶|➜)\s*(.+?)(?:\s*[:：]\s*(.+))?$/);
+      if (!m) return;
+      var a = clip(m[1], 30), b = clip(m[2], 30), r = (m[3] || '').replace(/[:>]/g, ' ').trim().slice(0, 12);
+      out.push(a + ' -> ' + b + (r ? ' : ' + r : ''));
+    });
+    return out;
+  }
+  function mcTab(t) {
+    ['text', 'sketch', 'upload'].forEach(function (k) {
+      $('mcTab-' + k).setAttribute('aria-selected', k === t ? 'true' : 'false');
+      $('mcPane-' + k).hidden = k !== t;
+    });
+    var m = mcLoad(); m.tab = t; mcSave(m);
   }
   function renderMap() {
-    var box = $('cpMap');
-    var isMC = STAGES[cur].mc, links = isMC ? parseLinks(mine(wk, cur)) : [];
-    box.hidden = !isMC;
+    var isMC = !!STAGES[cur].mc;
+    $('cpMap').hidden = !isMC;
     if (!isMC) return;
-    var svg = $('cpMapSvg'); while (svg.firstChild) svg.removeChild(svg.firstChild);
-    $('cpMapEmpty').hidden = links.length > 0;
-    svg.style.display = links.length ? '' : 'none';
-    if (!links.length) return;
+    var m = mcLoad(), ta = $('mcText');
+    if (document.activeElement !== ta) ta.value = m.text != null ? m.text : arrowLines(mine(wk, cur)).join('\n');
+    mcTab(m.tab || 'text');
+    drawText(false);
+    showImg('sketch', m.sketch && m.sketch.png);
+    showImg('upload', m.upload);
+  }
+  function showImg(kind, src) {
+    var img = $('mcImg-' + kind), dl = $('mcDl-' + kind);
+    img.hidden = !src; dl.hidden = !src;
+    if (src) { img.src = src; dl.href = src; dl.download = 'AI와인간의학습_' + wk + '주차_개념도식.png'; }
+  }
+  var lastSvg = null;
+  function drawText(fromUser) {
+    var text = $('mcText').value, out = $('mcOut'), err = $('mcErr');
+    if (fromUser) { var m = mcLoad(); m.text = text; mcSave(m); }
+    err.textContent = ''; out.innerHTML = ''; lastSvg = null; $('mcDl-text').hidden = true;
+    if (!text.trim()) { out.innerHTML = '<p class="mc-empty">‘A → B : 관계’ 형식으로 한 줄에 하나씩 적고 [도식 그리기]를 누르세요. 답에 적은 줄은 자동으로 들어옵니다.</p>'; return; }
+    var norm = arrowLines(text.split('\n')).join('\n') || text;
+    if (!RHM) { err.textContent = '도식 도구를 불러오지 못했습니다. 새로고침해 주세요.'; return; }
+    RHM.renderText(norm).then(function (r) {
+      if (r.errors && r.errors.length) { err.textContent = r.errors.join(' '); return; }
+      r.svg.removeAttribute('width'); r.svg.removeAttribute('height'); r.svg.classList.add('mc-svg');
+      out.appendChild(r.svg); lastSvg = r.svg; $('mcDl-text').hidden = false;
+    }, function (e) { err.textContent = e.message; });
+  }
+  function starter(lib) {
+    // 답에 적은 개념을 상자로 미리 놓아 둔다. 없으면 빈 틀(나의 정의 + 개념 셋)
     var names = [];
-    links.forEach(function (l) { [l.a, l.b].forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); }); });
-    names = names.slice(0, 12);
-    var W = 720, H = 460, cx = W / 2, cy = H / 2, R = names.length < 3 ? 150 : 175, pos = {};
+    arrowLines(mine(wk, cur)).forEach(function (l) { l.split(' : ')[0].split(' -> ').forEach(function (n) { n = n.trim(); if (n && names.indexOf(n) < 0) names.push(n); }); });
+    if (!names.length) names = ['핵심 개념 A', '핵심 개념 B', '핵심 개념 C'];
+    names = names.slice(0, 8);
+    var els = [{ type: 'ellipse', id: 'def', x: 330, y: 230, width: 220, height: 80, strokeColor: '#6b3fa0', backgroundColor: '#efe8f7', fillStyle: 'solid', strokeWidth: 2, roughness: 0, label: { text: '나의 정의', fontSize: 20, fontFamily: 2 } }];
     names.forEach(function (n, i) {
-      var t = (names.length === 2 ? Math.PI : -Math.PI / 2) + i * 2 * Math.PI / names.length;  // 두 개면 좌우로
-      pos[n] = { x: cx + R * 1.45 * Math.cos(t), y: cy + R * Math.sin(t) };
+      var t = -Math.PI / 2 + i * 2 * Math.PI / names.length;
+      els.push({ type: 'rectangle', id: 'n' + i, x: 440 + 330 * Math.cos(t) - 90, y: 270 + 210 * Math.sin(t) - 35, width: 180, height: 70, strokeColor: '#1e1e1e', strokeWidth: 2, roughness: 0, roundness: { type: 3 }, label: { text: n, fontSize: 18, fontFamily: 2 } });
     });
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    var defs = el('defs', {}), mk = el('marker', { id: 'cpArrow', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
-    mk.appendChild(el('path', { d: 'M0,0 L10,5 L0,10 z', 'class': 'mk' })); defs.appendChild(mk); svg.appendChild(defs);
-    function boxW(n) { return Math.max(64, n.length * 14 + 24); }
-    links.forEach(function (l) {
-      var p = pos[l.a], q = pos[l.b]; if (!p || !q || p === q) return;
-      var dx = q.x - p.x, dy = q.y - p.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
-      // 상자 가장자리에서 멈추도록 끝점을 당긴다
-      function trim(pt, n, sign) { var hw = boxW(n) / 2 + 4, hh = 22, k = Math.min(hw / Math.abs(dx || 1e-6), hh / Math.abs(dy || 1e-6)) * len; return { x: pt.x + sign * dx / len * k, y: pt.y + sign * dy / len * k }; }
-      var s = trim(p, l.a, 1), e = trim(q, l.b, -1);
-      svg.appendChild(el('line', { x1: s.x, y1: s.y, x2: e.x, y2: e.y, 'class': 'edge', 'marker-end': 'url(#cpArrow)' }));
-      if (l.r) {
-        var mx = (s.x + e.x) / 2, my = (s.y + e.y) / 2, lw = l.r.length * 12 + 12;
-        svg.appendChild(el('rect', { x: mx - lw / 2, y: my - 11, width: lw, height: 22, rx: 4, 'class': 'elab-bg' }));
-        svg.appendChild(el('text', { x: mx, y: my + 4, 'class': 'elab', 'text-anchor': 'middle' }, l.r));
-      }
-    });
-    names.forEach(function (n) {
-      var p = pos[n], w = boxW(n);
-      svg.appendChild(el('rect', { x: p.x - w / 2, y: p.y - 18, width: w, height: 36, rx: 8, 'class': 'node' }));
-      svg.appendChild(el('text', { x: p.x, y: p.y + 5, 'class': 'ntext', 'text-anchor': 'middle' }, n));
+    return lib.convertToExcalidrawElements(els);
+  }
+  function openSketch() {
+    if (!RHM) { alert('그림판 도구를 불러오지 못했습니다. 새로고침해 주세요.'); return; }
+    var m = mcLoad();
+    RHM.openSketch({ scene: m.sketch && m.sketch.scene, starter: starter,
+      title: wk + '주차 Mind Conceptualization — 나의 개념 도식 그리기',
+      help: '① 상자 글자를 두 번 눌러 개념 이름을 바꿉니다. ② 사각형(2)·화살표(5)·글자(8)로 개념과 관계를 더하고, 화살표 위에 관계를 적습니다. ③ 다 그렸으면 [저장하고 닫기]를 누릅니다.'
+    }).then(function (r) {
+      if (!r) return;
+      var m2 = mcLoad(); m2.sketch = { png: r.dataUrl, scene: r.scene };
+      if (!mcSave(m2)) { m2.sketch = { png: r.dataUrl }; mcSave(m2); }
+      showImg('sketch', r.dataUrl);
     });
   }
+  function upload(file) {
+    if (!file || !/^image\//.test(file.type)) { alert('그림 파일(JPG, PNG 등)을 골라 주세요.'); return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        var url = c.toDataURL('image/jpeg', 0.85), m = mcLoad(); m.upload = url;
+        if (mcSave(m)) showImg('upload', url);
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+  $('mcTab-text').addEventListener('click', function () { mcTab('text'); });
+  $('mcTab-sketch').addEventListener('click', function () { mcTab('sketch'); });
+  $('mcTab-upload').addEventListener('click', function () { mcTab('upload'); });
+  $('mcDraw').addEventListener('click', function () { drawText(true); });
+  $('mcFromAns').addEventListener('click', function () { $('mcText').value = arrowLines(mine(wk, cur)).join('\n'); drawText(true); });
+  $('mcOpen').addEventListener('click', openSketch);
+  $('mcFile').addEventListener('change', function () { upload(this.files[0]); this.value = ''; });
+  $('mcDl-text').addEventListener('click', function (e) {
+    e.preventDefault(); if (!lastSvg || !RHM) return;
+    RHM.svgToPng(lastSvg).then(function (url) { var a = document.createElement('a'); a.href = url; a.download = 'AI와인간의학습_' + wk + '주차_개념도식.png'; document.body.appendChild(a); a.click(); a.remove(); });
+  });
 
   $('cpForm').addEventListener('submit', function (e) {
     e.preventDefault();

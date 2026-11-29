@@ -11,7 +11,9 @@
   - `js/concept.js`: 화면과 Claude 요청. 중계(`hrd-intro-backend/Concept.gs`, HRD개론과 같은 웹앱)를 다시 배포하지 않아도 되게 수업·스캐폴딩 지침·앞 단계 답을 `step`·`goal`에 넣어 보낸다. `course` 필드도 보내지만, Concept.gs의 `systemFor_`가 이를 쓰려면 교수님이 새 버전으로 다시 배포해야 한다(그 전에는 시스템 프롬프트 첫 줄이 HRD개론 소개)
   - 답은 100자 이상이어야 보낼 수 있다(`MIN_CHARS`, 공백 포함·연속 공백은 하나로). AI에게도 이 조건을 알려 짧은 답을 부르는 질문을 피하게 한다
   - 단계는 앞 단계를 마쳐야 열린다. `conceptualization.html?all` 은 전부 연다(미리보기)
-  - MC 단계는 학생 답의 `A → B : 관계` 줄을 SVG 도식으로 그린다
+  - 화면: 왼쪽 = 지금 단계 문답, 오른쪽 = 나의 앞 단계 답(앞 주차 `refs` 포함). 앞 답이 없으면 오른쪽 칸은 숨긴다
+  - 06 단계: weeks.js `steps[5].lit`의 SSCI 논문(APA·DOI·정의·근거·검증 질문)을 보여 주고 AI에게도 넘긴다. AI에게는 목록 밖 문헌을 지어내지 말라고 지시. 서지·DOI는 2026-11-29 웹 검색으로 확인
+  - MC 단계 도식 도구: `/assets/js/research-help-model.js`(연구 도움과 같은 모듈)를 쓴다. ① 글→도식(Graphviz) ② 그림판(Excalidraw, `openSketch`의 title·help·starter 옵션) ③ 손그림 사진. 저장 `aihl-w<주차>-mc`. 이 모듈을 고치면 research-help에도 영향이 있다
   - 답 저장: 학생 브라우저 localStorage `aihl-w<주차>-s<단계 1~8>`만. 교수님이 모아 볼 수 없다
 - 교수법 PDF `materials/aihl-teaching-method.pdf`: `python3 tools/ai-human-learning-method/build.py`로 weeks.js에서 만든다(Chrome 필요). weeks.js를 고치면 PDF도 다시 만든다
 - `js/common.js` 비밀번호: 지금은 HRD개론과 같은 해시를 쓴다. 저장 키는 `aihl-pass`. 바꾸려면 새 비밀번호의 SHA-256 값을 `PASS_HASH`에 넣는다

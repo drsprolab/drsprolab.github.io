@@ -229,19 +229,21 @@
   }
 
   // 큰 그림판 창을 연다. opts.scene = 이전에 저장한 장면(JSON 문자열), 저장하면 { dataUrl, scene } 으로 끝난다. 닫으면 null.
+  // 다른 페이지에서 쓸 때(예: ai-human-learning Mind Conceptualization): opts.title, opts.help(안내 문장), opts.starter(lib => 시작 요소 배열)로 바꿀 수 있다.
   function openSketch(opts) {
     opts = opts || {};
     var overlay = document.createElement('div');
     overlay.className = 'rh-sketch';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-label', '연구 모형 그림판');
+    overlay.setAttribute('aria-label', opts.title || '연구 모형 그림판');
     overlay.innerHTML = '<div class="rh-sketch-bar">' +
-      '<div class="rh-sketch-title"><strong>옵션 3. 그림판에서 연구 모형 그리기</strong>' +
-      '<span>① 상자 글자를 두 번 눌러 변수 이름을 바꿉니다. ② 위쪽 도구에서 사각형(2)·화살표(5)·글자(8)로 변수와 경로를 더합니다. 화살표는 상자 가장자리에 끌어다 붙이면 상자를 옮겨도 따라옵니다. ③ 다 그렸으면 [저장하고 닫기]를 누릅니다.</span></div>' +
+      '<div class="rh-sketch-title"><strong></strong><span></span></div>' +
       '<div class="rh-sketch-buttons"><button type="button" class="rh-btn" data-act="cancel">취소</button>' +
       '<button type="button" class="rh-btn primary" data-act="save">저장하고 닫기</button></div></div>' +
       '<div class="rh-sketch-canvas"><p class="rh-sketch-loading">그림판을 여는 중입니다…</p></div>';
+    overlay.querySelector('.rh-sketch-title strong').textContent = opts.title || '옵션 3. 그림판에서 연구 모형 그리기';
+    overlay.querySelector('.rh-sketch-title span').textContent = opts.help || '① 상자 글자를 두 번 눌러 변수 이름을 바꿉니다. ② 위쪽 도구에서 사각형(2)·화살표(5)·글자(8)로 변수와 경로를 더합니다. 화살표는 상자 가장자리에 끌어다 붙이면 상자를 옮겨도 따라옵니다. ③ 다 그렸으면 [저장하고 닫기]를 누릅니다.';
     document.body.appendChild(overlay);
     var prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -289,7 +291,7 @@
         var initial = null;
         try { if (opts.scene) initial = lib.restore(JSON.parse(opts.scene), null, null); } catch (e) { initial = null; }
         var data = initial ? { elements: initial.elements, files: initial.files, appState: { viewBackgroundColor: '#ffffff' } }
-          : { elements: starterElements(lib), appState: { viewBackgroundColor: '#ffffff', currentItemRoughness: 0, currentItemFontFamily: 2, currentItemStrokeWidth: 2 } };
+          : { elements: opts.starter ? opts.starter(lib) : starterElements(lib), appState: { viewBackgroundColor: '#ffffff', currentItemRoughness: 0, currentItemFontFamily: 2, currentItemStrokeWidth: 2 } };
         data.scrollToContent = true;
         var R = window.React;
         reactRoot = window.ReactDOM.createRoot(holder);

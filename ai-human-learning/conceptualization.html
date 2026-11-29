@@ -90,21 +90,71 @@ html[data-theme="dark"]{--ph0:#8fb6e6;--ph1:#6cc5c0;--ph2:#e0b463;--ph3:#c3a2ec}
 .cp-step{border-left:3px solid var(--phc)}
 .cp-step .en{color:var(--phc)}
 .cp-done{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-.cp-map{margin:0 22px 18px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--tint)}
-.cp-map h3{margin:0 0 4px;font-size:15px}
-.cp-map p{margin:0;font-size:13px;color:var(--muted)}
-.cp-map svg{display:block;width:100%;height:auto;max-height:440px;margin-top:8px}
-.cp-map .node{fill:var(--paper);stroke:var(--ph3);stroke-width:1.5}
-.cp-map .ntext{fill:var(--ink);font-size:14px;font-weight:600;font-family:var(--f-body)}
-.cp-map .edge{stroke:var(--muted);stroke-width:1.4}
-.cp-map .mk{fill:var(--muted)}
-.cp-map .elab-bg{fill:var(--tint)}
-.cp-map .elab{fill:var(--ph3);font-size:12px;font-family:var(--f-body)}
 .cp-pdf{display:inline-flex;margin-top:14px}
 .cp-count{font-family:var(--f-mono)}
 .cp-count.ok{color:var(--good)}
 .cp-count.short{color:var(--danger);font-weight:600}
 @media (max-width:760px){.cp-flow,.cp-phases{grid-template-columns:repeat(4,minmax(0,1fr))}.cp-phases li{grid-column:span 2!important}.cp-weeks{grid-template-columns:1fr}}
+.cp-body{display:grid;grid-template-columns:minmax(0,1fr)}
+.cp-body.has-side{grid-template-columns:minmax(0,1fr) 340px}
+.cp-main{min-width:0}
+.cp-side{border-left:1px solid var(--line);background:var(--tint);padding:18px 18px 22px;align-self:stretch}
+.cp-side h3{margin:0;font-size:15px}
+.cp-side-note{margin:2px 0 12px;font-size:12.5px;color:var(--muted)}
+.cp-prev{border:1px solid var(--line);border-radius:8px;background:var(--paper);margin-bottom:8px}
+.cp-prev summary{cursor:pointer;padding:9px 12px;display:flex;gap:8px;align-items:baseline;font-size:13.5px;font-weight:600;line-height:1.45}
+.cp-prev summary .no{font-family:var(--f-mono);font-size:11.5px;color:var(--accent);flex:none}
+.cp-prev.ref summary .no{color:var(--ph3)}
+.cp-prev .a{padding:0 12px 10px;font-size:14px;line-height:1.7}
+.cp-prev .a p{margin:0 0 8px;padding:8px 10px;background:var(--accent-soft);border-radius:8px;white-space:pre-wrap;word-break:break-word}
+.cp-lit{margin:18px 22px 4px;padding:16px;border:1px solid var(--ph2);border-radius:10px}
+.cp-lit h3{margin:0;font-size:16px;color:var(--ph2)}
+.cp-lit-note{margin:4px 0 12px;font-size:13.5px;color:var(--muted)}
+.cp-lit-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cp-lit-item details{border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.cp-lit-item summary{cursor:pointer;padding:10px 12px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.cp-lit-item summary .c{font-weight:600;font-size:15px}
+.cp-lit-item summary .j{font-size:12px;color:var(--muted);font-style:italic}
+.cp-lit-item .apa{margin:0 12px 8px;font-size:13px;line-height:1.6;color:var(--muted);padding-left:1.4em;text-indent:-1.4em;word-break:break-word}
+.cp-lit-item dl{margin:0 12px 12px;display:grid;gap:2px;font-size:14px;line-height:1.7}
+.cp-lit-item dt{font-size:12px;font-weight:600;color:var(--ph2);margin-top:6px}
+.cp-lit-item dd{margin:0}
+.cp-lit-item .chk{font-weight:600}
+.cp-map{margin:0 22px 18px;padding:16px;border:1px solid var(--ph3);border-radius:10px}
+.cp-map h3{margin:0;font-size:16px;color:var(--ph3)}
+.mc-note{margin:4px 0 12px;font-size:13.5px;color:var(--muted)}
+.mc-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.mc-tabs button{font:inherit;font-size:13.5px;padding:7px 12px;border:1px solid var(--line);border-radius:99px;background:var(--paper);color:var(--ink);cursor:pointer}
+.mc-tabs button[aria-selected="true"]{border-color:var(--ph3);background:var(--ph3);color:var(--paper)}
+.mc-pane{display:grid;gap:8px}
+.mc-pane .hint{font-size:13px;color:var(--muted);margin:0}
+.mc-pane code{font-size:12.5px}
+.mc-pane textarea{width:100%;line-height:1.7;font-size:14.5px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-family:var(--f-body)}
+.mc-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mc-err{margin:0;color:var(--danger);font-size:13.5px}
+.mc-err:empty{display:none}
+.mc-out{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto}
+.mc-out:empty{display:none}
+.mc-out .mc-svg{display:block;max-width:100%;height:auto;margin:0 auto}
+.mc-empty{margin:0;color:#5a6573;font-size:13.5px}
+.mc-img{max-width:100%;border:1px solid var(--line);border-radius:8px;background:#fff}
+.mc-file{cursor:pointer}
+@media (max-width:900px){.cp-body.has-side{grid-template-columns:minmax(0,1fr)}.cp-side{border-left:0;border-top:1px solid var(--line);order:-1}}
+@media (max-width:560px){.cp-lit,.cp-map{margin-inline:16px}}
+/* 그림판(연구 도움과 같은 도구) */
+.rh-btn{min-height:44px;padding:10px 18px;border:1px solid #1d4f86;border-radius:8px;background:#fff;color:#1d4f86;font:inherit;font-weight:600;cursor:pointer}
+.rh-btn.primary{background:#1d4f86;color:#fff}
+.rh-btn:disabled{opacity:.55;cursor:default}
+.rh-sketch{position:fixed;inset:0;z-index:1000;display:grid;grid-template-rows:auto minmax(0,1fr);background:#fff;color:#16202b}
+.rh-sketch-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:10px 16px;border-bottom:1px solid #dde2e8;background:#f3f5f8}
+.rh-sketch-title{display:grid;gap:2px;min-width:0;flex:1 1 420px}
+.rh-sketch-title strong{font-size:15px}
+.rh-sketch-title span{font-size:12.5px;line-height:1.5;color:#5a6573}
+.rh-sketch-buttons{display:flex;gap:8px}
+.rh-sketch-canvas{position:relative;min-height:0}
+.rh-sketch-canvas .excalidraw{position:absolute;inset:0}
+.rh-sketch-loading{margin:40px auto;text-align:center;color:#5a6573}
+.rh-sketch-loading.is-error{color:#c4241f;font-weight:600}
 @media (max-width:560px){.cp-steps{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.cp-steps li{scroll-snap-align:start}.cp-msg{max-width:100%}.cp-chat,.cp-input{padding-inline:16px}.cp-panel-head{padding-inline:16px}}
 </style>
 </head>
@@ -165,24 +215,59 @@ html[data-theme="dark"]{--ph0:#8fb6e6;--ph1:#6cc5c0;--ph2:#e0b463;--ph3:#c3a2ec}
       <div class="en" id="cpEn"></div>
       <p class="goal" id="cpGoal"></p>
     </div>
-    <div class="cp-chat" id="cpChat" aria-live="polite"></div>
-    <p class="cp-wait" id="cpWait" hidden>AI가 다음 질문을 생각하고 있어요…</p>
-    <p class="cp-wait" id="cpRetry" hidden>질문을 불러오지 못했어요. <button class="btn btn-sm" type="button">다시 시도</button></p>
-    <form class="cp-input" id="cpForm" novalidate>
-      <label for="cpAnswer" class="hint">바로 답하지 말고, 잠시 멈춰 생각한 뒤 내 말로 적어 보세요. 답은 100자 이상 써 주세요.</label>
-      <textarea id="cpAnswer" maxlength="2000" placeholder="나의 답"></textarea>
-      <div class="bar">
-        <span class="hint"><span class="cp-count" id="cpCount" aria-live="polite"></span> · ⌘/Ctrl + Enter로 보내기 · 보낸 답은 고칠 수 없습니다</span>
-        <button class="btn btn-primary" type="submit" id="cpSend">답하기</button>
+    <div class="cp-body" id="cpBody">
+      <div class="cp-main">
+        <section class="cp-lit" id="cpLit" hidden aria-labelledby="cpLitTitle">
+          <h3 id="cpLitTitle">문헌으로 검증하기 · SSCI 논문</h3>
+          <p class="cp-lit-note">내가 세운 개념을 연구자들은 어떻게 정의하고, 왜 그렇게 정의하는지 함께 읽어 봅니다. 같은 점과 다른 점을 찾아 내 생각을 확인하고 고쳐 보세요.</p>
+          <ol class="cp-lit-list" id="cpLitList"></ol>
+        </section>
+        <div class="cp-chat" id="cpChat" aria-live="polite"></div>
+        <p class="cp-wait" id="cpWait" hidden>AI가 다음 질문을 생각하고 있어요…</p>
+        <p class="cp-wait" id="cpRetry" hidden>질문을 불러오지 못했어요. <button class="btn btn-sm" type="button">다시 시도</button></p>
+        <form class="cp-input" id="cpForm" novalidate>
+          <label for="cpAnswer" class="hint">바로 답하지 말고, 잠시 멈춰 생각한 뒤 내 말로 적어 보세요. 답은 100자 이상 써 주세요.</label>
+          <textarea id="cpAnswer" maxlength="2000" placeholder="나의 답"></textarea>
+          <div class="bar">
+            <span class="hint"><span class="cp-count" id="cpCount" aria-live="polite"></span> · ⌘/Ctrl + Enter로 보내기 · 보낸 답은 고칠 수 없습니다</span>
+            <button class="btn btn-primary" type="submit" id="cpSend">답하기</button>
+          </div>
+        </form>
+        <section class="cp-map" id="cpMap" hidden aria-labelledby="cpMapTitle">
+          <h3 id="cpMapTitle">나의 개념 도식 만들기</h3>
+          <p class="mc-note">연구 도움(Research help)과 같은 도식 도구입니다. 편한 방법 하나를 골라 도식을 만들고 PNG로 내려받을 수 있습니다. 도식은 이 브라우저에 저장됩니다.</p>
+          <div class="mc-tabs" role="tablist">
+            <button type="button" role="tab" id="mcTab-text" aria-controls="mcPane-text">① 글로 쓰면 도식으로</button>
+            <button type="button" role="tab" id="mcTab-sketch" aria-controls="mcPane-sketch">② 그림판에서 그리기</button>
+            <button type="button" role="tab" id="mcTab-upload" aria-controls="mcPane-upload">③ 손그림 사진 올리기</button>
+          </div>
+          <div class="mc-pane" id="mcPane-text" role="tabpanel">
+            <label class="hint" for="mcText">한 줄에 하나씩 <code>개념 A → 개념 B : 관계</code> (관계는 12자 이내). 답에 적은 줄이 자동으로 들어옵니다.</label>
+            <textarea id="mcText" rows="6" placeholder="경험 → 성찰 : 의미를 만든다&#10;동기 → 경험 : 시작하게 한다"></textarea>
+            <div class="mc-bar"><button type="button" class="btn btn-primary btn-sm" id="mcDraw">도식 그리기</button><button type="button" class="btn btn-sm" id="mcFromAns">답에서 다시 가져오기</button><a href="#" class="btn btn-sm" id="mcDl-text" hidden>PNG 내려받기</a></div>
+            <p class="mc-err" id="mcErr" role="alert"></p>
+            <div class="mc-out" id="mcOut"></div>
+          </div>
+          <div class="mc-pane" id="mcPane-sketch" role="tabpanel" hidden>
+            <p class="hint">큰 그림판(Excalidraw)이 열립니다. 답에 적은 개념이 상자로 미리 놓여 있습니다. 상자·화살표·글자로 자유롭게 그리고 저장하세요.</p>
+            <div class="mc-bar"><button type="button" class="btn btn-primary btn-sm" id="mcOpen">그림판 열기</button><a class="btn btn-sm" id="mcDl-sketch" hidden>PNG 내려받기</a></div>
+            <img class="mc-img" id="mcImg-sketch" alt="그림판에서 그린 나의 개념 도식" hidden>
+          </div>
+          <div class="mc-pane" id="mcPane-upload" role="tabpanel" hidden>
+            <p class="hint">종이에 그린 도식을 사진으로 찍어 올려도 됩니다(JPG·PNG).</p>
+            <div class="mc-bar"><label class="btn btn-primary btn-sm mc-file">사진 고르기<input type="file" id="mcFile" accept="image/*" hidden></label><a class="btn btn-sm" id="mcDl-upload" hidden>내려받기</a></div>
+            <img class="mc-img" id="mcImg-upload" alt="올린 나의 개념 도식" hidden>
+          </div>
+        </section>
+        <div class="cp-done" id="cpDone" hidden><span id="cpDoneMsg"></span><button class="btn btn-primary btn-sm" type="button" id="cpNext">다음 단계로</button></div>
+        <div class="cp-foot"><button class="cp-reset" type="button" id="cpReset">이 단계 기록 지우고 처음부터</button></div>
       </div>
-    </form>
-    <div class="cp-map" id="cpMap" hidden>
-      <h3>나의 개념 도식</h3>
-      <p id="cpMapEmpty">답에 ‘A → B : 관계’ 형식의 줄을 적으면 여기에 도식으로 그려집니다.</p>
-      <svg id="cpMapSvg" role="img" aria-label="내가 적은 개념과 관계의 도식"></svg>
+      <aside class="cp-side" id="cpSide" hidden aria-labelledby="cpSideTitle">
+        <h3 id="cpSideTitle">나의 앞 단계 답</h3>
+        <p class="cp-side-note">앞에서 쓴 답을 보면서 이번 단계의 답을 이어 써 보세요.</p>
+        <div id="cpSideList"></div>
+      </aside>
     </div>
-    <div class="cp-done" id="cpDone" hidden><span id="cpDoneMsg"></span><button class="btn btn-primary btn-sm" type="button" id="cpNext">다음 단계로</button></div>
-    <div class="cp-foot"><button class="cp-reset" type="button" id="cpReset">이 단계 기록 지우고 처음부터</button></div>
   </section>
 </main>
 
@@ -197,7 +282,8 @@ html[data-theme="dark"]{--ph0:#8fb6e6;--ph1:#6cc5c0;--ph2:#e0b463;--ph3:#c3a2ec}
 </footer>
 
 <script src="js/common.js?v=20261124"></script>
-<script src="js/weeks.js?v=20261129"></script>
-<script src="js/concept.js?v=20261129b"></script>
+<script src="/assets/js/research-help-model.js?v=20261129"></script>
+<script src="js/weeks.js?v=20261129c"></script>
+<script src="js/concept.js?v=20261129c"></script>
 </body>
 </html>

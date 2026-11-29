@@ -257,6 +257,11 @@ figcaption b {{ color: {INK}; }}
 .chip {{ display: inline-block; margin-top: 3px; padding: 0 6px; border-radius: 4px; font-size: 7.8pt; font-weight: 600; }}
 ol.rules {{ margin: 0; padding-left: 18px; }} ol.rules li {{ margin-bottom: 5px; }}
 .box {{ padding: 12px 14px; border-radius: 10px; background: {TINT}; margin: 10px 0; break-inside: avoid; }}
+
+.lit {{ padding: 8px 10px; border: 1px solid {LINE}; border-left: 3px solid {PHC[2]}; border-radius: 6px; margin-bottom: 6px; font-size: 8.6pt; line-height: 1.5; break-inside: avoid; }}
+.lit p {{ margin: 2px 0; }} .lit b {{ color: {PHC[2]}; font-size: 8pt; margin-right: 4px; }}
+.lit-h b {{ color: {INK}; font-size: 9.6pt; }} .lit-h span {{ font-size: 7.8pt; color: {MUTED}; font-style: italic; margin-left: 6px; }}
+.lit .apa {{ color: {MUTED}; font-size: 7.9pt; }} .lit .chk {{ font-weight: 600; }}
 .foot {{ margin-top: 16px; padding-top: 8px; border-top: 1px solid {LINE}; font-size: 8.4pt; color: {MUTED}; }}
 code {{ font-family: "IBM Plex Mono", monospace; font-size: 9pt; background: {TINT}; padding: 0 4px; border-radius: 3px; }}
 '''
@@ -308,7 +313,7 @@ pages.append(f'''<section class="page">
 pages.append(f'''<section class="page">
 <div class="eyebrow">4. Mind Conceptualization</div>
 <h2>문제에 대한 개념을 나의 도식으로 정립한다</h2>
-<p>매 주차의 마지막 단계. 학생은 성찰과 수렴(07)에서 세운 정의를 구조로 바꾼다. 핵심 개념 3~6개를 고르고, 개념 사이의 관계를 한 줄에 하나씩 <code>A → B : 관계</code> 형식으로 적는다. 수업 페이지는 이 줄들을 읽어 바로 도식으로 그려 준다.</p>
+<p>매 주차의 마지막 단계. 학생은 성찰과 수렴(07)에서 세운 정의를 구조로 바꾼다. 핵심 개념 3~6개를 고르고, 개념 사이의 관계를 한 줄에 하나씩 <code>A → B : 관계</code> 형식으로 적는다. 수업 페이지는 이 줄들을 읽어 바로 도식으로 그려 준다. 연구 도움(Research help)과 같은 도식 도구를 써서 ① 글로 쓰면 도식으로(Graphviz) ② 그림판(Excalidraw)에서 직접 그리기 ③ 손그림 사진 올리기 가운데 하나를 고를 수 있고, 결과는 PNG로 내려받는다.</p>
 <figure>{fig_mc()}<figcaption><b>그림 4. 도식의 형식.</b> 상자는 핵심 개념, 화살표와 말은 관계(방향과 이유), 중심은 나의 정의, 점선은 그 개념이 성립하는 조건·경계다.</figcaption></figure>
 <div class="cards">
 <div class="card" style="--c:{PHC[3]}"><b>학생이 내는 것</b>① 나의 정의(한두 문장) ② 핵심 개념 3~6개 ③ 관계 줄(A → B : 관계) ④ 도식을 설명하는 한 문장</div>
@@ -324,7 +329,24 @@ pages.append(f'''<section class="page">
 {''.join(f'<h3>{w["no"]}주차 · {e(w["title"])}</h3><p>{e(w["summary"])}</p>' for w in WK)}
 </section>''')
 
+
+def lit_page():
+    blocks = []
+    for w in WK:
+        lit = w['steps'][5].get('lit') or []
+        items = ''.join(f'''<div class="lit"><div class="lit-h"><b>{e(L['concept'])}</b><span>{e(L['journal'])} · SSCI</span></div>
+<p class="apa">{e(L['apa'])} https://doi.org/{e(L['doi'])}</p>
+<p><b>정의</b> {e(L['define'])}</p><p><b>근거</b> {e(L['why'])}</p><p class="chk"><b>검증 질문</b> {e(L['check'])}</p></div>''' for L in lit)
+        blocks.append(f'<h3>{w["no"]}주차 · {e(w["title"])}</h3>{items}')
+    return f'''<section class="page">
+<div class="eyebrow">6-1. 06 단계 · 문헌 기반 검증</div>
+<h2>내가 세운 개념을 SSCI 논문의 정의와 견주어 검증한다</h2>
+<p class="lead">06 ‘스스로 생각한 것에 대한 검증’ 단계에서는 관련 SSCI 논문을 함께 읽는다. 학생 화면에는 논문의 APA 서지, 그 논문이 해당 개념을 어떻게 정의하는지, 왜 그렇게 정의하는지가 보이고, AI는 이 목록 안의 논문만 들어 학생의 생각과 견주는 질문을 한다. 논문은 정답이 아니라 내 생각을 비추어 보는 거울로 쓴다.</p>
+{''.join(blocks)}
+</section>'''
+
 pages += [week_page(w) for w in WK]
+pages.append(lit_page())
 
 pages.append(f'''<section class="page">
 <div class="eyebrow">7. 운영 원칙</div>
@@ -339,6 +361,7 @@ pages.append(f'''<section class="page">
 <li>답은 100자 이상 쓴다. 한 단어가 아니라 생각과 그 이유·장면을 풀어 쓰게 하려는 것이다.</li>
 <li>보낸 답은 고칠 수 없다. 생각이 바뀐 과정 자체가 성찰의 재료이기 때문이다.</li>
 <li>단계는 앞 단계를 마쳐야 열린다. 문답의 순서가 곧 사고의 순서다.</li>
+<li>답하는 동안 화면 오른쪽에 나의 앞 단계 답이 보인다. 왼쪽에는 지금 단계의 새 답을 쓰며, 앞의 생각을 확인하고 이어 간다.</li>
 </ol>
 <div class="box"><b>수업 페이지</b> — hrdpro.hanyang.ac.kr/ai-human-learning/ 의 Conceptualization 탭. 주차를 고르고 단계별로 AI의 질문에 답한다. 답은 학생의 브라우저에 저장된다.</div>
 <div class="foot">AI와 인간의 학습(DET0000) · 수업 구성안 · PRO AnalytiX Lab, 한양대학교 교육공학과</div>
