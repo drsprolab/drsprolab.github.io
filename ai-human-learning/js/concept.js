@@ -529,7 +529,7 @@
   function renderMC() {
     var isMC = !!STAGES[cur].mc, M = isMC ? MC() : {}, ph = M.phase || '';
     $('mcPreview').hidden = !isMC || !!ph;
-    renderGloss(isMC && !!ph);
+    renderGloss(isMC);
     $('cpMap').hidden = !isMC || !ph;
     $('mcReview').hidden = !isMC || (ph !== 'review' && ph !== 'final');
     $('mcFinal').hidden = !isMC || ph !== 'final';

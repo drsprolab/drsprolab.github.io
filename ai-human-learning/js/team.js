@@ -395,5 +395,24 @@
       .then(function () { b.disabled = false; b.textContent = '팀 학습 PDF 내려받기'; });
   });
 
+  // 대문 흐름 띠: 0~5 + 요약(누르면 그 단계로), 아래 팀 질문 4원칙 띠
+  (function () {
+    var ol = $('tmFlowStrip'), cls = { '0': 'ph0', '1': 'ph0', '2': 'ph1', '3': 'ph1', '4': 'ph2', '5': 'ph3' };
+    D.team.concat([{ n: '✓', ko: '팀 요약 · PDF', out: '팀 학습 PDF', key: 'sum' }]).forEach(function (t) {
+      var li = document.createElement('li'), a = document.createElement('a');
+      a.className = 'cp-flow-item ' + (t.key === 'sum' ? 'ph3 mc' : (cls[t.n] || 'ph0'));
+      a.href = '#' + (t.key === 'sum' ? 'tmSum' : 'tmS' + t.n);
+      a.innerHTML = '<span class="n"></span><span class="t"></span><span class="o"></span>';
+      a.querySelector('.n').textContent = t.key === 'sum' ? '✓' : pad2(t.n);
+      a.querySelector('.t').textContent = t.ko;
+      if (t.key !== 'sum') a.querySelector('.o').textContent = t.out;
+      a.addEventListener('click', function (e) { if ($('tmLearn').hidden) { e.preventDefault(); $('tmSetup').scrollIntoView({ behavior: 'smooth' }); } });
+      li.appendChild(a); ol.appendChild(li);
+    });
+    var band = $('tmAxesBand');
+    D.teamAxes.forEach(function (x, i) { var li = document.createElement('li'); li.className = 'ph' + i; li.innerHTML = '<b></b><span></span>'; li.querySelector('b').textContent = x.ko; li.querySelector('span').textContent = '원칙 ' + x.no; band.appendChild(li); });
+  })();
+  function pad2(n) { return /^\d$/.test(n) ? '0' + n : n; }
+
   if (team && team.team && team.members && team.members.length >= 2) start(); else showSetup();
 })();

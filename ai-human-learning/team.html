@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/style.css?v=20261124" />
 <link rel="stylesheet" href="css/components.css?v=20261129b" />
 <link rel="stylesheet" href="css/report.css?v=20261129" />
-<link rel="stylesheet" href="css/team.css?v=20261129d" />
+<link rel="stylesheet" href="css/team.css?v=20261129e" />
 <link rel="stylesheet" href="css/glossary.css?v=20261129" />
 <style>
 #pw-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:var(--paper,#fff)}
@@ -74,6 +74,19 @@
     </ol>
   </section>
 
+  <section class="cp-flowwrap" aria-labelledby="tmFlowTitle">
+    <h2 id="tmFlowTitle">매 주차에 같은 흐름으로 함께 학습합니다</h2>
+    <ol class="cp-flow-how">
+      <li><b>0에서 팀원 각자의 개인 학습을 모읍니다.</b> 개인 Conceptualization 요약의 [팀 학습용 복사] 글을 붙여 넣어요.</li>
+      <li><b>1부터 5까지 차례로 함께 채웁니다.</b> 아래 단계를 누르면 그 단계로 바로 갈 수 있어요.</li>
+      <li><b>5에서 팀의 정의와 과정을 세우고, 내 개념이 어떻게 넓어졌는지 적습니다.</b> 마지막에 팀 요약을 PDF로 남겨요.</li>
+    </ol>
+    <p class="sub">아래 띠는 AI 촉진 질문이 지키는 팀 질문 4원칙입니다. 팀원 생각의 공통점과 차이를 짚어, 스스로 검증하고 개념을 넓히게 합니다.</p>
+    <ol class="cp-flow tm-flowstrip" id="tmFlowStrip"></ol>
+    <ol class="cp-phases tm-axes" id="tmAxesBand" aria-label="팀 질문 4원칙"></ol>
+    <div class="cp-qbl">기반: 개인 Conceptualization의 결과 — 각자 세운 정의와 과정에서 출발합니다</div>
+  </section>
+
   <section class="tm-setup" id="tmSetup" hidden aria-labelledby="tmSetupTitle">
     <h2 id="tmSetupTitle">팀 이름과 팀원 이름을 적어 주세요</h2>
     <p>팀 이름과 팀원 두 명 이상의 이름을 적어야 팀 학습을 시작할 수 있습니다.</p>
@@ -92,15 +105,6 @@
     <div class="tm-teambar"><span>팀 <b id="tmTeamShow"></b></span><span class="tm-who" id="tmWhoShow"></span><button type="button" class="cp-reset" id="tmEditTeam">팀 정보 바꾸기</button></div>
     <nav class="cp-weeks" id="tmWeeks" aria-label="주차 선택"></nav>
     <p class="tm-goal" id="tmGoal"></p>
-    <ol class="tm-flow" aria-label="팀 학습 순서">
-      <li><a href="#tmS0"><span>0</span>개인 학습 모으기</a></li>
-      <li><a href="#tmS1"><span>1</span>핵심 키워드 공유</a></li>
-      <li><a href="#tmS2"><span>2</span>개인 준비 요소</a></li>
-      <li><a href="#tmS3"><span>3</span>학습 과정 공유</a></li>
-      <li><a href="#tmS4"><span>4</span>단계별 학습 요소</a></li>
-      <li><a href="#tmS5"><span>5</span>팀의 정의와 과정</a></li>
-      <li><a href="#tmSum"><span>✓</span>팀 요약 · PDF</a></li>
-    </ol>
 
     <section class="tm-sec" id="tmS0" aria-labelledby="tmS0t">
       <h2 id="tmS0t"><span class="n">0</span>팀원 개인 학습 모으기</h2>
@@ -205,6 +209,6 @@
 <script src="js/report.js?v=20261129e"></script>
 <script src="js/glossary.js?v=20261129"></script>
 <script src="js/glossary-ui.js?v=20261129"></script>
-<script src="js/team.js?v=20261129c"></script>
+<script src="js/team.js?v=20261129d"></script>
 </body>
 </html>
