@@ -28,7 +28,7 @@
     if (!T.proc.length) T.proc = [{ name: '', desc: '' }, { name: '', desc: '' }, { name: '', desc: '' }];
     if (!T.prep.length) T.prep = [{ name: '', why: '' }];
   }
-  function saveT() { set(tkey(), T); }
+  function saveT() { set(tkey(), T); if (typeof renderStepCards === 'function' && T) renderStepCards(); }
 
   // ── 팀 구성 ──
   function memberRow(v) {
@@ -80,6 +80,10 @@
   function selectWeek(n) {
     wk = n; try { localStorage.setItem('aihl-team-week', String(n)); } catch (e) { /* 무시 */ }
     loadT(); renderWeeks();
+    var WW = WEEKS[wk - 1];
+    $('tmWkTitle').textContent = wk + '주차 팀 학습: ' + WW.title;
+    $('tmWkSummary').textContent = WW.teamSummary || '';
+    $('tmWkOutput').textContent = WW.teamOutput || '';
     $('tmGoal').textContent = '팀 학습의 목적 — ' + D.teamGoal;
     [].forEach.call(document.querySelectorAll('[data-does]'), function (p) { p.textContent = tx(SEC[p.getAttribute('data-does')].does); });
     document.querySelector('label[for="tmDef"]').textContent = '우리 팀의 정의 — ' + topic() + '이란 무엇인가?';
@@ -89,7 +93,63 @@
     renderModel(); renderGrow();
     ['kw', 'prep', 'proc', 'elem', 'final'].forEach(renderAI);
     renderGloss(); renderSum();
+    var saved = null; try { saved = localStorage.getItem('aihl-team-step-w' + wk); } catch (e) { /* 무시 */ }
+    if (!saved || !STEPKEYS.some(function (x) { return x.key === saved; })) { saved = 'sum'; for (var i = 0; i < STEPKEYS.length - 1; i++) if (!stepDone(STEPKEYS[i].key)) { saved = STEPKEYS[i].key; break; } }
+    showStep(saved, false);
   }
+
+  // ── 단계 카드(개인 Conceptualization과 같은 형식): 누르면 그 단계만 보인다 ──
+  var STEPKEYS = [{ key: 'collect', sec: 'tmS0', ph: 0 }, { key: 'kw', sec: 'tmS1', ph: 0 }, { key: 'prep', sec: 'tmS2', ph: 1 }, { key: 'proc', sec: 'tmS3', ph: 1 },
+    { key: 'elem', sec: 'tmS4', ph: 2 }, { key: 'final', sec: 'tmS5', ph: 3 }, { key: 'sum', sec: 'tmSum', ph: 3 }];
+  var curStep = 'collect';
+  function stepDone(k) {
+    if (!T) return false;
+    var n = team.members.length, filled = function (x) { return clean(x).length > 0; };
+    if (k === 'collect') return team.members.every(function (m, i) { return parse(T.inputs[i]).def; });
+    if (k === 'kw') return team.members.every(function (m, i) { return (T.kw[i] || []).length > 0; });
+    if (k === 'prep') return T.prep.some(function (p) { return filled(p.name) && filled(p.why); });
+    if (k === 'proc') return procFilled().length >= 2;
+    if (k === 'elem') { var ps = procFilled(); return ps.length > 0 && ps.every(function (p) { var e = T.elems[clean(p.name)]; return e && filled(e.el); }); }
+    if (k === 'final') return filled(T.def) && (filled(T.model.text) || !!(T.model.sketch || T.model.upload)) && team.members.every(function (m, i) { return filled(T.grow[i]); });
+    return false;
+  }
+  function renderStepCards() {
+    var ol = $('tmSteps'); if (!ol) return; ol.innerHTML = '';
+    STEPKEYS.forEach(function (x, i) {
+      var t = SEC[x.key] || { n: '✓', ko: '팀 요약 · PDF', card: '팀 학습 요약을 확인하고 PDF로 남긴다' }, li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button'; b.className = 'cp-step ph' + x.ph;
+      if (x.key === curStep) b.setAttribute('aria-current', 'step');
+      b.innerHTML = '<span class="no"></span><span class="ko"></span><span class="en"></span><span class="q"></span><span class="st"></span>';
+      b.querySelector('.no').textContent = x.key === 'sum' ? '✓' : String(t.n).padStart(2, '0');
+      b.querySelector('.ko').textContent = t.ko;
+      b.querySelector('.en').textContent = x.key === 'sum' ? '마무리' : x.key === 'collect' ? '준비' : '팀 학습 ' + t.n + '단계';
+      b.querySelector('.q').textContent = tx(t.card || '');
+      var done = x.key !== 'sum' && stepDone(x.key), st = b.querySelector('.st');
+      st.textContent = x.key === 'sum' ? 'PDF 내려받기' : done ? '완료' : x.key === curStep ? '진행 중' : '시작하기';
+      if (done) st.classList.add('ok');
+      b.addEventListener('click', function () { showStep(x.key, true); });
+      li.appendChild(b); ol.appendChild(li);
+    });
+  }
+  function showStep(k, scroll) {
+    curStep = k; try { localStorage.setItem('aihl-team-step-w' + wk, k); } catch (e) { /* 무시 */ }
+    var idx = 0;
+    STEPKEYS.forEach(function (x, i) { $(x.sec).hidden = x.key !== k; if (x.key === k) idx = i; });
+    var t = SEC[k];
+    $('tmPanelEyebrow').textContent = wk + '주차 팀 학습 · ' + (k === 'sum' ? '마무리' : String(t.n).padStart(2, '0') + ' / 05') + ' · ' + (t ? t.ko : '팀 요약 · PDF');
+    if (k === 'sum') renderSum();
+    if (k === 'elem') renderElems();
+    renderStepCards();
+    if (scroll) $('tmPanelHead').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  // 단계마다 아래에 [다음 단계로] 버튼
+  STEPKEYS.slice(0, -1).forEach(function (x, i) {
+    var nx = STEPKEYS[i + 1], bar = document.createElement('div'); bar.className = 'mc-bar tm-next';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-primary btn-sm';
+    b.textContent = '다음 단계로 → ' + (SEC[nx.key] ? SEC[nx.key].n + ' ' + SEC[nx.key].ko : '팀 요약 · PDF');
+    b.addEventListener('click', function () { showStep(nx.key, true); });
+    bar.appendChild(b); $(x.sec).appendChild(bar);
+  });
 
   // ── 0. 개인 학습 모으기 ──
   function parse(text) {
@@ -323,11 +383,18 @@
 
   // ── AI 촉진 질문 ──
   var busy = {};
+  // 질문에서 시작한다: AI 질문 칸을 각 단계 설명 바로 아래로 옮긴다
+  ['kw', 'prep', 'proc', 'elem', 'final'].forEach(function (k) {
+    var box = document.querySelector('.tm-ai[data-sec="' + k + '"]'), desc = box.parentNode.querySelector('.tm-desc');
+    if (desc) desc.parentNode.insertBefore(box, desc.nextSibling);
+  });
   function renderAI(sec) {
-    var box = document.querySelector('.tm-ai[data-sec="' + sec + '"]'), qs = T.ai[sec] || [];
-    box.innerHTML = '<div class="bar"><span class="k">AI 촉진 질문 — 팀이 함께 이야기해 보세요</span><button type="button" class="btn btn-sm"></button></div><ol></ol><p class="wait" hidden></p>';
+    var box = document.querySelector('.tm-ai[data-sec="' + sec + '"]');
+    if (!(T.ai[sec] || []).length && SEC[sec] && SEC[sec].q) { T.ai[sec] = [tx(SEC[sec].q)]; set(tkey(), T); }   // 첫 질문은 바로 보인다
+    var qs = T.ai[sec] || [];
+    box.innerHTML = '<div class="bar"><span class="k">AI 질문 — 먼저 함께 생각하고 이야기한 뒤 아래 칸을 채워 보세요</span><button type="button" class="btn btn-sm"></button></div><ol></ol><p class="wait" hidden></p><p class="hint tm-ai-hint">칸을 채운 뒤 [다음 질문 받기]를 누르면, AI가 팀이 쓴 내용을 읽고 이어서 묻습니다. AI는 답을 알려 주지 않아요.</p>';
     var btn = box.querySelector('button'), ol = box.querySelector('ol'), wait = box.querySelector('.wait');
-    btn.textContent = qs.length ? '다음 질문 받기' : 'AI에게 질문 받기';
+    btn.textContent = '다음 질문 받기';
     btn.disabled = !!busy[sec]; wait.hidden = !busy[sec]; wait.textContent = 'AI가 팀이 쓴 내용을 읽고 질문을 만들고 있어요…';
     ol.hidden = !qs.length;
     qs.forEach(function (q) { var li = document.createElement('li'); li.textContent = q; ol.appendChild(li); });
@@ -406,7 +473,7 @@
       a.querySelector('.n').textContent = t.key === 'sum' ? '✓' : pad2(t.n);
       a.querySelector('.t').textContent = t.ko;
       if (t.key !== 'sum') a.querySelector('.o').textContent = t.out;
-      a.addEventListener('click', function (e) { if ($('tmLearn').hidden) { e.preventDefault(); $('tmSetup').scrollIntoView({ behavior: 'smooth' }); } });
+      a.addEventListener('click', function (e) { e.preventDefault(); if ($('tmLearn').hidden) { $('tmSetup').scrollIntoView({ behavior: 'smooth' }); return; } showStep(t.key === 'sum' ? 'sum' : t.key, true); });
       li.appendChild(a); ol.appendChild(li);
     });
     var band = $('tmAxesBand');

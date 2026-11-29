@@ -490,6 +490,10 @@
     var box = $('cpGloss'); box.hidden = !show || !window.AIHLGloss;
     if (box.hidden) return;
     if (!gloss) gloss = window.AIHLGloss.mount(box, glossText); else gloss.refresh();
+    // 스스로 답을 찾는 것이 먼저: 두 질문에 답하기 전에는 이어지는 용어를 보여 주지 않고 전체 용어만 열어 볼 수 있다
+    var pre = !(state.mc && state.mc.phase);
+    box.classList.toggle('gl-pre', pre);
+    box.querySelector('.gl-note').textContent = pre ? '먼저 위의 두 질문에 내 생각으로 답해 보세요. 답한 뒤에는 내 답과 이어지는 학습 개념이 여기에 나타납니다. 지금은 [전체 용어 보기]로 둘러볼 수만 있어요.' : '내가 쓴 개념과 이어지는 학습 개념·이론입니다. 내 생각을 확인하고 넓히는 데 참고하세요. 전문 학술지에서 그 개념을 설명한 학자를 함께 적었습니다.';
   }
   // 도식 도구 미리 보기(연습용, 저장하지 않음): 두 질문에 답하는 동안 4단계 도구를 써 볼 수 있다
   ['text', 'sketch', 'upload'].forEach(function (k) {

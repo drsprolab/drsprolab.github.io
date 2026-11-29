@@ -13,6 +13,7 @@ OUT = ROOT / 'ai-human-learning/materials/aihl-teaching-method.pdf'
 OUT_Q = ROOT / 'ai-human-learning/materials/aihl-question-principles-1.pdf'  # 질문 구조 및 작동 원리 1 (개인 학습), 한 장
 OUT_Q2 = ROOT / 'ai-human-learning/materials/aihl-question-principles-2-team.pdf'  # 질문 구조 및 작동 원리 2 (팀 학습), 한 장
 OUT_M = ROOT / 'ai-human-learning/materials/aihl-team-manual.pdf'  # 팀 학습 매뉴얼(학생용)
+OUT_MI = ROOT / 'ai-human-learning/materials/aihl-individual-manual.pdf'  # 개인 학습 매뉴얼(학생용)
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
 raw = SRC.read_text(encoding='utf-8')
@@ -426,10 +427,10 @@ pages.append(f'''<section class="page">
 <p class="lead">같은 주기가 3주 동안 세 번 되풀이된다. 학생은 이름을 적고 개인 학습(Conceptualization 8단계)을 끝낸 다음, 화면에 나온 학습 요약을 읽고 PDF로 내려받는다. 그 뒤 팀이 모여 팀원들의 개인 결과를 놓고 팀의 정의 → 학습 단계 → 최종 모형을 차례로 세운다. 팀 학습 요약도 PDF로 남긴다.</p>
 <figure>{fig_cycle()}<figcaption><b>그림 0. 한 주의 수업 흐름.</b> 개인 학습의 결과(정의·도식)가 팀 학습의 재료가 되고, 그 주차의 정의는 다음 주차의 비교·검증 단계에서 다시 쓰인다.</figcaption></figure>
 <table class="tbl"><thead><tr><th>수업 페이지 메뉴</th><th>하는 일</th><th>남는 것</th></tr></thead><tbody>
-<tr><td><b>Course Materials</b></td><td>강의자료와 이 수업 구성안(PDF)을 내려받는다.</td><td>—</td></tr>
+<tr><td><b>Course Materials</b></td><td>강의자료와 수업 구성안 · 질문 구조 및 작동 원리 1·2 · 개인·팀 학습 매뉴얼(PDF)을 내려받는다.</td><td>—</td></tr>
 <tr><td><b>과제 제출</b></td><td>과제를 제출한다(준비 중).</td><td>—</td></tr>
-<tr><td><b>Conceptualization</b></td><td>이름을 적고 시작한다. 주차를 골라 문답 7단계와 Mind Conceptualization을 진행한다. 답은 100자 이상, 보낸 답은 고칠 수 없고, 화면 오른쪽에 나의 앞 단계 답이 보인다. 06 단계는 SSCI 논문으로 검증하고, MC 단계는 두 질문 → AI 정리 → 과정 도식 → 대화 요약 → 부분별 수정 → 최종 개념 순서로 진행한다.</td><td>MC를 마치면 <b>나의 최종 개념 PDF</b>, 주차를 마치면 <b>나의 학습 요약</b>(최종 개념, 처음 생각 → 나의 정의, 과정 도식, 단계별 답, 읽은 문헌)과 <b>PDF</b>, 팀 학습용 복사 글</td></tr>
-<tr><td><b>팀 학습</b></td><td>팀 이름과 팀원 이름을 적고 시작한다. 팀원 개인 결과를 모아 ① 팀 학습의 정의 ② 학습 단계 ③ 최종 모형을 세운다. AI가 촉진 질문으로 토론을 돕는다.</td><td><b>팀 학습 요약</b>(팀원 정의, 팀 정의, 학습 단계, 최종 모형, 함께 답한 질문)과 <b>PDF</b></td></tr>
+<tr><td><b>개인 Conceptualization</b></td><td>이름을 적고 시작한다. 주차를 골라 문답 7단계와 Mind Conceptualization을 진행한다. 답은 100자 이상, 보낸 답은 고칠 수 없고, 화면 오른쪽에 나의 앞 단계 답이 보인다. 06 단계는 SSCI 논문으로 검증하고, MC 단계는 두 질문 → AI 정리 → 과정 도식 → 대화 요약 → 부분별 수정 → 최종 개념 순서로 진행한다.</td><td>MC를 마치면 <b>나의 최종 개념 PDF</b>, 주차를 마치면 <b>나의 학습 요약</b>(최종 개념, 처음 생각 → 나의 정의, 과정 도식, 단계별 답, 읽은 문헌)과 <b>PDF</b>, 팀 학습용 복사 글</td></tr>
+<tr><td><b>Team Collaboration</b></td><td>팀 이름과 팀원 이름을 적고 시작한다. 주차별로 0 개인 학습 모으기 → 1 핵심 키워드 공유 → 2 개인 준비 요소 → 3 학습 과정 공유 → 4 단계별 학습 요소 탐구 → 5 팀의 정의와 과정을 단계 카드로 진행한다. 단계마다 AI 질문이 먼저 나오고, 팀이 이야기한 뒤 칸을 채운다.</td><td><b>팀 학습 요약</b>(팀의 정의, 최종 과정 모형, 키워드, 준비 요소, 과정과 학습 요소, 팀원별 개념의 확장, 함께 답한 질문)과 <b>PDF</b></td></tr>
 </tbody></table>
 <h3>주차별 결과물</h3>
 <table class="tbl"><thead><tr><th>주차</th><th>개인 학습</th><th>팀 학습</th></tr></thead><tbody>
@@ -521,7 +522,7 @@ pages.append(lit_page())
 pages.append(f'''<section class="page">
 <div class="eyebrow">7. 팀 학습</div>
 <h2>개인의 개념을 팀에서 나누고 스스로 검증해, 더 넓고 분명한 개념으로</h2>
-<p class="lead">{e(D['teamGoal'])} 주차별 개인 학습이 끝나면 팀 학습 메뉴에서 팀 이름과 팀원 이름(2명 이상)을 적고 시작한다. 개인 학습 기록은 학생마다 자기 브라우저에 있으므로, 팀원들은 학습 요약의 [팀 학습용 복사] 글을 붙여 넣어 결과를 모은다.</p>
+<p class="lead">{e(D['teamGoal'])} 주차별 개인 학습이 끝나면 Team Collaboration 탭에서 팀 이름과 팀원 이름(2명 이상)을 적고 시작한다. 개인 Conceptualization과 같은 형식으로 주차를 고르고 단계 카드를 눌러 진행하며, 단계마다 AI 질문이 먼저 나온다. 개인 학습 기록은 학생마다 자기 브라우저에 있으므로, 팀원들은 학습 요약의 [팀 학습용 복사] 글을 붙여 넣어 결과를 모은다.</p>
 <figure>{fig_team()}<figcaption><b>그림 6. 팀 학습의 흐름.</b> 1 핵심 키워드 공유(모든 키워드) → 2 개인 준비 요소 → 3 학습 과정 공유 → 4 단계별 학습 요소 탐구 → 5 팀의 정의와 과정. 5에서는 팀원마다 자기 개념이 어떻게 넓어졌는지도 적는다.</figcaption></figure>
 {team_axes_html()}
 <p class="lead" style="margin-top:8px">○○ 자리에는 그 주차의 주제가 들어간다. 단계별 AI 질문 가이드는 ‘질문 구조 및 작동 원리 2 (팀 학습)’에 정리했다.</p>
@@ -548,12 +549,12 @@ pages.append(f'''<section class="page">
 <li>06 단계에서는 SSCI 논문의 정의와 근거를 함께 읽는다. AI는 제시된 논문 밖의 문헌을 지어내지 않는다.</li>
 <li>한 단계에서 학생 답이 두 개가 되기 전에는 단계를 끝내지 않는다. 답마다 생각을 한 걸음 더 하게 묻는다.</li>
 <li>MC에서 AI가 보여 주는 정리와 요약은 학생이 쓴 답만으로 만든다. 학생은 그 정리를 부분별로 스스로 고쳐 최종 개념을 세운다.</li>
-<li>MC 단계와 팀 학습 4단계에는 학습 용어사전이 함께 나온다. 용어는 전문 학술지에 실린 문헌만 참고하고, 그 개념을 설명한 학자만 표기한다.</li>
+<li>MC 단계와 팀 학습 4단계에는 학습 용어사전이 함께 나온다. 스스로 답을 찾는 것이 먼저이므로, MC의 두 질문에 답하기 전에는 내 답과 이어지는 용어를 보여 주지 않는다. 용어는 전문 학술지에 실린 문헌만 참고하고, 그 개념을 설명한 학자만 표기한다.</li>
 <li>팀 학습의 AI 질문은 팀 전체에게 묻고, 팀원 이름 대신 ‘팀원 1, 2…’로 보낸다. 팀원 생각의 공통점과 차이를 짚어 스스로 검증하고 개념을 넓히게 한다.</li>
 <li>개인 학습은 이름을 적어야 시작하고, 팀 학습은 팀 이름과 팀원 이름을 적어야 시작한다. 이름은 요약과 PDF에 들어간다.</li>
 <li>주차를 마치면 학생은 자신의 학습 요약을 화면에서 보고 PDF로 내려받는다. 팀 학습도 요약과 PDF로 남긴다.</li>
 </ol>
-<div class="box"><b>수업 페이지</b> — hrdpro.hanyang.ac.kr/ai-human-learning/ 의 Conceptualization(개인 학습)과 팀 학습 탭. 답과 도식은 학생의 브라우저에 저장되며, 교수자가 모아 보려면 학생이 내려받은 PDF를 제출받는다.</div>
+<div class="box"><b>수업 페이지</b> — hrdpro.hanyang.ac.kr/ai-human-learning/ 의 개인 Conceptualization 탭과 Team Collaboration 탭. 답과 도식은 학생의 브라우저에 저장되며, 교수자가 모아 보려면 학생이 내려받은 PDF를 제출받는다.</div>
 <div class="foot">AI와 인간의 학습(DET0000) · 수업 구성안 · PRO AnalytiX Lab, 한양대학교 교육공학과</div>
 </section>''')
 
@@ -590,22 +591,22 @@ body {{ font-size: 8.4pt; line-height: 1.42; }} h1 {{ font-size: 15.5pt; margin:
 </style></head><body><section class="page">
 <div class="eyebrow" style="color:{PHC[3]}">DET0000 AI와 인간의 학습 · 질문 구조 및 작동 원리 2 (팀 학습)</div>
 <h1>팀의 생각을 서로 견주고 스스로 검증해, 개인의 개념을 넓힌다</h1>
-<p class="lead">{e(D['teamGoal'])} 팀이 [AI에게 질문 받기]를 누르면 수업 페이지가 팀 질문 4원칙, 이 단계의 질문 가이드, 팀원 개인 정의(이름 대신 ‘팀원 1, 2…’), 팀이 지금까지 쓴 내용을 함께 Claude에 보낸다. 첫 질문은 정해 둔 질문이고, 그 뒤 질문은 팀이 쓴 내용에서 만들어진다.</p>
+<p class="lead">{e(D['teamGoal'])} 단계를 열면 정해 둔 첫 질문이 맨 위에 먼저 나온다. 팀이 함께 생각하고 이야기한 뒤 칸을 채우고 [다음 질문 받기]를 누르면, 수업 페이지가 팀 질문 4원칙, 이 단계의 질문 가이드, 팀원 개인 정의(이름 대신 ‘팀원 1, 2…’), 팀이 지금까지 쓴 내용을 함께 Claude에 보내고, Claude가 팀이 쓴 내용에서 다음 질문을 만든다.</p>
 <div class="q-top">{team_axes_html()}<figure>{fig_team()}</figure></div>
 {team_guide_table()}
 <div class="foot">○○ 자리에는 그 주차의 주제(1주차 인간의 학습 · 2주차 AI의 학습 · 3주차 인간과 AI의 함께 학습)가 들어간다. · PRO AnalytiX Lab, 한양대학교 교육공학과</div>
 </section></body></html>'''
 
 STEPS_M = [
- ('시작 전', '개인 학습을 먼저 마쳐요', 'Conceptualization에서 이번 주차 8단계를 모두 마치면 위쪽에 ‘나의 학습 요약’이 나옵니다. [팀 학습용 복사]를 눌러 둡니다. 같은 컴퓨터로 팀 학습을 한다면 복사하지 않아도 됩니다.'),
- ('시작', '팀 이름과 팀원 이름을 적어요', '팀 학습 탭에서 팀 이름과 팀원 이름(2명 이상)을 적고 [팀 저장하고 시작하기]를 누릅니다. 그다음 위쪽에서 주차를 고릅니다.'),
+ ('시작 전', '개인 학습을 먼저 마쳐요', '개인 Conceptualization에서 이번 주차 8단계를 모두 마치면 위쪽에 ‘나의 학습 요약’이 나옵니다. [팀 학습용 복사]를 눌러 둡니다. 같은 컴퓨터로 팀 학습을 한다면 복사하지 않아도 됩니다.'),
+ ('시작', '팀 이름과 팀원 이름을 적어요', 'Team Collaboration 탭에서 팀 이름과 팀원 이름(2명 이상)을 적고 [팀 저장하고 시작하기]를 누릅니다. 주차를 고른 뒤, 단계 카드를 누르면 그 단계가 열립니다. 각 단계 아래 [다음 단계로]로 이어 갈 수 있어요.'),
  ('0', '개인 학습 모으기', '팀원 칸마다 복사해 온 글을 붙여 넣습니다. 이 컴퓨터에서 개인 학습을 했다면 [이 브라우저의 내 학습 불러오기]를 누릅니다. ‘정의를 읽었습니다’가 보이면 됩니다.'),
- ('1', '핵심 키워드 공유', '각자 ○○을 정의하는 데 필요하다고 본 키워드를 모두 적습니다(Enter 또는 쉼표로 여러 개). [개인 학습에서 키워드 가져오기]로 내 과정의 개념을 불러올 수 있습니다. 팀 키워드 보드에 모든 키워드가 몇 명이 꺼냈는지와 함께 모입니다. 왜 그 키워드를 골랐는지 서로 말해 봅니다.'),
- ('2', '개인 준비 요소', '팀 키워드를 눌러 준비 요소로 옮기고, 왜 학습 전에 그것이 있어야 하는지 적습니다. 과정이나 결과에 가까운 것은 빼고, 학습자 개인이 먼저 갖추어야 할 것만 남깁니다.'),
+ ('1', '핵심 키워드 공유', '맨 위 AI 질문을 함께 생각한 뒤, 각자 ○○을 정의하는 데 필요하다고 본 키워드를 모두 적습니다(Enter 또는 쉼표로 여러 개). [개인 학습에서 키워드 가져오기]로 내 과정의 개념을 불러올 수 있습니다. 팀 키워드 보드에 모든 키워드가 몇 명이 꺼냈는지와 함께 모입니다. 왜 그 키워드를 골랐는지 서로 말해 봅니다.'),
+ ('2', '개인 준비 요소', 'AI 질문을 먼저 이야기한 뒤, 팀 키워드를 눌러 준비 요소로 옮기고, 왜 학습 전에 그것이 있어야 하는지 적습니다. 과정이나 결과에 가까운 것은 빼고, 학습자 개인이 먼저 갖추어야 할 것만 남깁니다.'),
  ('3', '학습 과정 공유', '위쪽에 팀원마다 개인 학습에서 그린 과정이 보입니다. 서로 견주어 같은 점과 다른 점을 이야기한 뒤, 팀의 과정을 순서대로 적습니다(↑↓로 순서 바꾸기). 준비 요소가 어느 단계로 이어지는지 설명에 적습니다.'),
  ('4', '단계별 학습 요소 탐구', '3에서 적은 단계마다 칸이 생깁니다. 그 단계를 설명하거나 그 단계에 필요한 학습 요소와, 찾아본 근거를 적습니다. 개인 학습 06의 SSCI 논문과 아래 학습 용어사전(전체 용어 보기)을 함께 봅니다.'),
  ('5', '팀의 정의와 과정', '우리 팀의 정의를 쓰고, 최종 과정 모형을 그립니다(① 글로 쓰면 도식으로: 3의 과정이 미리 들어옴 · ② 그림판 · ③ 손그림 사진). 모형 설명을 적고, 팀원마다 ‘내 개념이 어떻게 넓어지고 분명해졌는지’를 적습니다.'),
- ('마무리', '팀 학습 요약과 PDF', '맨 아래 팀 학습 요약에서 [요약 새로 고치기]로 확인하고 [팀 학습 PDF 내려받기]를 누릅니다. 과제로 제출할 때 이 PDF를 씁니다.'),
+ ('마무리', '팀 학습 요약과 PDF', '마지막 ✓ 팀 요약 · PDF 카드를 눌러 요약을 확인하고 [팀 학습 PDF 내려받기]를 누릅니다. 과제로 제출할 때 이 PDF를 씁니다.'),
 ]
 mdoc = f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>팀 학습 매뉴얼</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -618,16 +619,32 @@ mdoc = f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>팀
 </style></head><body><section class="page">
 <div class="cover-top"><div class="eyebrow" style="color:{PHC[3]}">DET0000 AI와 인간의 학습 · 학생용</div>
 <h1>팀 학습 매뉴얼</h1>
-<p class="lead">{e(D['teamGoal'])} 아래 순서대로 함께 진행하세요. 주소: hrdpro.hanyang.ac.kr/ai-human-learning/ → 팀 학습 탭</p></div>
+<p class="lead">{e(D['teamGoal'])} 아래 순서대로 함께 진행하세요. 주소: hrdpro.hanyang.ac.kr/ai-human-learning/ → Team Collaboration 탭</p></div>
 {''.join(f'<div class="mstep{" pre" if t in ("시작 전", "시작", "마무리") else ""}"><div class="tag">{e(t)}</div><div><b>{e(h)}</b><p>{e(d)}</p></div></div>' for t, h, d in STEPS_M)}
 <h3>AI 촉진 질문 쓰는 법</h3>
 <ul class="tips">
-<li>1~5 단계마다 [AI에게 질문 받기]를 누르면 첫 질문이 나옵니다. 팀이 이야기를 나누고 칸을 채운 뒤 [다음 질문 받기]를 누르면, AI가 팀이 쓴 내용을 읽고 다음 질문을 합니다.</li>
+<li>1~5 단계를 열면 맨 위에 AI 질문이 먼저 나옵니다. 팀이 함께 생각하고 이야기한 뒤 칸을 채우고 [다음 질문 받기]를 누르면, AI가 팀이 쓴 내용을 읽고 이어서 묻습니다.</li>
 <li>AI는 답을 알려 주지 않습니다. 팀원 생각의 공통점과 차이를 짚고, 왜 그렇게 보았는지 스스로 확인하게 묻습니다.</li>
 <li>AI에는 팀원 이름이 가지 않습니다(‘팀원 1, 2…’로 보냄). 기록은 이 브라우저에만 저장되니, 끝나면 꼭 PDF로 남기세요.</li>
 </ul>
 <div class="foot">○○ 자리에는 그 주차의 주제가 들어갑니다. · PRO AnalytiX Lab, 한양대학교 교육공학과</div>
 </section></body></html>'''
+
+STEPS_I = [
+ ('시작', '이름을 적고 주차를 골라요', '개인 Conceptualization 탭에서 이름을 적고 [이름 저장하고 시작하기]를 누릅니다. 1주차부터 차례로 진행합니다.'),
+ ('01–05', '질문에 내 말로 답해요', '단계마다 AI 질문이 먼저 나옵니다. 바로 답하지 말고 잠시 멈춰 생각한 뒤 100자 이상 씁니다. 보낸 답은 고칠 수 없어요. AI는 답을 알려 주지 않고, 내 답을 인용해 한 걸음 더 묻습니다. 한 단계에 두 번 이상 답하면 다음으로 넘어갈 수 있어요.'),
+ ('오른쪽', '앞 단계 답을 보며 이어 써요', '화면 오른쪽(좁은 화면에서는 위쪽)에 앞 단계에서 쓴 내 답이 보입니다. 확인하면서 이번 단계의 답을 이어 씁니다.'),
+ ('06', '사고한 개념 검증', '화면에 나오는 SSCI 논문의 정의와 근거를 읽고, 내 생각과 같은 점·다른 점을 찾아 구체화하거나 고칩니다.'),
+ ('07', '성찰과 수렴', '지금까지의 생각과 문헌, 성찰을 모아 ○○을 나의 말로 정의합니다.'),
+ ('MC', 'Mind Conceptualization', '두 질문(꼭 필요한 요소 → 가장 먼저 오는 요소와 이유)에 답하면 AI가 내 답만으로 정리해 줍니다. 이어서 학습이 일어나는 과정을 도식으로 만듭니다(① 글로 쓰면 도식으로 ② 그림판 ③ 손그림 사진). 두 질문에 답하는 동안 ‘도식 도구 미리 보기’로 도구를 연습해 볼 수 있어요.'),
+ ('MC', '스스로 고쳐 최종 개념 세우기', 'AI가 내 답만으로 정의·꼭 필요한 요소·가장 먼저 오는 요소·과정을 정리해 보여 줍니다. 오른쪽 칸에 고칠 내용을 쓰거나 [없음]을 누른 뒤 [최종 개념 도출해 보기]를 누르고, 최종 개념 PDF를 내려받습니다. 아래 학습 용어사전에서 내 개념과 이어지는 학습 개념도 확인해 보세요.'),
+ ('마무리', '나의 학습 요약과 PDF', '8단계를 마치면 위쪽에 ‘나의 학습 요약’이 나옵니다. [나의 답 PDF 내려받기]로 저장하고, [팀 학습용 복사]를 눌러 Team Collaboration으로 갑니다.'),
+]
+midoc = mdoc.replace('<div class="eyebrow" style="color:{c}">'.format(c=PHC[3]), '<div class="eyebrow">').replace('<title>팀 학습 매뉴얼</title>', '<title>개인 학습 매뉴얼</title>').replace('<h1>팀 학습 매뉴얼</h1>', '<h1>개인 학습 매뉴얼</h1>')
+_a = midoc.index('<p class="lead">'); _b = midoc.index('<h3>AI 촉진 질문 쓰는 법</h3>')
+midoc = midoc[:_a] + '<p class="lead">질문에 답하며 스스로 개념을 세우는 활동입니다. 정답을 먼저 배우지 않고, 먼저 내가 생각하고 AI의 질문에 답하며 개념을 세웁니다. 주소: hrdpro.hanyang.ac.kr/ai-human-learning/ → 개인 Conceptualization 탭</p></div>' + ''.join(f'<div class="mstep{" pre" if t in ("시작", "마무리", "오른쪽") else ""}"><div class="tag">{e(t)}</div><div><b>{e(h)}</b><p>{e(d)}</p></div></div>' for t, h, d in STEPS_I) + \
+    '<h3>알아 두면 좋은 것</h3><ul class="tips"><li>단계 카드를 누르면 그 단계로 바로 갈 수 있지만, 01부터 차례로 하는 것이 좋아요.</li><li>[이 단계 기록 지우고 처음부터], [이번 주차 모든 단계 지우고 다시 작성하기]로 다시 시작할 수 있어요.</li><li>답은 이 브라우저에만 저장됩니다. 끝나면 꼭 PDF로 남기세요.</li></ul>' + \
+    midoc[midoc.index('<div class="foot">'):]
 
 tmp = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(tempfile.mkdtemp()) / 'method.html'
 tmp.write_text(doc, encoding='utf-8')
@@ -640,7 +657,7 @@ qtmp.write_text(qdoc, encoding='utf-8')
 subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--virtual-time-budget=15000',
                 f'--print-to-pdf={OUT_Q}', qtmp.as_uri()], check=True, capture_output=True)
 print(OUT_Q, OUT_Q.stat().st_size, 'bytes')
-for doc, out, nm in ((q2doc, OUT_Q2, '-q2.html'), (mdoc, OUT_M, '-m.html')):
+for doc, out, nm in ((q2doc, OUT_Q2, '-q2.html'), (mdoc, OUT_M, '-m.html'), (midoc, OUT_MI, '-mi.html')):
     t2 = tmp.with_name(tmp.stem + nm); t2.write_text(doc, encoding='utf-8')
     subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--virtual-time-budget=15000',
                     f'--print-to-pdf={out}', t2.as_uri()], check=True, capture_output=True)

@@ -26,3 +26,8 @@
 - 교수법 PDF `materials/aihl-teaching-method.pdf`: `python3 tools/ai-human-learning-method/build.py`로 weeks.js에서 만든다(Chrome 필요). weeks.js를 고치면 PDF도 다시 만든다
 - `js/common.js` 비밀번호: 지금은 HRD개론과 같은 해시를 쓴다. 저장 키는 `aihl-pass`. 바꾸려면 새 비밀번호의 SHA-256 값을 `PASS_HASH`에 넣는다
 - 목록 링크: `_data/teaching.yml` undergraduate의 DET0000 항목(`review_label: "27-1"`)
+
+## 2026-11-29 전체 정렬
+- 개인 Conceptualization과 Team Collaboration을 같은 형식으로: 주차 카드 → 'n주차 …' 머리글·요약·결과물 → 단계 카드(누르면 그 단계만) → 패널
+- 질문에서 시작: 개인은 단계마다 AI 질문이 먼저, 팀은 단계 맨 위에 AI 질문이 자동으로 먼저 보이고 [다음 질문 받기]. MC 두 질문에 답하기 전에는 용어사전의 이어지는 용어를 감춤(전체 용어 보기만)
+- PDF 버튼은 두 페이지 모두 같은 5개·같은 순서: 수업 구성안 · 질문 구조 1 · 질문 구조 2 · 개인 학습 매뉴얼 · 팀 학습 매뉴얼(Course Materials도 같은 순서). 모두 build.py가 weeks.js에서 만든다

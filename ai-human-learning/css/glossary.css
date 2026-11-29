@@ -29,3 +29,4 @@
 .gl-more p { margin: 4px 0 6px; font-size: 13.5px; line-height: 1.65; }
 .gl-pk { font-size: 12px; font-weight: 600; color: var(--muted); }
 .gl-more ul { margin: 2px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+.gl-pre .gl-mine{display:none}
