@@ -17,7 +17,9 @@
   - (이전) MC 단계 도식 도구: `/assets/js/research-help-model.js`(연구 도움과 같은 모듈)를 쓴다. ① 글→도식(Graphviz) ② 그림판(Excalidraw, `openSketch`의 title·help·starter 옵션) ③ 손그림 사진. 저장 `aihl-w<주차>-mc`. 이 모듈을 고치면 research-help에도 영향이 있다
   - 답 저장: 학생 브라우저 localStorage `aihl-w<주차>-s<단계 1~8>`만. 교수님이 모아 볼 수 없다
 - 이름: 개인 학습은 이름(aihl-name)을 적어야 시작된다(`concept.js` gate). 주차 8단계를 모두 마치면 요약(`js/report.js`, `css/report.css`)을 화면에 보여 주고 [나의 답 PDF]·[팀 학습용 복사]를 준다. PDF는 html2pdf.js(cdnjs 0.10.1), 실패하면 인쇄 창
-- `team.html`·`js/team.js` 팀 학습(탭 4번째): 팀 이름+팀원 2명 이상(aihl-team) → 주차별(aihl-team-w<주차>) 0 개인 학습 모으기(복사 글 붙여 넣기, [나의 정의]/[핵심 관계] 표시로 읽음) → ① 팀 정의 → ② 학습 단계 → ③ 최종 모형(같은 도식 도구) → 팀 요약·PDF. 단계 문구는 weeks.js `team`. AI 촉진 질문은 같은 중계, 팀원 이름 대신 '팀원 1, 2…'로 보냄
+- 팀 학습은 2026-11-29 교수님 지정 5단계로 다시 만듦: 0 개인 학습 모으기 → 1 핵심 키워드 공유(모든 키워드) → 2 개인 준비 요소 → 3 학습 과정 공유 → 4 단계별 학습 요소 탐구(06 논문·용어사전) → 5 팀의 정의·최종 과정 모형·팀원별 개념 확장. 목적·팀 질문 4원칙·단계 가이드는 weeks.js `teamGoal`·`teamAxes`·`team`. 한 장 PDF `aihl-question-principles-2-team.pdf`, 학생용 `aihl-team-manual.pdf`(build.py가 함께 만듦)
+- 학습 용어사전: `js/glossary.js`(학술지 출처만, 학자(연도)만 표기) + `js/glossary-ui.js`(MC 단계·팀 4단계에서 내 글과 이어지는 용어, 전체 용어 군집 보기)
+- (이전 설명) `team.html`·`js/team.js` 팀 학습(탭 4번째): 팀 이름+팀원 2명 이상(aihl-team) → 주차별(aihl-team-w<주차>) 0 개인 학습 모으기(복사 글 붙여 넣기, [나의 정의]/[핵심 관계] 표시로 읽음) → ① 팀 정의 → ② 학습 단계 → ③ 최종 모형(같은 도식 도구) → 팀 요약·PDF. 단계 문구는 weeks.js `team`. AI 촉진 질문은 같은 중계, 팀원 이름 대신 '팀원 1, 2…'로 보냄
 - 질문 생성 원칙(2026-11-29 교수님 지정): weeks.js `axes`(4원칙: 답을 주지 않는다 / 생각을 한 걸음 더 / 구체화하며 거둔다(페이딩 아웃) / 학생의 답에서 만든다)와 `stages[].guide`(01 표상 → 02 표상이 왜·주제와 관련 → 03 근거, 인지적·경험적 가정 → 04 실제 경험 → 05 HRD 학생으로서 구체화, 처음 생각의 수정·변형·고도화 → 06 문헌으로 구체화·검증·수정 → 07 하나의 정의로 수렴 → MC 실습 유도). `concept.js` context()가 둘 다 Claude에 보낸다. 주차별 주제어는 `weeks[].topic`(○○ 자리)
   - 한 단계에서 학생 답이 `MIN_TURNS`(2)개 전에는 done을 무시한다(프롬프트에도 지시)
 - 한 장 PDF `materials/aihl-question-principles-1.pdf`(질문 구조 및 작동 원리 1, 가로 A4)도 build.py가 함께 만든다. 페이지 버튼·자료 링크에 `?v=` 붙여 캐시를 피한다(PDF를 다시 만들면 값 올리기)
