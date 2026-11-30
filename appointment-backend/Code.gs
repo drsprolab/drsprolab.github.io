@@ -32,6 +32,15 @@ function doPost(e) {
   return page_('요청 오류', '지원하지 않는 요청입니다.');
 }
 
+// 권한 승인용: Apps Script 편집기에서 이 함수를 한 번 실행해 메일·Drive·캘린더·시트 권한을 모두 승인합니다.
+function authorize() {
+  MailApp.getRemainingDailyQuota();
+  DriveApp.getRootFolder().getName();
+  CalendarApp.getDefaultCalendar().getName();
+  SpreadsheetApp.getActive();
+  Logger.log('권한 승인 완료. 남은 메일 할당량: ' + MailApp.getRemainingDailyQuota());
+}
+
 function request_(p) {
   if (p.website) return page_('요청 접수', '요청을 확인해 주세요.');
   const name = String(p.name || '').trim();
@@ -94,6 +103,7 @@ function request_(p) {
     });
     return page_('요청 접수 완료', '요청이 전달되었습니다. 승인되면 ' + escape_(email) + ' 주소로 확정 메일을 보내드립니다.');
   } catch (err) {
+    console.error('request_ failed: ' + err + (err && err.stack ? '\n' + err.stack : ''));
     return page_('전송 오류', '요청을 처리하지 못했습니다. 잠시 후 다시 시도하거나 교수님께 이메일로 문의해 주세요.');
   } finally {
     lock.releaseLock();
