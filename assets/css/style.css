@@ -2349,6 +2349,8 @@ span.warn { color: var(--warn); font-weight: 600; }
 .author-hl .author-role{font-size:.78em;font-weight:600;opacity:.9;white-space:nowrap}
 .author-hl .author-star{color:var(--au-star);display:inline-block;font-size:.9em;animation:drs-twinkle 1.6s ease-in-out infinite}
 .author-hl--card{gap:5px;margin:0 0 8px;padding:3px 9px;font-size:13px;line-height:1.5;align-self:flex-start;width:fit-content}
+.author-hl--card .author-role{font-size:.7em;letter-spacing:-.02em;white-space:normal;min-width:0;line-height:1.35}
+@media (max-width:560px){.author-hl{flex-wrap:wrap;border-radius:14px}.author-hl .author-role{white-space:normal}}
 @media (prefers-color-scheme: dark){.author-hl{--au-ink:#f3d48e;--au-bg:#342a18;--au-sheen:#5a4724;--au-line:#b88d39;--au-star:#f0c45e}}
 @media (prefers-reduced-motion: reduce){.author-hl,.author-hl .author-star{animation:none}}
 @media print{.author-hl,.author-hl .author-star{animation:none;box-shadow:none}}
