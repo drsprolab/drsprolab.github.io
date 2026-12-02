@@ -2766,6 +2766,23 @@ div.rhx-tips { padding: 12px 16px; }
 .reasons-figure .rf-bottom { border:1px dashed var(--accent); color:var(--accent); font-weight:700; font-size:15px; }
 @media (max-width:720px) { .reasons-figure .rf-cards { grid-template-columns:1fr; } }
 .reasons-figure figcaption { margin-top:9px; color:var(--muted); font-size:13px; line-height:1.6; }
+.situ-figure { max-width:960px; margin:28px auto; }
+.situ-figure .sf-top, .situ-figure .sf-bottom { padding:14px 18px; border-radius:10px; text-align:center; line-height:1.6; }
+.situ-figure .sf-top { background:var(--accent-soft); border:1px solid var(--accent); color:var(--ink); font-size:15px; }
+.situ-figure .sf-top strong { display:block; margin-top:2px; color:var(--accent); font-size:17px; }
+.situ-figure .sf-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin:12px 0; }
+.situ-figure .sf-card { display:flex; flex-direction:column; padding:14px 15px; border:1px solid var(--line); border-top:3px solid var(--accent); border-radius:10px; background:var(--paper); }
+.situ-figure .sf-tag { align-self:flex-start; font-family:var(--f-mono); font-size:11px; letter-spacing:.06em; color:var(--accent); font-weight:700; }
+.situ-figure .sf-card h4 { margin:4px 0 6px; font-size:15px; line-height:1.45; color:var(--ink); }
+.situ-figure .sf-card p { margin:0; font-size:13.5px; line-height:1.6; color:var(--ink); }
+.situ-figure .sf-card p.sf-lead { margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); font-weight:700; color:var(--accent); }
+.situ-figure .sf-card p.sf-src { margin-top:auto; padding-top:8px; font-size:12px; color:var(--muted); }
+.situ-figure .sf-card p.sf-ex { margin-top:auto; padding:8px 10px; border-radius:8px; background:var(--accent-soft); }
+.situ-figure .sf-card p.sf-ex span { display:block; font-size:11px; color:var(--muted); }
+.situ-figure .sf-bottom { border:1px dashed var(--accent); color:var(--accent); font-weight:700; font-size:15px; }
+.situ-figure figcaption { margin-top:9px; color:var(--muted); font-size:13px; line-height:1.6; }
+@media (max-width:900px) { .situ-figure .sf-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (max-width:560px) { .situ-figure .sf-grid { grid-template-columns:1fr; } }
 
 /* Research basics diagrams: draw connectors as lines so they remain visible across fonts and screen sizes. */
 .rhb-foundation-chain li:not(:last-child)::after,
