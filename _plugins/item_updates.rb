@@ -45,6 +45,7 @@ module ItemUpdates
         files.lines.map(&:chomp).each do |f|
           if f =~ /\.(?:ya?ml|json)\z/
             added_items(f, cutoff).each { |s, t| found[[url, s]] = t }
+            forced_items(f, cutoff).each { |s, t| found[[url, s]] = t }
           elsif (doc = docs[f]) && doc.data["title"]
             t = published_at(f)
             found[[url, doc.data["title"].to_s]] = t if t >= cutoff
@@ -140,7 +141,8 @@ module ItemUpdates
         files.lines.map(&:chomp).each do |f|
           t = if f =~ /\.(?:ya?ml|json)\z/
                 scope = f.end_with?("publications.yml") ? child["watch_scope"] : nil
-                added_items(f, cutoff, child["watch_sections"], scope).values.max
+                [added_items(f, cutoff, child["watch_sections"], scope).values.max,
+                 forced_items(f, cutoff, scope).values.max].compact.max
               elsif (doc = docs[f]) && doc.data["title"]
                 added = [published_at(f), translation_added_at(doc)].max
                 added if added >= cutoff
@@ -200,6 +202,27 @@ module ItemUpdates
       end
       current = items_at("HEAD", file, sections, scope)
       added.select { |s, _| current.include?(s) } # 그 뒤 다시 고쳐졌거나 삭제된 항목은 제외
+    end
+
+    # 항목에 `new_on: "YYYY-MM-DD"` 를 적으면 그 날(한국시간 0시)에 새로 올린 것처럼 NEW 로 센다(이후 7일).
+    # 이미 올라가 있던 항목을 일부러 다시 NEW 로 알리고 싶을 때 쓴다. 날짜가 7일 지나면 저절로 사라진다.
+    def forced_items(file, cutoff, scope = nil)
+      path = File.join(@root, file)
+      return {} unless File.exist?(path)
+      data = YAML.safe_load(File.read(path, encoding: "utf-8"), permitted_classes: [Date, Time], aliases: true)
+      return {} unless data.is_a?(Array)
+      out = {}
+      data.each do |item|
+        next unless item.is_a?(Hash) && item["new_on"]
+        next if scope && item[scope] != true
+        key = TITLE_KEYS.find { |k| item[k].is_a?(String) && long_enough?(item[k]) }
+        next unless key
+        t = Time.parse("#{item['new_on']} 00:00:00 +09:00").to_i
+        out[item[key].strip] = t if t >= cutoff
+      end
+      out
+    rescue StandardError
+      {}
     end
 
     def items_at(rev, file, sections = nil, scope = nil)
