@@ -1,7 +1,16 @@
 # 논문 목록. professor: 교수 논문 페이지에 표시, lab: 연구실 논문 페이지에 표시
 - year: 2026
-  month: null
-  citation: "이다은, 송지훈 (2026). 자기-상사 평가 불일치에 관한 주제범위 문헌고찰. HRD연구, 28(4)."
+  month: 12
+  citation: "Joo, J., Song, J., & Jang, C. (2026). Traversing longitudinal HR dynamics: Unraveling the reciprocal relationships among the CEO, HR department, and performance. Asia Pacific Journal of Human Resources, 65, e70100. https://doi.org/10.1111/1744-7941.70100"
+  journal: "Asia Pacific Journal of Human Resources"
+  index:
+    - "SSCI"
+    - "SCOPUS"
+  professor: true
+  lab: true
+- year: 2026
+  month: 11
+  citation: "이다은, 송지훈 (2026). 자기-상사 평가 불일치에 관한 주제범위 문헌고찰. HRD연구, 28(4), 401-434. https://doi.org/10.18211/kjhrdq.2026.28.4.013"
   journal: "HRD연구"
   index:
     - "KCI"
