@@ -52,7 +52,7 @@ Weekly Insight 목록 (DrS / Lab / Deep Research 공용). include.section: 'drs'
   {% if issues.size > 0 %}
   <div class="daily-archive">
     <h2>Insights <span class="n">{{ issues.size }}</span></h2>
-    <div class="inst-grid{% if include.section == 'lab' %} inst-grid--aligned{% endif %}">
+    <div class="inst-grid{% if include.section == 'lab' %} inst-grid--aligned{% else %} inst-grid--aligned inst-grid--rows4{% endif %}">
       {% for issue in ordered_issues %}
       {% assign edition = issue %}{% if page.lang == 'en' %}{% assign edition = site.data.english_insights[issue.url] | default: issue %}{% endif %}
       <a class="inst" href="{{ issue.url | relative_url }}">

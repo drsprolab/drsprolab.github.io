@@ -6,7 +6,7 @@ summary: "워크슬롭은 겉모습은 그럴듯하지만 내용이 부족한 AI
 description: "2026년 12월 1일 Weekly Insight. 니더호퍼 등(2025, Harvard Business Review)이 제안한 ‘워크슬롭’ 개념과 후속 글(Niederhoffer et al., 2026)을 바탕으로, 워크슬롭의 정의, 조사에서 나타난 빈도와 비용, 생겨나는 조건, 조직과 HRD의 대응을 다룹니다."
 source_count: 3
 reading_minutes: 7
-topics: ["워크슬롭 (Workslop)", "AI 결과물 품질 (AI Output Quality)", "인지적 외주화 (Cognitive Offloading)", "조직 신뢰 (Organizational Trust)"]
+topics: ["워크슬롭 (Workslop)", "AI 결과물 품질", "인지적 외주화", "조직 신뢰"]
 ---
 
 <div class="daily-takeaway" markdown="1">

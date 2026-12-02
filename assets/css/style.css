@@ -2354,6 +2354,7 @@ span.warn { color: var(--warn); font-weight: 600; }
 @media print{.author-hl,.author-hl .author-star{animation:none;box-shadow:none}}
 /* Lab 목록: 카드마다 태그 줄 수가 달라도 작성자·제목·요약의 높이를 나란히 맞춤 */
 @supports (grid-template-rows: subgrid){.inst-grid--aligned .inst{grid-row:span 5;grid-template-rows:subgrid;row-gap:10px}}
+@supports (grid-template-rows: subgrid){.inst-grid--rows4 .inst{grid-row:span 4}}
 .author-hl--card{justify-self:start;align-self:start}
 .inst-grid--aligned .inst .tags{align-items:flex-start;align-content:flex-start}
 @media(max-width:600px) { .insight-pdf-link { margin-left:0; } }
