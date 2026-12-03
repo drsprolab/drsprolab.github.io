@@ -11,7 +11,7 @@ lede: 우리가 함께 꿈꾸고 바라보는 것.
 
 <ul class="ledger member-awards">
 {% for a in site.data.member_awards %}
-  <li><div class="yr">{{ a.year }}</div><div>{{ a.title }}<div class="sub">{{ a.org }} · {{ a.recipients }}</div>{% if a.paper %}<div class="sub">「{{ a.paper }}」</div>{% endif %}{% if a.note %}<div class="sub">{{ a.note }}</div>{% endif %}</div></li>
+  <li><div class="yr">{{ a.year }}</div><div><span class="cite">{{ a.title }}</span><div class="sub">{{ a.org }} · {{ a.recipients }}</div>{% if a.paper %}<div class="sub">「{{ a.paper }}」</div>{% endif %}{% if a.note %}<div class="sub">{{ a.note }}</div>{% endif %}{% if a.url %}<div class="sub"><a href="{{ a.url }}" target="_blank" rel="noopener">기사 보기 ↗</a></div>{% endif %}</div></li>
 {% endfor %}
 </ul>
 
