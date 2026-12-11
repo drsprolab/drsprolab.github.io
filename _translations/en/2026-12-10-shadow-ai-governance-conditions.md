@@ -16,10 +16,6 @@ The core of AI policy is **not the "decision to open or close" in itself, but de
 <div class="daily-brief">
   <h3>The Dilemma of a Training Manager in the Age of Shadow AI</h3>
   <p class="daily-brief-cite">Jinju Lee, “Between Opening AI and Restricting It for Security: Who Sets the Conditions, and How? The Dilemma of a Training Manager in the Age of Shadow AI”</p>
-  <div class="daily-brief-body">
-    <p>This post presents, in the Weekly Insight format, an essay by Dr. Jinju Lee, a training manager working in industry. The body is the author's essay as written, divided into sections following its flow.</p>
-    <p>The cited sources include a survey of employees, an in-depth interview study, and papers proposing governance designs; Ojowa et al. (2026) is a preprint that has not been peer reviewed. Figure 1 summarizes the content of section 02 and adds no claims that are not in the essay.</p>
-  </div>
 </div>
 
 ## 01 · Between Opening AI and Restricting It
