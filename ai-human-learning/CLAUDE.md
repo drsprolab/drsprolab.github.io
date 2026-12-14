@@ -42,3 +42,8 @@
 - PDF 5종은 build.py로 다시 만들었다(위 설명 중 '8단계·문답 7단계·06·07·MC' 표현은 이 5단계 구조로 바뀐 것).
 - 2026-12-14 추가: 5단계 도식 완성 뒤 **도식 설명 단계**(phase 'explain', `#mcExplain`): 내 경험과 성찰로 설명, 300자 이내, 도식 상자의 모든 용어(관계 말은 제외)를 한 번 이상 써야 [설명 완성하기]가 열린다. 설명은 state.mc.explain에 저장되고 AI 정리 요청에도 들어간다. 최종 개념 화면·PDF는 report.js `answerHTML`(세 물음 + 도식 + 도식 설명)로 만들고, 화면 미리 보기와 PDF가 같은 HTML이다.
 - 4단계 논문마다 `lit[].summary`([{k,t}] 핵심 요약)가 있다. 7편은 Crossref/OpenAlex 초록 기준, Illeris(2003)와 Mahowald(2024)는 초록을 못 구해 기존 정의·알려진 내용으로 썼다(교수님 확인 필요).
+
+## 2026-12-14 팀 학습 5단계 개편
+교수님 지정: 1 팀 아이디어 모으기 → 2 핵심 키워드 공유 → 3 학습 과정 공유(이 개념을 이해하기까지의 과정, 생각의 변화 중심) → 4 팀 의견 조정과 합의 → 5 팀 최종 의견 도식화 → 요약·PDF. 이전의 ‘개인 준비 요소’와 ‘단계별 학습 요소 탐구’는 없앴다(용어사전·SSCI 논문 보기는 4단계로 옮김).
+- weeks.js `team`(key: collect, kw, proc, agree, final), 화면 `team.html` 섹션 tmS1~tmS5, `team.js`. 저장 키 **aihl-team2-w<주차>**(이전 aihl-team-w… 와 분리). 필드: inputs, kw, change(팀원별 생각의 변화), proc(팀 학습 과정), diff·how(갈린 의견·조정 과정), def(합의한 정의), model·modelDesc, grow, ai{kw,proc,agree,final}.
+- 개인 학습 [팀 학습용 복사] 글에 [필요 요소]·[도식 설명]이 추가되었다(report.js teamText). team.js parse()가 [처음 생각]·[나의 정의]·[필요 요소]·[도식 설명]·[핵심 관계]를 읽는다.

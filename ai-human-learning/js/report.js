@@ -134,7 +134,9 @@
   function teamText(w) {
     var d = weekData(w);
     return ['■ AI와 인간의 학습 · ' + w + '주차 · ' + (d.name || '이름 없음'),
-      '[처음 생각] ' + (d.first || ''), '[나의 정의] ' + (d.def || ''), '[핵심 관계]'].concat(d.rels).join('\n');
+      '[처음 생각] ' + (d.first || ''), '[나의 정의] ' + (d.def || ''),
+      '[필요 요소] ' + (d.final ? [d.final.elems, d.final.first ? '(가장 먼저: ' + d.final.first + ')' : ''].filter(Boolean).join(' ') : ''),
+      '[도식 설명] ' + (d.explain || ''), '[핵심 관계]'].concat(d.rels).join('\n');
   }
 
   function loadH2P() {
