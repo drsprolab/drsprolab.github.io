@@ -6,4 +6,4 @@ window.AIHL_FB = null;
 
 /* 구글 스프레드시트 방식: apps-script/ai-human-learning-team/Code.gs 를 웹 앱으로 배포한 URL.
  * 예: window.AIHL_SHEET = { url: 'https://script.google.com/macros/s/…/exec' }; (Firebase 설정이 있으면 Firebase 가 우선) */
-window.AIHL_SHEET = null;
+window.AIHL_SHEET = { url: 'https://script.google.com/macros/s/AKfycbyF1cmrJdVgOnqyDYrdKT6Wy7-i8Xrbp7BkoHikBoFuYtzt2EQb4hCqEc1LECsdEjs5/exec' };
