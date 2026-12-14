@@ -116,12 +116,14 @@ html[data-theme="dark"]{--ph0:#8fb6e6;--ph1:#6cc5c0;--ph2:#e0b463;--ph3:#c3a2ec}
 .cp-intro-two>div{padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--tint)}
 .cp-intro-two h3{margin:0 0 6px;font-size:15px;color:var(--accent)}
 .cp-intro-two p{margin:0;font-size:14.5px;line-height:1.7}
-.cp-intro-steps{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.cp-intro-steps li{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--phc);border-radius:8px}
-.cp-intro-steps .n{grid-row:span 2;align-self:start;font-family:var(--f-mono);font-weight:600;color:var(--phc);padding-top:2px}
-.cp-intro-steps b{font-size:15px}
-.cp-intro-steps span.d{font-size:13.5px;color:var(--muted);line-height:1.6}
-.cp-intro-steps span.q{grid-column:2;font-size:13px;color:var(--phc)}
+.cp-intro-steps{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px}
+.cp-intro-steps li{position:relative;display:flex;flex-direction:column;gap:6px;padding:12px 12px 14px;border:1px solid var(--line);border-top:4px solid var(--phc);border-radius:10px;background:var(--paper)}
+.cp-intro-steps li:not(:last-child)::after{content:"→";position:absolute;right:-19px;top:50%;transform:translateY(-50%);font-size:18px;font-weight:600;color:var(--phc)}
+.cp-intro-steps .n{font-family:var(--f-mono);font-size:12px;font-weight:600;color:var(--phc)}
+.cp-intro-steps b{font-size:15px;line-height:1.35}
+.cp-intro-steps span.d{font-size:13px;color:var(--ink);line-height:1.6}
+.cp-intro-steps span.q{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.5;color:var(--phc)}
+@media (max-width:900px){.cp-intro-steps{grid-template-columns:1fr;gap:20px}.cp-intro-steps li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-20px;transform:translateX(-50%)}}
 .cp-intro-rules{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px;line-height:1.65}
 .cp-intro-go{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 @media (max-width:760px){.cp-intro-two{grid-template-columns:1fr}.cp-intro{padding:18px}}
@@ -482,6 +484,6 @@ html[data-theme="dark"]{--ph0:#8fb6e6;--ph1:#6cc5c0;--ph2:#e0b463;--ph3:#c3a2ec}
 <script src="js/report.js?v=20261214a"></script>
 <script src="js/glossary.js?v=20261129b"></script>
 <script src="js/glossary-ui.js?v=20261129b"></script>
-<script src="js/concept.js?v=20261214b"></script>
+<script src="js/concept.js?v=20261214c"></script>
 </body>
 </html>

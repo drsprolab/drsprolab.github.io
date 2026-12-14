@@ -54,8 +54,9 @@
       li.innerHTML = '<span class="n"></span><b></b><span class="d"></span><span class="q"></span>';
       li.querySelector('.n').textContent = pad(s.no);
       li.querySelector('b').textContent = s.ko;
-      li.querySelector('.d').textContent = '내가 하는 일: ' + s.does + '.';
-      li.querySelector('.q').textContent = '질문의 유형: ' + s.socratic.split(' — ')[0] + ' · 스캐폴딩: ' + PHASES[s.phase].ko;
+      li.querySelector('.d').textContent = s.does + '.';
+      li.querySelector('.q').textContent = '질문: ' + s.socratic.split(' — ')[0] + '\n지원: ' + PHASES[s.phase].ko;
+      li.querySelector('.q').style.whiteSpace = 'pre-line';
       ul.appendChild(li);
     });
   }
