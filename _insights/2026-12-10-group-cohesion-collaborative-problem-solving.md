@@ -57,6 +57,30 @@ Shin, Y., Song, J., Choi, S., Cho, Y., Choe, J., & Kim, K. (2027). Exploring gro
 4. 좋은 팀은 협력의 방식을 바꿉니다. 협력 초기에는 다양한 관점을 공유하고 아이디어를 넓히는 모습이, 후반에는 계획과 실행을 위한 조율이 두드러졌습니다. 효과적인 협력은 한결같은 방식으로 일하는 것이 아니라, 문제해결 단계에 맞는 방식으로 상호작용하는 것일 수 있습니다.
 5. 높은 팀 성과가 곧 공동의 학습은 아닙니다. 한 고성과 팀(E)에서는 특정 구성원이 사고와 논의를 이끌고 나머지는 그에 반응하는 패턴이 관찰되었습니다. HRD와 조직학습의 관점에서 짚어야 할 질문입니다. 특정 구성원의 역량에 기대어 얻은 성과와, 구성원 모두의 역량이 자라는 과정에서 얻은 성과를 같게 평가해도 되는가?
 
+<figure class="coh-fig">
+<svg class="coh-svg" viewBox="0 0 600 322" role="img" aria-labelledby="coh-t coh-d" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto;max-width:600px;margin:0 auto">
+<title id="coh-t">응집력, 공동 조절, 팀 성과의 관계</title>
+<desc id="coh-d">응집력과 팀 성과 사이의 직접 연결은 거의 0이었다. 응집력은 계획, 점검, 구성적 동의 같은 공동 조절이 일어나는 조건으로 해석되고, 기술적 조절은 성과와 더 일관되게 함께 나타났다.</desc>
+<style>.coh-bx{fill:var(--tint);stroke:var(--muted);stroke-width:1.6}.coh-bm{fill:var(--tint);stroke:#0a9a4f;stroke-width:2.6}.coh-t{font:700 16px sans-serif;fill:var(--ink)}.coh-s{font:12.5px sans-serif;fill:var(--muted)}.coh-n{font:14px sans-serif;fill:var(--ink)}.coh-w{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:6 6}.coh-d{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}.coh-k{fill:none;stroke:#0a9a4f;stroke-width:3.2}.coh-ar{fill:var(--muted)}.coh-ag{fill:#0a9a4f}.coh-g{font:700 13.5px sans-serif;fill:#0a9a4f}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .coh-bm,:root:not([data-theme="light"]) .coh-k{stroke:#3ecf83}:root:not([data-theme="light"]) .coh-ag{fill:#3ecf83}:root:not([data-theme="light"]) .coh-g{fill:#3ecf83}}:root[data-theme="dark"] .coh-bm,:root[data-theme="dark"] .coh-k{stroke:#3ecf83}:root[data-theme="dark"] .coh-ag{fill:#3ecf83}:root[data-theme="dark"] .coh-g{fill:#3ecf83}</style>
+<defs><marker id="coh-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="coh-ar" d="M0 0 L10 5 L0 10 z"/></marker><marker id="coh-ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="coh-ag" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<rect class="coh-bx" x="20" y="130" width="150" height="86" rx="12"/>
+<text class="coh-t" x="95" y="166" text-anchor="middle">응집력</text><text class="coh-s" x="95" y="188" text-anchor="middle">친밀감 · 소속감</text>
+<rect class="coh-bm" x="225" y="130" width="150" height="86" rx="12"/>
+<text class="coh-t" x="300" y="166" text-anchor="middle">공동 조절</text><text class="coh-s" x="300" y="188" text-anchor="middle">계획 · 점검 · 구성적 동의</text>
+<rect class="coh-bx" x="430" y="130" width="150" height="86" rx="12"/>
+<text class="coh-t" x="505" y="166" text-anchor="middle">팀 성과</text><text class="coh-s" x="505" y="188" text-anchor="middle">단계별 산출물 점수</text>
+<path class="coh-w" d="M95 130 C95 44 505 44 505 126" marker-end="url(#coh-am)"/>
+<text class="coh-n" x="300" y="28" text-anchor="middle">사회 응집력 ↔ 성과: ρ = .03 (n = 6)</text><text class="coh-s" x="300" y="47" text-anchor="middle">거의 관련 없음, 팀 하나를 빼면 −.7~.3</text>
+<path class="coh-d" d="M172 173 H221" marker-end="url(#coh-am)"/>
+<text class="coh-s" x="197" y="236" text-anchor="middle">조건</text><text class="coh-s" x="197" y="252" text-anchor="middle">(해석)</text>
+<path class="coh-k" d="M377 173 H426" marker-end="url(#coh-ag)"/>
+<text class="coh-g" x="402" y="236" text-anchor="middle">ρ = .78, .81</text><text class="coh-s" x="402" y="252" text-anchor="middle">기술적 조절(2주차)</text>
+<text class="coh-n" x="300" y="288" text-anchor="middle">고성과 팀: 구성적 동의가 모든 단계에서 두 배 이상</text>
+<text class="coh-s" x="300" y="308" text-anchor="middle">같은 몸짓(동기화)도 어떤 대화와 겹치느냐에 따라 뜻이 달랐다</text>
+</svg>
+<figcaption><strong>그림 1.</strong> 연구 결과를 정리한 개념도입니다. 점선은 응집력과 성과의 직접 연결, 초록 실선은 공동 조절과 성과의 연결입니다. 수치는 팀 단위 순위 상관(n=6)입니다.</figcaption>
+</figure>
+
 > **DrSong Opinion · 조직학습의 관점에서**
 >
 > 팀 E는 점수로는 고성과 팀이지만 사고를 이끈 사람은 한 명이었습니다. 성과가 났다는 것과 모두가 함께 배웠다는 것은 다른 이야기이고, [성과는 오르는데, 사람은 배우지 못했다](/weekly-insight/2026-10-11-ai-paradox-hrd/)는 문제가 팀 안에서 나타난 사례라고 봅니다.
