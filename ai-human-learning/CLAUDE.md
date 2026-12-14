@@ -70,3 +70,4 @@ service cloud.firestore {
 - 팀 코드 = 사실상 비밀번호(로그인 없음). 새 팀을 만들 때 코드를 직접 고칠 수 있다(영문 소문자·숫자·하이픈 6~20자, 중복 불가). 학생 글이 서버(Firestore)에 저장된다 → 연구 윤리·개인정보 확인 필요.
 - 데이터: teams/{코드}(팀 이름·팀원), teams/{코드}/weeks/{주차}(필드 단위 병합), blobs/w{주차}(그림 PNG·사진, 900KB 초과 시 공유 안 함), presence/{팀원 번호}(접속 표시, 20초마다 갱신).
 - 같은 칸을 동시에 고치면 마지막에 쓴 사람이 남는다. 입력 중에는 팀원의 변경이 화면에 바로 덮이지 않고, 입력칸에서 벗어나면 반영된다.
+- 스프레드시트(Apps Script) 방식: `apps-script/ai-human-learning-team/Code.gs`를 새 스프레드시트에 붙여 웹 앱으로 배포(실행: 나 / 액세스: 모든 사용자)하고, 나온 …/exec URL을 `js/firebase-config.js`의 `window.AIHL_SHEET = { url }`에 넣는다. 3초마다 확인(poll)하는 거의 실시간 방식이며 기록은 시트 ‘kv’(JSON, 긴 글은 part로 나눔)·‘teams’에 쌓인다. Firebase 설정이 있으면 Firebase가 우선.
