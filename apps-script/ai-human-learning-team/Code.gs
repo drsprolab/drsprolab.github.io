@@ -2,7 +2,7 @@
  * AI와 인간의 학습 · 팀 학습 실시간 공유 서버 (Google Apps Script + 구글 스프레드시트)
  *
  * 설치(교수님 구글 계정):
- *  1. 새 스프레드시트를 연다 → 확장 프로그램 → Apps Script
+ *  1. 새 스프레드시트를 연다 → 확장 프로그램 → Apps Script (또는 script.google.com 에서 새 프로젝트: 시트가 자동으로 만들어진다)
  *  2. 이 파일의 내용 전체를 Code.gs 에 붙여 넣고 저장
  *  3. 배포 → 새 배포 → 유형 ‘웹 앱’ → 다음 사용자 인증으로 실행: 나 / 액세스 권한: 모든 사용자 → 배포
  *  4. 처음 한 번 권한 허용(‘고급’ → 안전하지 않음으로 이동 → 허용)
@@ -93,8 +93,17 @@ function poll_(req) {
 }
 
 // ── 저장소: ‘kv’ 시트(key, part, value). 긴 글은 CHUNK 단위로 나눠 여러 줄에 ──
+// 스프레드시트에 붙인 스크립트면 그 시트를, 단독 스크립트면 처음 한 번 ‘AIHL 팀학습 기록’ 시트를 새로 만들어 쓴다.
+function ss_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (ss) return ss;
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('SSID');
+  if (id) return SpreadsheetApp.openById(id);
+  ss = SpreadsheetApp.create('AIHL 팀학습 기록'); props.setProperty('SSID', ss.getId());
+  return ss;
+}
 function sheet_(name) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(name);
+  var ss = ss_(), sh = ss.getSheetByName(name);
   if (!sh) { sh = ss.insertSheet(name); if (name === 'kv') sh.appendRow(['key', 'part', 'value']); }
   return sh;
 }
