@@ -1,8 +1,8 @@
 /* AI와 인간의 학습 · 학습 요약과 PDF (개인 Conceptualization, 팀 학습 공용)
- * - 개인: 한 주차 8단계를 마치면 요약을 화면에 보여 주고 PDF로 내려받게 한다.
+ * - 개인: 한 주차 5단계를 마치면 요약을 화면에 보여 주고 PDF로 내려받게 한다.
  * - 팀 학습용 복사: 요약을 [표시]가 붙은 글로 만들어 팀 학습 페이지에 붙여 넣게 한다(팀 페이지가 이 표시로 정의·관계를 읽는다).
  * - PDF는 html2pdf.js(그림으로 찍어 A4 PDF)로 만든다. 불러오지 못하면 인쇄 창(PDF로 저장)으로 대신한다.
- * 데이터: localStorage aihl-w<주차>-s<1~8>(문답), aihl-w<주차>-mc(도식), aihl-name(이름) */
+ * 데이터: localStorage aihl-v2-w<주차>-s<1~5>(문답), aihl-v2-w<주차>-mc(도식), aihl-name(이름) */
 (function () {
   'use strict';
   var D = window.AIHL, STAGES = D.stages, WEEKS = D.weeks;
@@ -13,7 +13,7 @@
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function para(t) { return esc(t).replace(/\n/g, '<br>'); }
   function name() { try { return localStorage.getItem('aihl-name') || ''; } catch (e) { return ''; } }
-  function stage(w, i) { return get('aihl-w' + w + '-s' + (i + 1)) || { history: [], done: false }; }
+  function stage(w, i) { return get('aihl-v2-w' + w + '-s' + (i + 1)) || { history: [], done: false }; }
   function mine(w, i) { return stage(w, i).history.filter(function (m) { return m.role === 'me'; }).map(function (m) { return m.text; }); }
   function last(a) { return a.length ? a[a.length - 1] : ''; }
   function weekDone(w) { for (var i = 0; i < STAGES.length; i++) if (!stage(w, i).done) return false; return true; }
@@ -66,17 +66,17 @@
   }
 
   function weekData(w) {
-    var W = WEEKS[w - 1], mc = get('aihl-w' + w + '-mc') || {};
-    var M = stage(w, 7).mc || {}, F = M.final || null;
-    var rels = M.text != null ? relLines(M.text.split('\n')) : M.steps ? flowRels(M.steps, M.extras) : relLines(mc.text != null ? mc.text.split('\n') : mine(w, 7));
-    var fin = stage(w, 7).finishedAt || stage(w, 6).finishedAt;
+    var W = WEEKS[w - 1], mc = get('aihl-v2-w' + w + '-mc') || {};
+    var M = stage(w, 4).mc || {}, F = M.final || null;
+    var rels = M.text != null ? relLines(M.text.split('\n')) : M.steps ? flowRels(M.steps, M.extras) : relLines(mc.text != null ? mc.text.split('\n') : mine(w, 4));
+    var fin = stage(w, 4).finishedAt || stage(w, 3).finishedAt;
     return {
       final: F, steps: M.text != null ? null : (M.steps || null), extras: M.extras || [], mcMode: M.mode || 'text',
       w: w, title: W.title, output: W.output, name: name(), date: fmtDate(fin),
-      first: last(mine(w, 1)), def: F ? F.def : last(mine(w, 6)), rels: rels,
+      first: mine(w, 0)[0] || '', def: F ? F.def : last(mine(w, 3)), rels: rels,
       img: M.mode === 'sketch' ? ((mc.sketch && mc.sketch.png) || '') : M.mode === 'upload' ? (mc.upload || '') : M.mode === 'text' ? '' : ((mc.sketch && mc.sketch.png) || mc.upload || ''), mcText: rels.join('\n'),
-      lit: W.steps[5].lit || [],
-      stages: STAGES.map(function (S, i) { return { no: S.mc ? 'MC' : pad(i + 1), ko: S.ko, q: W.steps[i].q, answers: mine(w, i) }; })
+      lit: W.steps[3].lit || [],
+      stages: STAGES.map(function (S, i) { return { no: pad(i + 1), ko: S.ko, q: W.steps[i].q, answers: mine(w, i) }; })
     };
   }
 
@@ -104,10 +104,10 @@
         '<div class="rp-box"><div class="rp-k">가장 먼저 오는 요소와 이유</div><p>' + para(F.first) + '</p></div>' +
         '<div class="rp-box"><div class="rp-k">학습이 일어나는 과정</div><p>' + para(F.proc) + '</p></div></div></div>');
     }
-    h.push('<div class="rp-change"><div class="rp-box"><div class="rp-k">처음 생각 · 02 사고의 시작</div><p>' + para(d.first || '—') + '</p></div>' +
+    h.push('<div class="rp-change"><div class="rp-box"><div class="rp-k">처음 생각 · 01 경험 떠올리기</div><p>' + para(d.first || '—') + '</p></div>' +
       '<div class="rp-arrow" aria-hidden="true">→</div>' +
-      '<div class="rp-box em"><div class="rp-k">나의 정의 · 07 성찰과 수렴</div><p>' + para(d.def || '—') + '</p></div></div>');
-    h.push('<div class="rp-sec"><div class="rp-k">나의 개념 도식 · Mind Conceptualization</div>');
+      '<div class="rp-box em"><div class="rp-k">나의 정의 · 04 사고 검증</div><p>' + para(d.def || '—') + '</p></div></div>');
+    h.push('<div class="rp-sec"><div class="rp-k">나의 개념 도식 · 05 도식화</div>');
     if (png) h.push('<img class="rp-img" src="' + png + '" alt="나의 개념 도식">');
     if (d.rels.length) h.push('<ul class="rp-rels">' + d.rels.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>');
     if (!png && !d.rels.length) h.push('<p class="rp-muted">도식이 아직 없습니다.</p>');
@@ -119,7 +119,7 @@
       h.push('<li class="rp-step"><div class="rp-step-h"><span class="no">' + s.no + '</span><b>' + esc(s.ko) + '</b><span class="q">' + esc(s.q) + '</span></div>' + body + '</li>');
     });
     h.push('</ol></div>');
-    if (d.lit.length) h.push('<div class="rp-sec"><div class="rp-k">06 검증에 함께 읽은 문헌</div><ul class="rp-lit">' + d.lit.map(function (L) { return '<li>' + esc(L.apa) + ' https://doi.org/' + esc(L.doi) + '</li>'; }).join('') + '</ul></div>');
+    if (d.lit.length) h.push('<div class="rp-sec"><div class="rp-k">04 사고 검증에 함께 읽은 문헌</div><ul class="rp-lit">' + d.lit.map(function (L) { return '<li>' + esc(L.apa) + ' https://doi.org/' + esc(L.doi) + '</li>'; }).join('') + '</ul></div>');
     return h.join('');
   }
 

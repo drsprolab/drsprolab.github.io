@@ -1,4 +1,5 @@
 var HIT_PREFIX = 'rmap_hits_';
+var BASE_TOTAL = 1456;
 var HOUR_MS = 60 * 60 * 1000;
 var DAY_MS = 24 * HOUR_MS;
 
@@ -50,7 +51,9 @@ function updateCounts_(addHit) {
     }
   });
 
-  var total = Number(all[HIT_PREFIX + 'total'] || 0);
+  var storedTotal = Number(all[HIT_PREFIX + 'total']);
+  var total = isFinite(storedTotal) ? Math.max(storedTotal, BASE_TOTAL) : BASE_TOTAL;
+  if (total !== storedTotal) props.setProperty(HIT_PREFIX + 'total', String(total));
   if (addHit) {
     currentHour.push(now);
     props.setProperty(hourKey, JSON.stringify(currentHour));

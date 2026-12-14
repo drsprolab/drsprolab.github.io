@@ -1,10 +1,11 @@
-/* AI와 인간의 학습 · Conceptualization (3주 × 소크라테스식 문답 7단계 + Mind Conceptualization)
+/* AI와 인간의 학습 · Conceptualization (3주 × 5단계: 경험 떠올리기 → 경험 재구성 → 수업 목표와 연결 → 사고 검증 → 도식화)
+ * 2026-12-14: 8단계(문답 7단계 + MC)를 5단계로 줄임. 소크라테스식 질문 · 스캐폴딩 · 페이딩으로 진행하고, 5단계(도식화)가 기존 MC 흐름이다.
  * 내용은 js/weeks.js(window.AIHL)에만 둔다. 교수법 PDF도 같은 파일로 만든다(tools/ai-human-learning-method/build.py).
- * 화면: 왼쪽 = 지금 단계 문답, 오른쪽 = 나의 앞 단계 답. 06 단계는 weeks.js의 lit(SSCI 논문)을 함께 보여 주고 AI에게도 넘긴다.
- * MC 단계 도식 도구는 /assets/js/research-help-model.js(연구 도움과 같은 도구)를 쓴다. 저장: aihl-w<주차>-mc
+ * 화면: 왼쪽 = 지금 단계 문답, 오른쪽 = 나의 앞 단계 답. 4단계(사고 검증)는 weeks.js의 lit(SSCI 논문)을 함께 보여 주고 AI에게도 넘긴다.
+ * 5단계 도식 도구는 /assets/js/research-help-model.js(연구 도움과 같은 도구)를 쓴다. 저장: aihl-v2-w<주차>-mc
  * Claude 중계: hrd-intro-backend/Concept.gs (HRD개론과 같은 웹앱). 요청 POST { harness, step, goal, question, guide, history, course }
  *   - 중계가 읽는 step·goal에 수업·주차·스캐폴딩 지침·앞 단계 답을 함께 넣는다(중계를 다시 배포하지 않아도 되도록).
- * 답은 이 브라우저(localStorage)에만 저장한다: aihl-w<주차>-s<단계>. 보낸 답은 고칠 수 없다.
+ * 답은 이 브라우저(localStorage)에만 저장한다: aihl-v2-w<주차>-s<단계 1~5>(8단계 시절 기록 aihl-w…과 섞이지 않게 v2). 보낸 답은 고칠 수 없다.
  * 어느 단계든 카드를 누르면 그 단계 질문으로 바로 가서 시작한다(순서대로 하기를 권함). */
 (function () {
   'use strict';
@@ -17,7 +18,7 @@
   function $(id) { return document.getElementById(id); }
   function pad(n) { return String(n).padStart(2, '0'); }
   function clip(t, n) { t = (t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n) + '…' : t; }
-  function key(w, i) { return 'aihl-w' + w + '-s' + (i + 1); }  // i: 0부터 센 단계 번호
+  function key(w, i) { return 'aihl-v2-w' + w + '-s' + (i + 1); }  // i: 0부터 센 단계 번호
   function load(w, s) { try { return JSON.parse(localStorage.getItem(key(w, s))) || { history: [], done: false }; } catch (e) { return { history: [], done: false }; } }
   function save(w, s, st) { try { localStorage.setItem(key(w, s), JSON.stringify(st)); } catch (e) { /* 저장 불가 브라우저: 화면에서만 진행 */ } }
   function mine(w, s) { return load(w, s).history.filter(function (m) { return m.role === 'me'; }).map(function (m) { return m.text; }); }
@@ -33,7 +34,7 @@
       var li = document.createElement('li');
       li.className = 'cp-flow-item ph' + s.phase + (s.mc ? ' mc' : '');
       li.innerHTML = '<span class="n"></span><span class="t"></span>';
-      li.querySelector('.n').textContent = s.mc ? 'MC' : pad(s.no);
+      li.querySelector('.n').textContent = pad(s.no);
       li.querySelector('.t').textContent = s.ko;
       ol.appendChild(li);
     });
@@ -46,6 +47,16 @@
       li.querySelector('b').textContent = p.ko;
       li.querySelector('span').textContent = '지원 ' + '●●●●'.slice(0, p.support) + '○○○○'.slice(0, 4 - p.support);
       ph.appendChild(li);
+    });
+    var ul = $('cpIntroSteps'); ul.innerHTML = '';
+    STAGES.forEach(function (s) {
+      var li = document.createElement('li'); li.className = 'ph' + s.phase;
+      li.innerHTML = '<span class="n"></span><b></b><span class="d"></span><span class="q"></span>';
+      li.querySelector('.n').textContent = pad(s.no);
+      li.querySelector('b').textContent = s.ko;
+      li.querySelector('.d').textContent = '내가 하는 일: ' + s.does + '.';
+      li.querySelector('.q').textContent = '질문의 유형: ' + s.socratic.split(' — ')[0] + ' · 스캐폴딩: ' + PHASES[s.phase].ko;
+      ul.appendChild(li);
     });
   }
 
@@ -73,7 +84,7 @@
       else b.setAttribute('disabled', '');
       if (i === cur) b.setAttribute('aria-current', 'step');
       b.innerHTML = '<span class="no"></span><span class="ko"></span><span class="en"></span><span class="q"></span><span class="st"></span>';
-      b.querySelector('.no').textContent = S.mc ? 'MC' : pad(i + 1);
+      b.querySelector('.no').textContent = pad(i + 1);
       b.querySelector('.ko').textContent = S.ko;
       b.querySelector('.en').textContent = PHASES[S.phase].ko;
       b.querySelector('.q').textContent = st.q;
@@ -109,14 +120,14 @@
     cur = i; state = load(wk, i);
     var S = STAGES[i], st = WEEKS[wk - 1].steps[i];
     $('cpEyebrow').textContent = wk + '주차 · ' + pad(i + 1) + ' / ' + pad(STAGES.length) + ' · 스캐폴딩: ' + PHASES[S.phase].ko;
-    $('cpTitle').textContent = (S.mc ? '' : pad(i + 1) + '. ') + S.ko + ' — ' + st.q;
+    $('cpTitle').textContent = pad(i + 1) + '. ' + S.ko + ' — ' + st.q;
     $('cpEn').textContent = S.en;
     $('cpGoal').innerHTML = '<strong>목적:</strong> ';
     $('cpGoal').appendChild(document.createTextNode(st.goal));
     $('cpChat').innerHTML = '';
     renderLit();
     if (!state.history.length) next(); else state.history.forEach(addMsg);
-    // MC: 두 답을 다 썼는데 정리가 없으면(새로고침 등) 정리를 다시 부탁한다
+    // 5단계(도식화): 두 답을 다 썼는데 정리가 없으면(새로고침 등) 정리를 다시 부탁한다
     if (STAGES[i].mc && !state.done && !(state.mc && state.mc.sum) && state.history.filter(function (m) { return m.role === 'me'; }).length >= 2) mcNext();
     refresh(); renderSteps();
   }
@@ -142,10 +153,11 @@
     var S = STAGES[cur], W = WEEKS[wk - 1], st = W.steps[cur], out = [];
     out.push('[수업] ' + D.course);
     out.push('[이번 주] ' + wk + '주차 「' + W.title + '」 — ' + W.summary);
-    out.push('[이 단계의 문답 역할] 소크라테스식 문답 ' + S.no + '단계 「' + S.ko + '」: ' + S.does + '. AI의 역할: ' + S.role + '.');
+    out.push('[이 단계의 역할] 전체 5단계 가운데 ' + S.no + '단계 「' + S.ko + '」: ' + S.does + '. AI의 역할: ' + S.role + '.');
+    out.push('[소크라테스식 질문 유형 — 이 단계에서는 이 유형으로 묻는다] ' + S.socratic + '. 학생의 답을 평가하지 말고 질문으로만 생각을 이어 가게 한다.');
     out.push('[질문 생성 4원칙 — 모든 질문에 지킨다]\n' + D.axes.map(function (a) { return a.no + ') ' + a.ko + ': ' + a.desc; }).join('\n'));
     out.push('[이 단계의 질문 가이드 — 이대로 묻는다] ' + S.guide.replace(/○○/g, W.topic));
-    out.push('[지도 방식] ' + PHASES[S.phase].guide);
+    out.push('[지도 방식 — 스캐폴딩과 페이딩] ' + PHASES[S.phase].guide + ' (지금은 전체 ' + STAGES.length + '단계 중 ' + S.no + '단계. 뒤로 갈수록 도움을 줄인다.)');
     var nAns = state.history.filter(function (m) { return m.role === 'me'; }).length;
     out.push('[종료 판단] 학생 답이 ' + MIN_TURNS + '개가 되기 전에는 종료 조건을 채웠어도 done을 false로 하고, 학생의 답에서 생각을 한 걸음 더 이어 가게 하는 질문을 한다. (지금 학생 답 ' + nAns + '개)');
     if (cur > 0) out.push('[첫 질문] 이 단계의 첫 질문도 앞 단계에서 학생이 쓴 답의 표현을 짧게 인용해 이어 묻는다.');
@@ -217,7 +229,7 @@
       d.className = 'cp-prev' + (it.ref ? ' ref' : '');
       if (k === lastSame || (lastSame < 0 && k === items.length - 1)) d.open = true;
       d.innerHTML = '<summary><span class="no"></span><span class="t"></span></summary><div class="a"></div>';
-      d.querySelector('.no').textContent = (it.ref ? it.w + '주차 ' : '') + (S.mc ? 'MC' : pad(it.i + 1));
+      d.querySelector('.no').textContent = (it.ref ? it.w + '주차 ' : '') + pad(it.i + 1);
       d.querySelector('.t').textContent = S.ko + ' — ' + WEEKS[it.w - 1].steps[it.i].q;
       var box = d.querySelector('.a');
       mine(it.w, it.i).forEach(function (t) { var p = document.createElement('p'); p.textContent = t; box.appendChild(p); });
@@ -258,7 +270,7 @@
   //   그림(그림판·사진)은 aihl-w<주차>-mc 에 둔다(연구 도움과 같은 도구: /assets/js/research-help-model.js).
   var RHM = window.ResearchHelpModel, R0 = window.AIHLReport;
   var PARTS = [['def', '학습의 정의'], ['elems', '꼭 필요한 요소'], ['first', '가장 먼저 오는 요소와 이유'], ['proc', '학습이 일어나는 과정']];
-  function mcKey() { return 'aihl-w' + wk + '-mc'; }
+  function mcKey() { return 'aihl-v2-w' + wk + '-mc'; }
   function mcLoad() { try { return JSON.parse(localStorage.getItem(mcKey())) || {}; } catch (e) { return {}; } }
   function mcSave(m) { try { localStorage.setItem(mcKey(), JSON.stringify(m)); return true; } catch (e) { alert('이 브라우저에 저장하지 못했습니다(저장 공간 부족). 그림을 PNG로 내려받아 두세요.'); return false; } }
   function topic() { return WEEKS[wk - 1].topic; }
@@ -268,7 +280,7 @@
   // 중계에 '질문이 아닌 정리'를 부탁한다. 응답의 question 글에서 [정의] 같은 표시를 읽는다.
   function relay(what, goal, history) {
     return fetch(ASK_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ harness: 8, step: 'AI와 인간의 학습 ' + wk + '주차 · MC ' + what, goal: goal, question: '', course: D.course,
+      body: JSON.stringify({ harness: 5, step: 'AI와 인간의 학습 ' + wk + '주차 · 5단계 도식화 ' + what, goal: goal, question: '', course: D.course,
         guide: { check: ['학생이 쓴 말만 쓰는가?'], end: '정리를 보여 줌' }, history: history }) })
       .then(function (r) { return r.json(); })
       .then(function (res) { if (res.error || !res.question) throw new Error(res.error || 'empty'); return res.question; });
@@ -394,15 +406,15 @@
   function makeReview() {
     var M = MC(), w = wk, c = cur, s = state, a = myAns();
     $('mcRvWait').hidden = false; $('mcRvRetry').hidden = true; $('mcRvList').innerHTML = ''; renderMC();
-    var goal = RULE + '\n지금까지 학생이 이 주차 8단계에서 쓴 답과 학생이 만든 과정 도식만 가지고, 학생이 생각하는 ' + topic() + '을 정리한다. question에 아래 네 줄 형식 그대로 쓴다(각 줄 250자 이내, 줄 앞 표시를 그대로 둔다).\n' +
-      '[정의] 학생이 생각하는 ' + topic() + '의 정의(07 단계와 MC 답을 중심으로, 학생의 말로)\n[요소] 학생이 꼭 필요하다고 한 요소들\n[첫요소] 학생이 가장 먼저 와야 한다고 한 요소와 그 이유\n[과정] 학생이 만든 과정 순서(화살표로)와 관계\n\n' +
+    var goal = RULE + '\n지금까지 학생이 이 주차 5단계에서 쓴 답과 학생이 만든 과정 도식만 가지고, 학생이 생각하는 ' + topic() + '을 정리한다. question에 아래 네 줄 형식 그대로 쓴다(각 줄 250자 이내, 줄 앞 표시를 그대로 둔다).\n' +
+      '[정의] 학생이 생각하는 ' + topic() + '의 정의(3·4단계와 도식화 답을 중심으로, 학생의 말로)\n[요소] 학생이 꼭 필요하다고 한 요소들\n[첫요소] 학생이 가장 먼저 와야 한다고 한 요소와 그 이유\n[과정] 학생이 만든 과정 순서(화살표로)와 관계\n\n' +
       '[학생의 답]\n' + allAnswers() + '\n\n[학생이 만든 과정] ' + procLine() + '';
     relay('요약', goal, [{ role: 'me', text: '지금까지 제가 쓴 답을 정리해 주세요.' }]).then(function (t) {
       var p = parseParts(t); if (!p.def) throw new Error('format');
       s.mc.review = p;
     }).catch(function () {
       // 형식이 어긋나면 학생의 답을 그대로 모은다
-      s.mc.review = { def: mine(w, 6).slice(-1)[0] || '', elems: a[0] || '', first: a[1] || '', proc: procLine() };
+      s.mc.review = { def: mine(w, 3).slice(-1)[0] || '', elems: a[0] || '', first: a[1] || '', proc: procLine() };
       s.mc.reviewFallback = true;
     }).then(function () { save(w, c, s); if (w === wk && c === cur) { $('mcRvWait').hidden = true; renderMC(); } });
   }
@@ -579,8 +591,8 @@
   $('cpRetry').querySelector('button').addEventListener('click', function () { next(); });
   $('cpNext').addEventListener('click', function () { select(cur + 1); $('concept').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   $('cpResetAll').addEventListener('click', function () {
-    if (!confirm(wk + '주차 01~MC 모든 단계의 답과 도식을 지우고 처음부터 다시 작성할까요? 지운 기록은 되살릴 수 없습니다.')) return;
-    try { for (var j = 0; j < STAGES.length; j++) localStorage.removeItem(key(wk, j)); localStorage.removeItem('aihl-w' + wk + '-mc'); } catch (e) { /* 무시 */ }
+    if (!confirm(wk + '주차 1~5단계의 모든 답과 도식을 지우고 처음부터 다시 작성할까요? 지운 기록은 되살릴 수 없습니다.')) return;
+    try { for (var j = 0; j < STAGES.length; j++) localStorage.removeItem(key(wk, j)); localStorage.removeItem('aihl-v2-w' + wk + '-mc'); } catch (e) { /* 무시 */ }
     sumFor = 0; select(0); $('concept').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   $('cpReset').addEventListener('click', function () {
@@ -613,24 +625,35 @@
     R.copy(R.teamText(wk)).then(function () { b.textContent = '복사했습니다 ✓'; setTimeout(function () { b.textContent = '팀 학습용 복사'; }, 2000); });
   });
 
-  // ── 이름: 적어야 개인 학습을 시작할 수 있다 ──
-  function myName() { try { return (localStorage.getItem('aihl-name') || '').trim(); } catch (e) { return ''; } }
+  // ── 이름 → 수업 안내(목적과 방법) → 개인 학습 ──
+  var nameMem = '', introMem = false, introOpen = false;
+  function myName() { try { return (localStorage.getItem('aihl-name') || '').trim() || nameMem; } catch (e) { return nameMem; } }
+  function introSeen() { try { return localStorage.getItem('aihl-intro-v2') === '1' || introMem; } catch (e) { return introMem; } }
   var started = false;
   function gate() {
-    var n = myName();
-    $('cpName').hidden = !!n; $('cpLearn').hidden = !n;
+    var n = myName(), showIntro = !!n && (!introSeen() || introOpen);
+    $('cpName').hidden = !!n;
+    $('cpIntro').hidden = !showIntro;
+    $('cpLearn').hidden = !n || showIntro;
     if (!n) { $('cpNameInput').focus(); return; }
     $('cpWhoName').textContent = n;
-    if (!started) { started = true; selectWeek(wk); count(); }
+    $('cpIntroStart').textContent = introSeen() ? '확인했어요. 이어서 학습하기' : '안내를 읽었어요. 시작하기';
+    if (!showIntro && !started) { started = true; selectWeek(wk); count(); }
   }
+  $('cpIntroStart').addEventListener('click', function () {
+    introMem = true; introOpen = false;
+    try { localStorage.setItem('aihl-intro-v2', '1'); } catch (e) { /* 저장 불가: 이번 화면에서만 */ }
+    gate(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  $('cpIntroOpen').addEventListener('click', function () { introOpen = true; gate(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   $('cpNameForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var n = $('cpNameInput').value.replace(/\s+/g, ' ').trim();
     if (n.length < 2) { $('cpNameMsg').textContent = '이름을 두 글자 이상 적어 주세요.'; $('cpNameInput').focus(); return; }
+    nameMem = n;
     try { localStorage.setItem('aihl-name', n); } catch (err) { /* 저장 불가: 이번 화면에서만 */ }
     $('cpNameMsg').textContent = '';
-    gate();
-    if (!myName()) { $('cpName').hidden = true; $('cpLearn').hidden = false; $('cpWhoName').textContent = n; if (!started) { started = true; selectWeek(wk); count(); } }
+    gate(); window.scrollTo({ top: 0, behavior: 'smooth' });
   });
   $('cpWhoEdit').addEventListener('click', function () {
     $('cpNameInput').value = myName();

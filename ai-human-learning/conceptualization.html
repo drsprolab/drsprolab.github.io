@@ -29,7 +29,7 @@
 #pw-gate input:focus{outline:2px solid var(--accent);outline-offset:1px}
 #pw-gate button{font:inherit;font-weight:600;font-size:15px;padding:11px 14px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
 #pw-msg{color:var(--danger);font-size:14px;min-height:1.2em}
-.cp-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.cp-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
 .cp-steps>li{display:flex}
 .cp-step{height:100%;align-content:start;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);text-align:left;font:inherit;width:100%}
 button.cp-step{cursor:pointer}
@@ -68,8 +68,8 @@ button.cp-step:hover{border-color:var(--accent)}
 .cp-flowwrap{margin:6px 0 34px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--tint)}
 .cp-flowwrap h2{margin:0 0 4px;font-size:17px}
 .cp-flowwrap .sub{margin:0 0 14px;font-size:13.5px;color:var(--muted)}
-.cp-flow,.cp-phases{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
-.cp-flow-item{display:grid;gap:2px;align-content:start;padding:9px 8px;border-radius:8px;background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--phc);min-height:74px}
+.cp-flow,.cp-phases{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.cp-flow-item{display:grid;gap:2px;align-content:start;padding:10px 10px;border-radius:8px;background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--phc);min-height:74px}
 .cp-flow-item .n{font-family:var(--f-mono);font-size:11.5px;color:var(--phc);font-weight:500}
 .cp-flow-item .t{font-size:13px;font-weight:600;line-height:1.35}
 .cp-flow-item.mc{background:var(--phc);border-color:var(--phc)}
@@ -109,6 +109,22 @@ html[data-theme="dark"]{--ph0:#8fb6e6;--ph1:#6cc5c0;--ph2:#e0b463;--ph3:#c3a2ec}
 .cp-flow-how{margin:0 0 10px;padding-left:22px;display:grid;gap:4px;font-size:14px;line-height:1.6}
 .cp-flow-how li::marker{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
 .cp-flow-how b{font-weight:600}
+.cp-intro{margin:6px 0 34px;padding:24px;border:2px solid var(--accent);border-radius:12px;background:var(--paper)}
+.cp-intro h2{margin:0 0 14px;font-size:22px}
+.cp-intro h3{margin:22px 0 8px;font-size:16px}
+.cp-intro-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cp-intro-two>div{padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--tint)}
+.cp-intro-two h3{margin:0 0 6px;font-size:15px;color:var(--accent)}
+.cp-intro-two p{margin:0;font-size:14.5px;line-height:1.7}
+.cp-intro-steps{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.cp-intro-steps li{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--phc);border-radius:8px}
+.cp-intro-steps .n{grid-row:span 2;align-self:start;font-family:var(--f-mono);font-weight:600;color:var(--phc);padding-top:2px}
+.cp-intro-steps b{font-size:15px}
+.cp-intro-steps span.d{font-size:13.5px;color:var(--muted);line-height:1.6}
+.cp-intro-steps span.q{grid-column:2;font-size:13px;color:var(--phc)}
+.cp-intro-rules{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px;line-height:1.65}
+.cp-intro-go{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (max-width:760px){.cp-intro-two{grid-template-columns:1fr}.cp-intro{padding:18px}}
 .cp-how{list-style:none;margin:18px 0 26px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:none}
 .cp-how li{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 .cp-how .n{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--paper);font-family:var(--f-mono);font-weight:600;font-size:15px}
@@ -124,7 +140,6 @@ html[data-theme="dark"]{--ph0:#8fb6e6;--ph1:#6cc5c0;--ph2:#e0b463;--ph3:#c3a2ec}
 .cp-count{font-family:var(--f-mono)}
 .cp-count.ok{color:var(--good)}
 .cp-count.short{color:var(--danger);font-weight:600}
-@media (max-width:900px){.cp-flow,.cp-phases{grid-template-columns:repeat(4,minmax(0,1fr))}.cp-phases li{grid-column:span 2!important}}
 @media (max-width:760px){.cp-weeks{grid-template-columns:1fr}}
 .cp-flow-item .t{overflow-wrap:anywhere}
 .cp-body{display:grid;grid-template-columns:minmax(0,1fr)}
@@ -259,38 +274,46 @@ html[data-theme="dark"]{--ph0:#8fb6e6;--ph1:#6cc5c0;--ph2:#e0b463;--ph3:#c3a2ec}
 
   <section class="landing" aria-labelledby="pageTitle">
     <div class="cp-pdfs">
-      <a class="cp-pdf" href="materials/aihl-teaching-method.pdf?v=20261129w" download="AI와인간의학습_수업구성안_교수기법.pdf"><span class="ic" aria-hidden="true">↓</span>수업 구성안 · 교수기법 <span class="tag">PDF</span></a>
-      <a class="cp-pdf" href="materials/aihl-question-principles-1.pdf?v=20261129w" download="AI와인간의학습_질문구조및작동원리1_개인학습.pdf"><span class="ic" aria-hidden="true">↓</span>질문 구조 및 작동 원리 1 (개인 학습) <span class="tag">PDF</span></a>
-      <a class="cp-pdf" href="materials/aihl-question-principles-2-team.pdf?v=20261129w" download="AI와인간의학습_질문구조및작동원리2_팀학습.pdf"><span class="ic" aria-hidden="true">↓</span>질문 구조 및 작동 원리 2 (팀 학습) <span class="tag">PDF</span></a>
-      <a class="cp-pdf" href="materials/aihl-individual-manual.pdf?v=20261129w" download="AI와인간의학습_개인학습매뉴얼.pdf"><span class="ic" aria-hidden="true">↓</span>개인 학습 매뉴얼 <span class="tag">PDF</span></a>
-      <a class="cp-pdf" href="materials/aihl-team-manual.pdf?v=20261129w" download="AI와인간의학습_팀학습매뉴얼.pdf"><span class="ic" aria-hidden="true">↓</span>팀 학습 매뉴얼 <span class="tag">PDF</span></a>
+      <a class="cp-pdf" href="materials/aihl-teaching-method.pdf?v=20261214a" download="AI와인간의학습_수업구성안_교수기법.pdf"><span class="ic" aria-hidden="true">↓</span>수업 구성안 · 교수기법 <span class="tag">PDF</span></a>
+      <a class="cp-pdf" href="materials/aihl-question-principles-1.pdf?v=20261214a" download="AI와인간의학습_질문구조및작동원리1_개인학습.pdf"><span class="ic" aria-hidden="true">↓</span>질문 구조 및 작동 원리 1 (개인 학습) <span class="tag">PDF</span></a>
+      <a class="cp-pdf" href="materials/aihl-question-principles-2-team.pdf?v=20261214a" download="AI와인간의학습_질문구조및작동원리2_팀학습.pdf"><span class="ic" aria-hidden="true">↓</span>질문 구조 및 작동 원리 2 (팀 학습) <span class="tag">PDF</span></a>
+      <a class="cp-pdf" href="materials/aihl-individual-manual.pdf?v=20261214a" download="AI와인간의학습_개인학습매뉴얼.pdf"><span class="ic" aria-hidden="true">↓</span>개인 학습 매뉴얼 <span class="tag">PDF</span></a>
+      <a class="cp-pdf" href="materials/aihl-team-manual.pdf?v=20261214a" download="AI와인간의학습_팀학습매뉴얼.pdf"><span class="ic" aria-hidden="true">↓</span>팀 학습 매뉴얼 <span class="tag">PDF</span></a>
     </div>
     <div class="eyebrow">DET0000 AI와 인간의 학습 · CONCEPTUALIZATION</div>
     <h1 id="pageTitle">질문으로 스스로 개념을 세우는 AI와 인간의 학습</h1>
     <p class="lede">정답을 먼저 배우지 않습니다. 먼저 내가 생각하고, AI의 질문에 답하면서 개념을 스스로 세웁니다.</p>
     <ol class="cp-how" aria-label="이렇게 진행합니다">
-      <li><span class="n">1</span><div><b>이름을 적고 주차를 고릅니다</b><span>이름을 적어야 시작할 수 있어요. 1주차부터 차례로 진행합니다.</span></div></li>
-      <li><span class="n">2</span><div><b>AI의 질문에 내 말로 답합니다</b><span>바로 답하지 말고 잠시 멈춰 생각한 뒤 100자 이상 써요. 오른쪽에 앞 단계에서 쓴 내 답이 보여요.</span></div></li>
-      <li><span class="n">3</span><div><b>요약을 내려받고 Team Collaboration으로 갑니다</b><span>8단계를 마치면 나의 학습 요약을 PDF로 받고, <a href="team.html">Team Collaboration</a>에서 팀원들과 함께 내 개념을 넓혀요.</span></div></li>
+      <li><span class="n">1</span><div><b>이름을 적습니다</b><span>이름을 적으면 수업 안내가 나오고, 읽은 뒤 1주차부터 시작해요.</span></div></li>
+      <li><span class="n">2</span><div><b>5단계 질문에 내 말로 답합니다</b><span>경험을 떠올리는 것에서 시작해요. 바로 답하지 말고 잠시 멈춰 생각한 뒤 100자 이상 써요.</span></div></li>
+      <li><span class="n">3</span><div><b>요약을 받고 팀 학습으로 갑니다</b><span>5단계를 마치면 나의 학습 요약을 PDF로 받고, <a href="team.html">Team Collaboration</a>에서 팀원들과 개념을 넓혀요.</span></div></li>
     </ol>
   </section>
 
-  <section class="cp-flowwrap" aria-labelledby="flowTitle">
-    <h2 id="flowTitle">매 주차에 같은 흐름으로 묻습니다</h2>
-    <ol class="cp-flow-how">
-      <li><b>01부터 07까지 차례로 답합니다.</b> 카드를 누르면 그 단계로 바로 갈 수 있지만, 순서대로 하는 것이 좋아요.</li>
-      <li><b>06에서는 논문으로 내 생각을 확인합니다.</b> 화면에 나오는 SSCI 논문의 정의와 내 생각을 견주어 보세요.</li>
-      <li><b>MC에서 나의 최종 개념을 세웁니다.</b> 꼭 필요한 요소와 순서를 답하고, 학습이 일어나는 과정을 도식으로 그린 뒤, 정리된 내 생각을 스스로 고쳐요.</li>
-    </ol>
-    <p class="sub">아래 색 띠는 AI가 도와주는 정도예요. 뒤로 갈수록 도움이 줄고, 스스로 개념을 세우게 됩니다.</p>
+  <section class="cp-intro" id="cpIntro" hidden aria-labelledby="introTitle">
+    <h2 id="introTitle">이번 수업에서 하는 일</h2>
+    <div class="cp-intro-two">
+      <div><h3>목적</h3><p>정답이나 정의를 먼저 배우지 않습니다. 내가 직접 겪은 경험에서 출발해, 3주 동안 ‘인간의 학습’, ‘AI의 학습’, ‘인간과 AI가 함께 학습한다는 것’이 무엇인지 스스로 생각하고 나의 개념으로 세웁니다.</p></div>
+      <div><h3>방법</h3><p>AI는 답을 알려 주지 않고 질문만 합니다. 소크라테스식 질문으로 내 생각을 한 걸음씩 더 이어 가게 하고, 처음에는 실마리를 주며 받쳐 주다가(스캐폴딩) 뒤로 갈수록 도움을 거두어(페이딩) 내가 스스로 서게 합니다.</p></div>
+    </div>
+    <h3>매 주차 이렇게 5단계로 진행합니다</h3>
     <ol class="cp-flow" id="cpFlow"></ol>
     <ol class="cp-phases" id="cpPhases" aria-label="스캐폴딩 단계"></ol>
-    <div class="cp-qbl">기반: QBL 질문 기반 학습 — 질문이 수업을 이끌고, 학생의 답이 다음 질문을 만듭니다</div>
+    <p class="sub" style="margin:8px 0 14px;font-size:13.5px;color:var(--muted)">아래 색 띠는 AI가 도와주는 정도예요. 뒤로 갈수록 도움이 줄고, 스스로 하게 됩니다. 바탕은 QBL(질문 기반 학습)이라, 질문이 수업을 이끌고 내 답이 다음 질문을 만듭니다.</p>
+    <ol class="cp-intro-steps" id="cpIntroSteps"></ol>
+    <h3>알아 둘 것</h3>
+    <ul class="cp-intro-rules">
+      <li>답은 한 번에 100자 이상 써야 보낼 수 있어요. 한 단어로 끝내지 말고 생각과 이유, 떠오른 장면까지 풀어 써 주세요.</li>
+      <li>질문을 받으면 바로 답하지 말고 잠시 멈춰 생각하세요. 보낸 답은 고칠 수 없습니다.</li>
+      <li>화면 오른쪽(좁은 화면에서는 위쪽)에 앞 단계에서 쓴 내 답이 보입니다. 보면서 이어 써 보세요.</li>
+      <li>답은 이 브라우저에만 저장됩니다. 5단계를 마치면 나의 학습 요약 PDF를 꼭 내려받으세요.</li>
+    </ul>
+    <div class="cp-intro-go"><button type="button" class="btn btn-primary" id="cpIntroStart">안내를 읽었어요. 시작하기</button></div>
   </section>
 
   <section class="cp-name" id="cpName" hidden aria-labelledby="cpNameTitle">
     <h2 id="cpNameTitle">시작하기 전에 이름을 적어 주세요</h2>
-    <p>이름을 적어야 개인 학습을 시작할 수 있습니다. 학습 요약과 PDF, 팀 학습에 이 이름이 들어갑니다.</p>
+    <p>이름을 적으면 수업 안내가 나오고, 읽은 뒤 개인 학습을 시작합니다. 학습 요약과 PDF, 팀 학습에 이 이름이 들어갑니다.</p>
     <form id="cpNameForm" class="cp-name-form" novalidate>
       <input id="cpNameInput" type="text" maxlength="30" autocomplete="name" placeholder="이름 (예: 홍길동)" aria-label="이름" required>
       <button class="btn btn-primary" type="submit">이름 저장하고 시작하기</button>
@@ -298,12 +321,12 @@ html[data-theme="dark"]{--ph0:#8fb6e6;--ph1:#6cc5c0;--ph2:#e0b463;--ph3:#c3a2ec}
     <p class="cp-name-msg" id="cpNameMsg" role="alert"></p>
   </section>
   <div id="cpLearn" hidden>
-  <div class="cp-who" id="cpWho"><span>학습자 <b id="cpWhoName"></b></span><button type="button" class="cp-reset" id="cpWhoEdit">이름 바꾸기</button></div>
+  <div class="cp-who" id="cpWho"><span>학습자 <b id="cpWhoName"></b></span><button type="button" class="cp-reset" id="cpWhoEdit">이름 바꾸기</button><button type="button" class="cp-reset" id="cpIntroOpen">수업 안내 다시 보기</button></div>
   <nav class="cp-weeks" id="cpWeeks" aria-label="주차 선택"></nav>
 
   <section class="sec-head" aria-labelledby="wkTitle">
     <h2 id="wkTitle"></h2>
-    <span class="sub">8단계 · 문답 7단계 + Mind Conceptualization</span>
+    <span class="sub">5단계 · 경험 떠올리기 → 경험 재구성 → 수업 목표와 연결 → 사고 검증 → 도식화</span>
   </section>
   <p class="wk-summary" id="wkSummary"></p>
   <p class="wk-output"><b>이번 주 결과물:</b> <span id="wkOutput"></span></p>
@@ -330,8 +353,8 @@ html[data-theme="dark"]{--ph0:#8fb6e6;--ph1:#6cc5c0;--ph2:#e0b463;--ph3:#c3a2ec}
     <div class="cp-body" id="cpBody">
       <div class="cp-main">
         <section class="cp-lit" id="cpLit" hidden aria-labelledby="cpLitTitle">
-          <h3 id="cpLitTitle">문헌으로 검증하기 · SSCI 논문</h3>
-          <p class="cp-lit-note">내가 세운 개념을 연구자들은 어떻게 정의하고, 왜 그렇게 정의하는지 함께 읽어 봅니다. 같은 점과 다른 점을 찾아 내 생각을 확인하고 고쳐 보세요.</p>
+          <h3 id="cpLitTitle">사고 검증에 함께 읽을 논문 · SSCI</h3>
+          <p class="cp-lit-note">내가 찾은 답을 연구자들은 어떻게 정의하고, 왜 그렇게 정의하는지 함께 읽어 봅니다. 같은 점과 다른 점을 찾아 내 생각을 검증하고 고쳐 보세요.</p>
           <ol class="cp-lit-list" id="cpLitList"></ol>
         </section>
         <div class="cp-chat" id="cpChat" aria-live="polite"></div>
@@ -445,10 +468,10 @@ html[data-theme="dark"]{--ph0:#8fb6e6;--ph1:#6cc5c0;--ph2:#e0b463;--ph3:#c3a2ec}
 
 <script src="js/common.js?v=20261124"></script>
 <script src="/assets/js/research-help-model.js?v=20261129"></script>
-<script src="js/weeks.js?v=20261129l"></script>
-<script src="js/report.js?v=20261129e"></script>
+<script src="js/weeks.js?v=20261214a"></script>
+<script src="js/report.js?v=20261214a"></script>
 <script src="js/glossary.js?v=20261129b"></script>
 <script src="js/glossary-ui.js?v=20261129b"></script>
-<script src="js/concept.js?v=20261129m"></script>
+<script src="js/concept.js?v=20261214a"></script>
 </body>
 </html>

@@ -274,7 +274,7 @@
     ps.forEach(function (s, i) {
       var key = clean(s.name); T.elems[key] = T.elems[key] || { el: '', src: '' };
       var e = T.elems[key], li = document.createElement('li'); li.className = 'tm-elem';
-      li.innerHTML = '<h3><span></span></h3><label>이 단계를 설명하는 / 이 단계에 필요한 학습 요소</label><textarea></textarea><label>찾아본 근거 (개인 학습 06의 논문, 아래 용어사전, 수업 자료 등)</label><textarea class="src"></textarea>';
+      li.innerHTML = '<h3><span></span></h3><label>이 단계를 설명하는 / 이 단계에 필요한 학습 요소</label><textarea></textarea><label>찾아본 근거 (개인 학습 4단계의 논문, 아래 용어사전, 수업 자료 등)</label><textarea class="src"></textarea>';
       li.querySelector('h3 span').textContent = String(i + 1).padStart(2, '0');
       li.querySelector('h3').appendChild(document.createTextNode(s.name));
       var a = li.querySelectorAll('textarea');
@@ -288,7 +288,7 @@
   }
   function renderLit() {
     var ul = $('tmLit'); ul.innerHTML = '';
-    (WEEKS[wk - 1].steps[5].lit || []).forEach(function (L) { var li = document.createElement('li'); li.textContent = L.concept + ' — ' + L.apa; ul.appendChild(li); });
+    (WEEKS[wk - 1].steps[3].lit || []).forEach(function (L) { var li = document.createElement('li'); li.textContent = L.concept + ' — ' + L.apa; ul.appendChild(li); });
   }
   var gloss = null;
   function teamText() {
