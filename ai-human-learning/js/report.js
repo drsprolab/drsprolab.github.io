@@ -71,7 +71,7 @@
     var rels = M.text != null ? relLines(M.text.split('\n')) : M.steps ? flowRels(M.steps, M.extras) : relLines(mc.text != null ? mc.text.split('\n') : mine(w, 4));
     var fin = stage(w, 4).finishedAt || stage(w, 3).finishedAt;
     return {
-      final: F, steps: M.text != null ? null : (M.steps || null), extras: M.extras || [], mcMode: M.mode || 'text',
+      final: F, explain: M.explain || '', topic: W.topic, steps: M.text != null ? null : (M.steps || null), extras: M.extras || [], mcMode: M.mode || 'text',
       w: w, title: W.title, output: W.output, name: name(), date: fmtDate(fin),
       first: mine(w, 0)[0] || '', def: F ? F.def : last(mine(w, 3)), rels: rels,
       img: M.mode === 'sketch' ? ((mc.sketch && mc.sketch.png) || '') : M.mode === 'upload' ? (mc.upload || '') : M.mode === 'text' ? '' : ((mc.sketch && mc.sketch.png) || mc.upload || ''), mcText: rels.join('\n'),
@@ -90,6 +90,19 @@
     return RHM.renderText(norm).then(function (r) { return r.svg ? RHM.svgToPng(r.svg) : ''; }).catch(function () { return ''; });
   }
 
+  // 이번 주차의 물음 세 가지에 대한 나의 답 (도식 + 도식 설명 포함). 화면 미리 보기와 PDF가 같은 HTML을 쓴다.
+  function answerHTML(F, topic, png, explain, title) {
+    var h = [];
+    h.push('<div class="rp-sec"><div class="rp-k">나의 답 · ' + esc(title || topic) + '</div>');
+    h.push('<div class="rp-qa"><div class="rp-q">1. 내가 생각하는 ' + esc(topic) + '이란 무엇인가?</div><div class="rp-box em"><p><b>' + para(F.def) + '</b></p></div></div>');
+    h.push('<div class="rp-qa"><div class="rp-q">2. ' + esc(topic) + '이 일어나는 데 필요한 요소는 무엇인가?</div><div class="rp-defs"><div class="rp-box"><div class="rp-k">꼭 필요한 요소</div><p>' + para(F.elems) + '</p></div><div class="rp-box"><div class="rp-k">가장 먼저 오는 요소와 이유</div><p>' + para(F.first) + '</p></div></div></div>');
+    h.push('<div class="rp-qa"><div class="rp-q">3. ' + esc(topic) + '은 어떤 과정으로 일어나는가?</div><div class="rp-box"><p>' + para(F.proc) + '</p></div>' +
+      (png ? '<img class="rp-img" src="' + png + '" alt="나의 과정 도식">' : '') + '</div>');
+    if (explain) h.push('<div class="rp-qa"><div class="rp-q">4. 내 경험과 성찰로 도식을 설명하면?</div><div class="rp-box em"><p>' + para(explain) + '</p></div></div>');
+    h.push('</div>');
+    return h.join('');
+  }
+
   // 화면·PDF 공용 요약 HTML
   function summaryHTML(d, png, opts) {
     opts = opts || {};
@@ -97,18 +110,12 @@
     h.push('<div class="rp-head"><div class="rp-eyebrow">DET0000 AI와 인간의 학습 · ' + d.w + '주차 학습 요약</div>');
     h.push('<h3 class="rp-title">' + esc(d.title) + '</h3>');
     h.push('<div class="rp-meta"><span>학습자 <b>' + esc(d.name || '이름 없음') + '</b></span><span>' + esc(d.date) + '</span><span>결과물: ' + esc(d.output) + '</span></div></div>');
-    if (d.final) {
-      var F = d.final;
-      h.push('<div class="rp-sec"><div class="rp-k">나의 최종 개념 · ' + esc(d.title) + '</div><div class="rp-box em"><p><b>' + para(F.def) + '</b></p></div>' +
-        '<div class="rp-defs" style="margin-top:8px"><div class="rp-box"><div class="rp-k">꼭 필요한 요소</div><p>' + para(F.elems) + '</p></div>' +
-        '<div class="rp-box"><div class="rp-k">가장 먼저 오는 요소와 이유</div><p>' + para(F.first) + '</p></div>' +
-        '<div class="rp-box"><div class="rp-k">학습이 일어나는 과정</div><p>' + para(F.proc) + '</p></div></div></div>');
-    }
+    if (d.final) h.push(answerHTML(d.final, d.topic, png, d.explain, d.title));
     h.push('<div class="rp-change"><div class="rp-box"><div class="rp-k">처음 생각 · 01 경험 떠올리기</div><p>' + para(d.first || '—') + '</p></div>' +
       '<div class="rp-arrow" aria-hidden="true">→</div>' +
       '<div class="rp-box em"><div class="rp-k">나의 정의 · 04 사고 검증</div><p>' + para(d.def || '—') + '</p></div></div>');
     h.push('<div class="rp-sec"><div class="rp-k">나의 개념 도식 · 05 도식화</div>');
-    if (png) h.push('<img class="rp-img" src="' + png + '" alt="나의 개념 도식">');
+    if (png && !d.final) h.push('<img class="rp-img" src="' + png + '" alt="나의 개념 도식">');
     if (d.rels.length) h.push('<ul class="rp-rels">' + d.rels.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>');
     if (!png && !d.rels.length) h.push('<p class="rp-muted">도식이 아직 없습니다.</p>');
     h.push('</div>');
@@ -167,5 +174,5 @@
   }
 
   window.AIHLReport = { esc: esc, para: para, name: name, weekDone: weekDone, weekData: weekData, diagramPng: diagramPng,
-    summaryHTML: summaryHTML, teamText: teamText, pdfOpts: pdfOpts, loadH2P: loadH2P, relLines: relLines, flowEl: flowEl, flowRels: flowRels, stage: stage, pdf: pdf, copy: copy, fmtDate: fmtDate };
+    summaryHTML: summaryHTML, answerHTML: answerHTML, teamText: teamText, pdfOpts: pdfOpts, loadH2P: loadH2P, relLines: relLines, flowEl: flowEl, flowRels: flowRels, stage: stage, pdf: pdf, copy: copy, fmtDate: fmtDate };
 })();

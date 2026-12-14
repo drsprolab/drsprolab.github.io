@@ -35,3 +35,6 @@
 .rp-defs .rp-box p { font-size: 13px; }
 @media (max-width: 640px) { .rp-change { grid-template-columns: 1fr; } .rp-arrow { transform: rotate(90deg); justify-self: center; } }
 @media print { body.rp-print { margin: 0; } .rp-step, .rp-box { break-inside: avoid; } }
+
+.rp-qa { margin: 0 0 14px; }
+.rp-q { font-size: 14px; font-weight: 600; margin: 0 0 6px; color: var(--rp-ink, inherit); }
