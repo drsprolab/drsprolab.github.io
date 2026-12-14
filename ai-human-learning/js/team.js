@@ -18,6 +18,7 @@
   function topic() { return WEEKS[wk - 1].topic; }
   function tx(s) { return String(s || '').replace(/○○/g, topic()); }
 
+  var SYNC = window.AIHLSync ? window.AIHLSync.get() : null;   // 실시간 공유(Firebase 또는 시험용 demo). 없으면 이 브라우저에만 저장
   var team = get('aihl-team', null), wk = 1, T = null;
   try { wk = Math.min(3, Math.max(1, +localStorage.getItem('aihl-team-week') || 1)); } catch (e) { /* 무시 */ }
   function tkey() { return 'aihl-team2-w' + wk; }
@@ -26,7 +27,106 @@
     T.inputs = T.inputs || {}; T.kw = T.kw || {}; T.change = T.change || {}; T.grow = T.grow || {}; T.model = T.model || {}; T.ai = T.ai || {};
     if (!T.proc || !T.proc.length) T.proc = [{ name: '', desc: '' }, { name: '', desc: '' }, { name: '', desc: '' }];
   }
-  function saveT() { set(tkey(), T); if (typeof renderStepCards === 'function' && T) renderStepCards(); }
+  function saveT() { set(tkey(), T); if (typeof renderStepCards === 'function' && T) renderStepCards(); pushSoon(); }
+
+  // ═══ 실시간 공유 ═══
+  // T의 값을 ‘경로 → 값’으로 풀어 바뀐 것만 서버에 합쳐 쓴다(필드 단위, 같은 칸이 아니면 서로 덮어쓰지 않는다).
+  var live = { unsub: [], sent: {}, timer: null, pending: false, renderPending: false, hb: null, presence: [], blobSig: '' };
+  var MAPS = ['inputs', 'kw', 'change', 'grow'], SCALARS = ['diff', 'how', 'def', 'modelDesc'];
+  function leaves(t) {
+    var out = {};
+    MAPS.forEach(function (m) { Object.keys(t[m] || {}).forEach(function (i) { out[m + '.' + i] = t[m][i]; }); });
+    SCALARS.forEach(function (k) { if (t[k] != null) out[k] = t[k]; });
+    out['proc'] = (t.proc || []).map(function (r) { return { name: r.name || '', desc: r.desc || '' }; });
+    if (t.model) { if (t.model.text != null) out['model.text'] = t.model.text; if (t.model.tab) out['model.tab'] = t.model.tab; }
+    Object.keys(t.ai || {}).forEach(function (k) { out['ai.' + k] = t.ai[k]; });
+    return out;
+  }
+  function nest(flat) { var o = {}; Object.keys(flat).forEach(function (p) { var parts = p.split('.'), c = o; parts.slice(0, -1).forEach(function (k) { c = c[k] = c[k] || {}; }); c[parts[parts.length - 1]] = flat[p]; }); return o; }
+  function setPath(t, p, v) { var parts = p.split('.'), c = t; parts.slice(0, -1).forEach(function (k) { if (!c[k] || typeof c[k] !== 'object') c[k] = {}; c = c[k]; }); c[parts[parts.length - 1]] = v; }
+  function online() { return !!(SYNC && team && team.code); }
+  function pushSoon() {
+    if (!online() || !T) return;
+    clearTimeout(live.timer); live.timer = setTimeout(pushNow, 500);
+  }
+  function pushNow() {
+    if (!online() || !T) return;
+    var cur = leaves(T), diff = {}, n = 0;
+    Object.keys(cur).forEach(function (p) { var sig = JSON.stringify(cur[p]); if (live.sent[p] !== sig) { diff[p] = cur[p]; live.sent[p] = sig; n++; } });
+    if (n) SYNC.setWeek(team.code, wk, nest(diff)).then(function () { connState(true); }, function () { connState(false); });
+    pushBlob();
+  }
+  function blobOf() { var m = T.model || {}; return { sketch: (m.sketch && m.sketch.png) || '', upload: m.upload || '' }; }
+  function pushBlob() {
+    var b = blobOf(), sig = (b.sketch.length + ':' + b.upload.length);
+    if (sig === live.blobSig) return;
+    live.blobSig = sig;
+    if (b.sketch.length > 900000 || b.upload.length > 900000) { alert('그림이 너무 커서 팀원에게 공유하지 못했어요. 글로 쓰는 도식을 쓰거나 더 작은 사진을 올려 주세요.'); return; }
+    SYNC.setBlob(team.code, wk, b).then(null, function () { connState(false); });
+  }
+  function connState(ok) { var c = $('tmConn'); if (!c) return; c.hidden = !online(); c.className = 'tm-conn ' + (ok ? 'on' : 'off'); c.textContent = ok ? '● 실시간 공유 중' : '● 연결 확인 중…'; }
+  function mergeRemote(data) {
+    var changed = false, flat = {};
+    (function walk(o, pre) { Object.keys(o || {}).forEach(function (k) { var v = o[k], p = pre ? pre + '.' + k : k; if (v && typeof v === 'object' && !Array.isArray(v) && (MAPS.indexOf(k) >= 0 && !pre || k === 'model' && !pre || k === 'ai' && !pre)) walk(v, p); else flat[p] = v; }); })(data, '');
+    Object.keys(flat).forEach(function (p) {
+      var sig = JSON.stringify(flat[p]); if (live.sent[p] === sig) return;
+      live.sent[p] = sig; setPath(T, p, flat[p]); changed = true;
+    });
+    return changed;
+  }
+  function typing() { var a = document.activeElement; return !!(a && /^(TEXTAREA|INPUT)$/.test(a.tagName) && $('tmLearn') && $('tmLearn').contains(a)); }
+  function renderSoon() {
+    set(tkey(), T);
+    if (typing()) { live.renderPending = true; return; }
+    live.renderPending = false; renderAll(false);
+  }
+  document.addEventListener('focusout', function () { setTimeout(function () { if (live.renderPending && !typing()) { live.renderPending = false; renderAll(false); } }, 250); });
+  function stopLive() { live.unsub.forEach(function (u) { try { u(); } catch (e) { /* 무시 */ } }); live.unsub = []; clearInterval(live.hb); live.sent = {}; live.blobSig = ''; }
+  function startLive() {
+    stopLive();
+    if (!online()) { connState(false); var c = $('tmConn'); if (c) c.hidden = true; return; }
+    var first = true, w = wk;
+    live.unsub.push(SYNC.subscribeWeek(team.code, wk, function (data, isLocal, err) {
+      if (w !== wk) return;
+      if (err) { connState(false); return; }
+      connState(true);
+      if (isLocal) return;
+      if (first) {
+        first = false;
+        if (!Object.keys(data || {}).length) { pushNow(); return; }   // 서버가 비어 있으면 이 브라우저의 기록으로 채운다
+        // 처음 받은 서버 값으로 맞추되, 서버에 없는 내 기록은 올린다
+        var had = JSON.stringify(leaves(T));
+        mergeRemote(data); pushNow();
+        if (had !== JSON.stringify(leaves(T))) renderSoon();
+        return;
+      }
+      if (mergeRemote(data)) renderSoon();
+    }));
+    live.unsub.push(SYNC.subscribeBlob(team.code, wk, function (b) {
+      if (w !== wk || !b) return;
+      var sig = ((b.sketch || '').length + ':' + (b.upload || '').length); if (sig === live.blobSig) return;
+      live.blobSig = sig; T.model = T.model || {};
+      if (b.sketch) T.model.sketch = { png: b.sketch }; if (b.upload) T.model.upload = b.upload;
+      set(tkey(), T); showImg('sketch', T.model.sketch && T.model.sketch.png); showImg('upload', T.model.upload); renderSum();
+    }));
+    live.unsub.push(SYNC.subscribePresence(team.code, function (list) { live.presence = list; renderPresence(); }));
+    beat(); live.hb = setInterval(beat, 20000);
+  }
+  var STEPNAME = {};
+  function beat() { if (!online() || team.me == null) return; SYNC.setPresence(team.code, team.me, { name: team.members[team.me] || '', step: curStep, wk: wk, ts: Date.now() }).then(null, function () { /* 무시 */ }); }
+  function renderPresence() {
+    var box = $('tmPresence'); if (!box) return;
+    if (!online()) { box.hidden = true; return; }
+    box.hidden = false; box.innerHTML = '';
+    var now = Date.now();
+    team.members.forEach(function (name, i) {
+      var p = live.presence.filter(function (x) { return String(x.id) === String(i); })[0], on = p && now - p.ts < 50000;
+      var s = document.createElement('span'); s.className = 'p' + (on ? ' on' : '');
+      s.textContent = name + (i === team.me ? ' (나)' : '') + (on ? ' · ' + (p.wk !== wk ? p.wk + '주차 ' : '') + (SEC[p.step] ? SEC[p.step].n + ' ' + SEC[p.step].ko : p.step === 'sum' ? '요약' : '') : ' · 접속 안 함');
+      box.appendChild(s);
+    });
+  }
+  setInterval(renderPresence, 15000);
 
   // ── 팀 구성 ──
   function memberRow(v) {
@@ -38,31 +138,88 @@
   }
   function showSetup() {
     $('tmSetup').hidden = false; $('tmLearn').hidden = true;
+    $('tmSetupTabs').hidden = !SYNC; $('tmWhoNew').hidden = !SYNC; $('tmCodeNew').hidden = !SYNC;
+    if (SYNC && !$('tmNewCode').value) $('tmNewCode').value = window.AIHLSync.newCode();
+    $('tmSetupNote').textContent = SYNC ? '새 팀을 만들면 팀 코드가 생깁니다. 팀원들은 그 코드로 들어와 같은 화면에서 함께 작업해요.' : '팀 이름과 팀원 두 명 이상의 이름을 적어야 팀 학습을 시작할 수 있습니다.';
+    setSetupTab('new');
     $('tmTeamName').value = team ? team.team : '';
     $('tmMembers').innerHTML = '';
     var ms = team ? team.members.slice() : [R.name()];
     while (ms.length < 3) ms.push('');
     ms.forEach(memberRow);
+    fillMe(team && team.me != null ? team.me : 0);
     $('tmTeamName').focus();
   }
-  $('tmAddMember').addEventListener('click', function () { if ($('tmMembers').children.length < 8) memberRow(''); });
+  function fillMe(sel) {
+    var ms = [].map.call($('tmMembers').querySelectorAll('input'), function (i) { return clean(i.value); }), o = $('tmMeSelect'); o.innerHTML = '';
+    ms.forEach(function (m, i) { if (!m) return; var op = document.createElement('option'); op.value = i; op.textContent = m; o.appendChild(op); });
+    if (sel != null) o.value = sel;
+  }
+  $('tmMembers').addEventListener('input', function () { if (SYNC) fillMe($('tmMeSelect').value); });
+  function setSetupTab(t) {
+    $('tmTab-new').setAttribute('aria-selected', t === 'new' ? 'true' : 'false'); $('tmTab-join').setAttribute('aria-selected', t === 'join' ? 'true' : 'false');
+    $('tmSetupForm').hidden = t !== 'new'; $('tmJoinForm').hidden = t !== 'join';
+    if (t === 'join') { $('tmJoinWho').hidden = true; $('tmJoinBtn').textContent = '팀 코드 확인'; $('tmJoinMsg').textContent = ''; $('tmJoinCode').focus(); joinInfo = null; }
+  }
+  $('tmTab-new').addEventListener('click', function () { setSetupTab('new'); });
+  $('tmTab-join').addEventListener('click', function () { setSetupTab('join'); });
+  $('tmAddMember').addEventListener('click', function () { if ($('tmMembers').children.length < 8) { memberRow(''); if (SYNC) fillMe($('tmMeSelect').value); } });
   $('tmSetupForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var tn = clean($('tmTeamName').value), ms = [].map.call($('tmMembers').querySelectorAll('input'), function (i) { return clean(i.value); }).filter(Boolean);
     var msg = !tn ? '팀 이름을 적어 주세요.' : ms.length < 2 ? '팀원 이름을 두 명 이상 적어 주세요.' : ms.some(function (m) { return m.length < 2; }) ? '팀원 이름을 두 글자 이상 적어 주세요.' : '';
     $('tmSetupMsg').textContent = msg;
     if (msg) return;
-    team = { team: tn, members: ms }; set('aihl-team', team);
-    start();
+    if (!SYNC) { team = { team: tn, members: ms }; set('aihl-team', team); start(); return; }
+    var meName = ($('tmMeSelect').selectedOptions[0] || {}).textContent, me = Math.max(0, ms.indexOf(meName));
+    var code = clean($('tmNewCode').value).toLowerCase(), btn = $('tmSetupBtn');
+    if (!/^[a-z0-9-]{6,20}$/.test(code) || /^-|-$/.test(code)) { $('tmSetupMsg').textContent = '팀 코드는 영문 소문자·숫자·하이픈(-) 6~20자로 적어 주세요.'; $('tmNewCode').focus(); return; }
+    btn.disabled = true;
+    SYNC.getTeam(code).then(function (ex) {
+      if (ex && !(team && team.code === code)) { $('tmSetupMsg').textContent = '이미 쓰고 있는 팀 코드예요. 다른 코드로 바꿔 주세요.'; throw new Error('dup'); }
+      return SYNC.createTeam(code, { team: tn, members: ms, created: Date.now() });
+    }).then(function () {
+      team = { code: code, team: tn, members: ms, me: me }; set('aihl-team', team); start(); alert('팀 코드는 ' + code + ' 입니다. 팀원들에게 알려 주세요. 화면 위쪽에서 다시 볼 수 있어요.');
+    }, function (err) { if (!err || err.message !== 'dup') $('tmSetupMsg').textContent = '팀을 만들지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'; }).then(function () { btn.disabled = false; });
   });
-  $('tmEditTeam').addEventListener('click', showSetup);
+  var joinInfo = null;
+  $('tmJoinForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var msg = $('tmJoinMsg'), code = clean($('tmJoinCode').value).toLowerCase();
+    if (joinInfo) {
+      var pick = $('tmWhoPick').querySelector('[aria-pressed="true"]');
+      if (!pick) { msg.textContent = '나는 누구인지 눌러 주세요.'; return; }
+      team = { code: code, team: joinInfo.team, members: joinInfo.members, me: +pick.getAttribute('data-i') }; set('aihl-team', team); start(); return;
+    }
+    if (!/^[a-z0-9-]{6,20}$/.test(code)) { msg.textContent = '팀 코드를 확인해 주세요. 예: ab3k-9xmq'; return; }
+    $('tmJoinCode').value = code; msg.textContent = '확인하는 중…';
+    SYNC.getTeam(code).then(function (info) {
+      if (!info) { msg.textContent = '이 코드의 팀을 찾지 못했어요. 코드를 다시 확인해 주세요.'; return; }
+      joinInfo = info; msg.textContent = '팀 「' + info.team + '」을 찾았어요. 나는 누구인지 눌러 주세요.';
+      var box = $('tmWhoPick'); box.innerHTML = '';
+      info.members.forEach(function (m, i) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = m; b.setAttribute('data-i', i); b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () { [].forEach.call(box.children, function (x) { x.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', 'true'); });
+        box.appendChild(b);
+      });
+      $('tmJoinWho').hidden = false; $('tmJoinBtn').textContent = '이 팀으로 시작하기';
+    }, function () { msg.textContent = '확인하지 못했습니다. 인터넷 연결을 확인해 주세요.'; });
+  });
+  $('tmEditTeam').addEventListener('click', function () {
+    if (online() && !confirm('이 팀에서 나가 다른 팀을 만들거나 다른 팀 코드로 들어갈까요? (팀의 기록은 서버에 남아 있어요)')) return;
+    if (online()) { stopLive(); team = null; try { localStorage.removeItem('aihl-team'); } catch (e) { /* 무시 */ } }
+    showSetup();
+  });
 
   function start() {
     $('tmSetup').hidden = true; $('tmLearn').hidden = false;
     $('tmTeamShow').textContent = team.team;
     $('tmWhoShow').textContent = '팀원 ' + team.members.join(', ');
+    $('tmCodeBox').hidden = !online(); if (online()) $('tmCode').textContent = team.code;
+    $('tmEditTeam').textContent = online() ? '팀 바꾸기' : '팀 정보 바꾸기';
     selectWeek(wk);
   }
+  $('tmCodeCopy').addEventListener('click', function () { var b = this; R.copy(team.code).then(function () { b.textContent = '복사했어요 ✓'; setTimeout(function () { b.textContent = '복사'; }, 1800); }); });
   function renderWeeks() {
     var nav = $('tmWeeks'); nav.innerHTML = '';
     WEEKS.forEach(function (w) {
@@ -85,15 +242,22 @@
     $('tmGoal').textContent = '팀 학습의 목적 — ' + D.teamGoal;
     [].forEach.call(document.querySelectorAll('[data-does]'), function (p) { p.textContent = tx(SEC[p.getAttribute('data-does')].does); });
     document.querySelector('label[for="tmDef"]').textContent = '우리 팀의 정의 — ' + topic() + '이란 무엇인가?';
+    startLive();
+    renderAll(true);
+    var saved = null; try { saved = localStorage.getItem('aihl-team-step-w' + wk); } catch (e) { /* 무시 */ }
+    if (!saved || !STEPKEYS.some(function (x) { return x.key === saved; })) { saved = 'sum'; for (var i = 0; i < STEPKEYS.length - 1; i++) if (!stepDone(STEPKEYS[i].key)) { saved = STEPKEYS[i].key; break; } }
+    showStep(saved, false);
+  }
+
+  // 화면 전체를 T에서 다시 그린다(서버에서 팀원의 변경이 들어왔을 때도 쓴다)
+  function renderAll(withStep) {
+    if (!T) return;
     renderInputs(); renderKw(); renderProc(); renderLit(); renderAgree();
     count($('tmDef'));
     $('tmModelDesc').value = T.modelDesc || '';
     renderModel(); renderGrow();
     ['kw', 'proc', 'agree', 'final'].forEach(renderAI);
-    renderGloss(); renderSum();
-    var saved = null; try { saved = localStorage.getItem('aihl-team-step-w' + wk); } catch (e) { /* 무시 */ }
-    if (!saved || !STEPKEYS.some(function (x) { return x.key === saved; })) { saved = 'sum'; for (var i = 0; i < STEPKEYS.length - 1; i++) if (!stepDone(STEPKEYS[i].key)) { saved = STEPKEYS[i].key; break; } }
-    showStep(saved, false);
+    renderGloss(); renderSum(); if (!withStep) renderStepCards();
   }
 
   // ── 단계 카드(개인 Conceptualization과 같은 형식): 누르면 그 단계만 보인다 ──
@@ -130,6 +294,7 @@
   }
   function showStep(k, scroll) {
     curStep = k; try { localStorage.setItem('aihl-team-step-w' + wk, k); } catch (e) { /* 무시 */ }
+    beat();
     var idx = 0;
     STEPKEYS.forEach(function (x, i) { $(x.sec).hidden = x.key !== k; if (x.key === k) idx = i; });
     var t = SEC[k];
@@ -479,5 +644,5 @@
   })();
   function pad2(n) { return /^\d$/.test(n) ? '0' + n : n; }
 
-  if (team && team.team && team.members && team.members.length >= 2) start(); else showSetup();
+  if (team && team.team && team.members && team.members.length >= 2 && (!SYNC || team.code)) start(); else showSetup();
 })();

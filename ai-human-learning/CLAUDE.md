@@ -47,3 +47,26 @@
 교수님 지정: 1 팀 아이디어 모으기 → 2 핵심 키워드 공유 → 3 학습 과정 공유(이 개념을 이해하기까지의 과정, 생각의 변화 중심) → 4 팀 의견 조정과 합의 → 5 팀 최종 의견 도식화 → 요약·PDF. 이전의 ‘개인 준비 요소’와 ‘단계별 학습 요소 탐구’는 없앴다(용어사전·SSCI 논문 보기는 4단계로 옮김).
 - weeks.js `team`(key: collect, kw, proc, agree, final), 화면 `team.html` 섹션 tmS1~tmS5, `team.js`. 저장 키 **aihl-team2-w<주차>**(이전 aihl-team-w… 와 분리). 필드: inputs, kw, change(팀원별 생각의 변화), proc(팀 학습 과정), diff·how(갈린 의견·조정 과정), def(합의한 정의), model·modelDesc, grow, ai{kw,proc,agree,final}.
 - 개인 학습 [팀 학습용 복사] 글에 [필요 요소]·[도식 설명]이 추가되었다(report.js teamText). team.js parse()가 [처음 생각]·[나의 정의]·[필요 요소]·[도식 설명]·[핵심 관계]를 읽는다.
+
+## 2026-12-14 팀 학습 실시간 공유(구글 독스처럼)
+- `js/team-sync.js`(어댑터: firebase / demo), `js/firebase-config.js`(`window.AIHL_FB`, 지금은 null = 꺼짐). 설정이 비면 예전처럼 이 브라우저에만 저장한다. 주소에 `?demo`를 붙이면 한 브라우저의 탭끼리 공유되는 시험 모드.
+- 켜는 법(교수님 구글 계정): ① console.firebase.google.com 프로젝트 추가 ② Firestore Database 만들기(리전 asia-northeast3) ③ 규칙에 아래를 게시 ④ 프로젝트 설정 → 웹 앱 추가 → firebaseConfig 값을 `firebase-config.js`에 넣고 푸시.
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /teams/{code} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if request.resource.size < 200000;
+      match /{sub=**} {
+        allow read: if true;
+        allow write: if request.resource.size < 1000000;
+      }
+    }
+  }
+}
+```
+- 팀 코드 = 사실상 비밀번호(로그인 없음). 새 팀을 만들 때 코드를 직접 고칠 수 있다(영문 소문자·숫자·하이픈 6~20자, 중복 불가). 학생 글이 서버(Firestore)에 저장된다 → 연구 윤리·개인정보 확인 필요.
+- 데이터: teams/{코드}(팀 이름·팀원), teams/{코드}/weeks/{주차}(필드 단위 병합), blobs/w{주차}(그림 PNG·사진, 900KB 초과 시 공유 안 함), presence/{팀원 번호}(접속 표시, 20초마다 갱신).
+- 같은 칸을 동시에 고치면 마지막에 쓴 사람이 남는다. 입력 중에는 팀원의 변경이 화면에 바로 덮이지 않고, 입력칸에서 벗어나면 반영된다.

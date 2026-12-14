@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/style.css?v=20261124" />
 <link rel="stylesheet" href="css/components.css?v=20261129b" />
 <link rel="stylesheet" href="css/report.css?v=20261129" />
-<link rel="stylesheet" href="css/team.css?v=20261129i" />
+<link rel="stylesheet" href="css/team.css?v=20261214a" />
 <link rel="stylesheet" href="css/glossary.css?v=20261129c" />
 <style>
 #pw-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:var(--paper,#fff)}
@@ -91,7 +91,21 @@
 
   <section class="tm-setup" id="tmSetup" hidden aria-labelledby="tmSetupTitle">
     <h2 id="tmSetupTitle">팀 이름과 팀원 이름을 적어 주세요</h2>
-    <p>팀 이름과 팀원 두 명 이상의 이름을 적어야 팀 학습을 시작할 수 있습니다.</p>
+    <p id="tmSetupNote">팀 이름과 팀원 두 명 이상의 이름을 적어야 팀 학습을 시작할 수 있습니다.</p>
+    <div class="mc-tabs" id="tmSetupTabs" role="tablist" hidden>
+      <button type="button" role="tab" id="tmTab-new" aria-selected="true">새 팀 만들기</button>
+      <button type="button" role="tab" id="tmTab-join" aria-selected="false">팀 코드로 들어가기</button>
+    </div>
+    <form id="tmJoinForm" hidden novalidate>
+      <label class="tm-lbl" for="tmJoinCode">팀 코드</label>
+      <input id="tmJoinCode" type="text" maxlength="12" placeholder="팀원에게 받은 코드 (예: ab3k-9xmq)" autocomplete="off">
+      <div id="tmJoinWho" hidden>
+        <div class="tm-lbl">나는 누구인가요?</div>
+        <div class="tm-who-pick" id="tmWhoPick"></div>
+      </div>
+      <p class="tm-msg" id="tmJoinMsg" role="alert"></p>
+      <button class="btn btn-primary" type="submit" id="tmJoinBtn">팀 코드 확인</button>
+    </form>
     <form id="tmSetupForm" novalidate>
       <label class="tm-lbl" for="tmTeamName">팀 이름</label>
       <input id="tmTeamName" type="text" maxlength="30" placeholder="예: 3조, 러닝메이트" required>
@@ -99,12 +113,17 @@
       <ol class="tm-members" id="tmMembers"></ol>
       <div class="tm-row-actions"><button type="button" class="btn btn-sm" id="tmAddMember">+ 팀원 추가</button></div>
       <p class="tm-msg" id="tmSetupMsg" role="alert"></p>
-      <button class="btn btn-primary" type="submit">팀 저장하고 시작하기</button>
+      <div class="tm-who-new" id="tmCodeNew" hidden><label class="tm-lbl" for="tmNewCode">팀 코드 — 팀원들이 이 코드로 들어옵니다 (직접 고칠 수 있어요)</label>
+        <input id="tmNewCode" type="text" maxlength="20" autocomplete="off" aria-label="팀 코드">
+        <p class="hint">영문 소문자·숫자·하이픈(-) 6~20자. 코드를 아는 사람은 누구나 이 팀에 들어올 수 있으니, 너무 쉬운 코드는 피하세요.</p></div>
+      <div class="tm-who-new" id="tmWhoNew" hidden><div class="tm-lbl">나는 누구인가요?</div><select id="tmMeSelect" aria-label="나는 누구인가요?"></select></div>
+      <button class="btn btn-primary" type="submit" id="tmSetupBtn">팀 저장하고 시작하기</button>
     </form>
   </section>
 
   <div id="tmLearn" hidden>
-    <div class="tm-teambar"><span>팀 <b id="tmTeamShow"></b></span><span class="tm-who" id="tmWhoShow"></span><button type="button" class="cp-reset" id="tmEditTeam">팀 정보 바꾸기</button></div>
+    <div class="tm-teambar"><span>팀 <b id="tmTeamShow"></b></span><span class="tm-who" id="tmWhoShow"></span><span id="tmCodeBox" hidden>· 팀 코드 <b class="tm-code" id="tmCode"></b> <button type="button" class="cp-reset" id="tmCodeCopy">복사</button></span><span class="tm-conn" id="tmConn" hidden></span><button type="button" class="cp-reset" id="tmEditTeam">팀 정보 바꾸기</button></div>
+    <div class="tm-presence" id="tmPresence" hidden aria-live="polite"></div>
     <nav class="cp-weeks" id="tmWeeks" aria-label="주차 선택"></nav>
     <section class="sec-head" aria-labelledby="tmWkTitle">
       <h2 id="tmWkTitle"></h2>
@@ -213,10 +232,14 @@
 
 <script src="js/common.js?v=20261124"></script>
 <script src="/assets/js/research-help-model.js?v=20261129"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js?v=20261214a"></script>
+<script src="js/team-sync.js?v=20261214a"></script>
 <script src="js/weeks.js?v=20261214d"></script>
 <script src="js/report.js?v=20261214c"></script>
 <script src="js/glossary.js?v=20261129b"></script>
 <script src="js/glossary-ui.js?v=20261129b"></script>
-<script src="js/team.js?v=20261214a"></script>
+<script src="js/team.js?v=20261214c"></script>
 </body>
 </html>
