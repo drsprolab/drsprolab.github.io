@@ -72,7 +72,7 @@ topics: [조직 공정성 (Organizational Justice), 절차 공정성, 예외 허
 <rect class="fw-g" x="16" y="176" width="272" height="64" rx="8"/>
 <text class="fw-l" x="152.0" y="203" text-anchor="middle">동료가 예외를 받아들이기 쉽다</text><text class="fw-s" x="152.0" y="226" text-anchor="middle">Lai et al., 2009</text>
 <rect class="fw-r" x="312" y="176" width="272" height="64" rx="8"/>
-<text class="fw-l" x="448.0" y="198" text-anchor="middle">“저 사람은 되고 나는 안 되는가”</text><text class="fw-l" x="448.0" y="217" text-anchor="middle">라는 질문이 생긴다</text><text class="fw-s" x="448.0" y="234" text-anchor="middle">가상 사례</text>
+<text class="fw-l" x="448.0" y="198" text-anchor="middle">“저 사람은 되고 나는 안 되는가”</text><text class="fw-l" x="448.0" y="217" text-anchor="middle">라는 질문이 생긴다</text>
 <line class="fw-ar" x1="152" y1="240" x2="152" y2="256"/><polygon class="fw-ah" points="147,255 157,255 152,262"/>
 <line class="fw-ar" x1="448" y1="240" x2="448" y2="256"/><polygon class="fw-ah" points="443,255 453,255 448,262"/>
 <rect class="fw-g" x="16" y="262" width="272" height="64" rx="8"/>
@@ -90,7 +90,7 @@ topics: [조직 공정성 (Organizational Justice), 절차 공정성, 예외 허
 <rect class="fw-g" x="16" y="434" width="272" height="64" rx="8"/>
 <text class="fw-l" x="152.0" y="461" text-anchor="middle">예외가 반복되면 원칙을 고친다</text><text class="fw-s" x="152.0" y="484" text-anchor="middle">Leventhal, 1980</text>
 <rect class="fw-r" x="312" y="434" width="272" height="64" rx="8"/>
-<text class="fw-l" x="448.0" y="456" text-anchor="middle">예외가 쌓이고</text><text class="fw-l" x="448.0" y="475" text-anchor="middle">원칙은 그대로 남는다</text><text class="fw-s" x="448.0" y="492" text-anchor="middle">가상 사례</text>
+<text class="fw-l" x="448.0" y="456" text-anchor="middle">예외가 쌓이고</text><text class="fw-l" x="448.0" y="475" text-anchor="middle">원칙은 그대로 남는다</text>
 </svg>
 <figcaption><strong>그림 1.</strong> 예외 요청을 기준으로 처리할 때(왼쪽)와 사람에 따라 처리할 때(오른쪽)의 흐름입니다. 각 칸 아래에 본문에서 근거로 든 연구를 적었습니다. 가상 사례는 04의 예시입니다.</figcaption>
 </figure>
