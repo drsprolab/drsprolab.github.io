@@ -2786,6 +2786,11 @@ div.rhx-tips { padding: 12px 16px; }
 .situ-figure figcaption { margin-top:9px; color:var(--muted); font-size:13px; line-height:1.6; }
 @media (max-width:900px) { .situ-figure .sf-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
 @media (max-width:560px) { .situ-figure .sf-grid { grid-template-columns:1fr; } }
+.bm-figure .sf-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+.bm-figure .sf-card p.sf-ex { margin-top:8px; }
+.bm-figure .sf-card p.sf-lead { font-weight:600; }
+.bm-figure .sf-card p.sf-lead span { display:block; font-size:11px; font-weight:500; color:var(--muted); }
+@media (max-width:900px) { .bm-figure .sf-grid { grid-template-columns:1fr; } }
 .gov-figure .gov-base { margin:0 0 12px; padding:12px 14px; border-radius:10px; background:var(--accent-soft); border:1px solid var(--line); }
 .gov-figure .gov-base-label { font-size:14px; font-weight:700; color:var(--ink); margin-bottom:8px; }
 .gov-figure .gov-base-label span { display:block; font-size:12.5px; font-weight:500; color:var(--muted); margin-top:2px; }
