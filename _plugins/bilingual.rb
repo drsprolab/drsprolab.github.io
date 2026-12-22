@@ -13,6 +13,7 @@ module Bilingual
                    /weekly-insight/deep-research/ /weekly-insight/deep-research/learning-organization-organizational-learning/ /conference/list/
                    /conference/ufhrd-2026/ /conference/asian-ahrd-2026/
                    /conference/kset-2026-2/ /conference/hrd-2026-2/
+                   /conference/hrd-2026-1/
                    /appointment/ /appointment/admin/ /blog/].freeze
 
   def self.dictionary(site)
