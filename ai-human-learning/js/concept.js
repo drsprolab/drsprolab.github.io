@@ -141,6 +141,7 @@
   }
 
   function select(i) {
+    if (busy && i === cur) return;  // 첫 질문을 불러오는 중에 같은 단계 카드를 다시 누르면 질문이 두 번 오지 않게
     cur = i; state = load(wk, i);
     var S = ST()[i], st = WK(wk).steps[i];
     $('cpEyebrow').textContent = wk + '주차 · ' + pad(i + 1) + ' / ' + pad(STAGES.length) + ' · 스캐폴딩: ' + PHASES[S.phase].ko;
@@ -188,6 +189,7 @@
     out.push('[종료 판단] 학생 답이 ' + MIN_TURNS + '개가 되기 전에는 종료 조건을 채웠어도 done을 false로 하고, 학생의 답에서 생각을 한 걸음 더 이어 가게 하는 질문을 한다. (지금 학생 답 ' + nAns + '개)');
     if (cur > 0) out.push('[첫 질문] 이 단계의 첫 질문도 앞 단계에서 학생이 쓴 답의 표현을 짧게 인용해 이어 묻는다.');
     out.push('[답의 길이] 학생은 답마다 ' + MIN_CHARS + '자 이상 써야 한다. 한 단어나 짧은 말로 끝날 질문은 피하고, 생각과 그 이유·장면을 함께 풀어 쓰게 묻는다.');
+    out.push('[질문의 길이] 질문은 세 문장 이내로 짧게 쓴다(학생 말 인용 한 문장 + 묻는 말). 한 번에 하나만 묻고, 조건이나 부탁을 여러 개 덧붙이지 않는다. 앞 단계나 앞 주차 답이 비어 있어도 따로 적으라고 하지 않는다.');
     var prev = [];
     for (var j = 0; j < cur; j++) {
       var a = mine(wk, j);
@@ -441,7 +443,7 @@
   function prefillText() {
     var M = MC(); if (M.text != null) return M.text;
     var m = String(M.sum || '').match(/과정\s*[:：]\s*(.+)/), out = [];
-    if (m) { var ns = m[1].split(/\s*(?:→|->)\s*/).map(function (x) { return x.replace(/[.。]$/, '').trim().slice(0, 22); }).filter(Boolean); for (var i = 0; i + 1 < ns.length; i++) out.push(ns[i] + ' → ' + ns[i + 1] + ' : '); }
+    if (m) { var ns = m[1].split(/\s*(?:→|->)\s*/).map(function (x) { var t = x.replace(/[.。]$/, '').replace(/\s*\(.*$/, '').trim(); if (t.length <= 30) return t; var c = t.slice(0, 30), sp = c.lastIndexOf(' '); return sp > 10 ? c.slice(0, sp) : c; }).filter(Boolean); for (var i = 0; i + 1 < ns.length; i++) out.push(ns[i] + ' → ' + ns[i + 1] + ' : '); }
     return out.join('\n');
   }
 
