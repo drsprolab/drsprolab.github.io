@@ -295,8 +295,25 @@
       li.appendChild(b); ol.appendChild(li);
     });
   }
+  // 이번 주 함께 읽을 Weekly Insight(교수의 글). 지금 단계와 이어진 글은 강조한다.
+  function renderInsights(box, W, curStep, names) {
+    if (!box) return;
+    var L = W.insights || [];
+    box.hidden = !L.length; if (!L.length) return;
+    box.querySelector('[data-n]').textContent = L.length + '편';
+    var ol = box.querySelector('ol'); ol.innerHTML = '';
+    L.slice().sort(function (a, b) { return a.step - b.step; }).forEach(function (x) {
+      var li = document.createElement('li'); if (x.step === curStep) li.className = 'now';
+      var st = document.createElement('span'); st.className = 'st'; st.textContent = ('0' + (x.step + 1)).slice(-2) + ' ' + (names[x.step] || '') + (x.step === curStep ? ' · 지금 단계' : '');
+      var a = document.createElement('a'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = x.t;
+      var why = document.createElement('p'); why.className = 'why'; why.textContent = x.why;
+      var sm = document.createElement('p'); sm.className = 'sum'; sm.textContent = x.sum;
+      li.appendChild(st); li.appendChild(a); li.appendChild(why); li.appendChild(sm); ol.appendChild(li);
+    });
+  }
   function showStep(k, scroll) {
     curStep = k; try { localStorage.setItem('aihl-team-step-w' + wk, k); } catch (e) { /* 무시 */ }
+    renderInsights($('tmIns'), WK(wk), D.team.map(function (t) { return t.key; }).indexOf(k), D.team.map(function (t) { return t.ko; }));
     beat();
     var idx = 0;
     STEPKEYS.forEach(function (x, i) { $(x.sec).hidden = x.key !== k; if (x.key === k) idx = i; });

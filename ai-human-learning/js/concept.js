@@ -109,6 +109,22 @@
     $('cpChat').appendChild(d);
   }
 
+  // 이번 주 함께 읽을 Weekly Insight(교수의 글). 지금 단계와 이어진 글은 강조한다.
+  function renderInsights(box, W, curStep, names) {
+    if (!box) return;
+    var L = W.insights || [];
+    box.hidden = !L.length; if (!L.length) return;
+    box.querySelector('[data-n]').textContent = L.length + '편';
+    var ol = box.querySelector('ol'); ol.innerHTML = '';
+    L.slice().sort(function (a, b) { return a.step - b.step; }).forEach(function (x) {
+      var li = document.createElement('li'); if (x.step === curStep) li.className = 'now';
+      var st = document.createElement('span'); st.className = 'st'; st.textContent = ('0' + (x.step + 1)).slice(-2) + ' ' + (names[x.step] || '') + (x.step === curStep ? ' · 지금 단계' : '');
+      var a = document.createElement('a'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = x.t;
+      var why = document.createElement('p'); why.className = 'why'; why.textContent = x.why;
+      var sm = document.createElement('p'); sm.className = 'sum'; sm.textContent = x.sum;
+      li.appendChild(st); li.appendChild(a); li.appendChild(why); li.appendChild(sm); ol.appendChild(li);
+    });
+  }
   function selectWeek(n) {
     sumFor = 0;
     wk = n; try { localStorage.setItem('aihl-week', String(n)); } catch (e) { /* 무시 */ }
@@ -116,6 +132,7 @@
     $('wkTitle').textContent = n + '주차: ' + W.title;
     $('wkSummary').textContent = W.summary;
     $('wkOutput').textContent = W.output;
+    $('wkStages').textContent = '5단계 · ' + STG(n).map(function (s) { return s.ko; }).join(' → ');
     renderWeeks();
     // 이어서 할 단계: 아직 끝나지 않은 첫 번째 열린 단계
     var i = 0;
@@ -132,7 +149,8 @@
     $('cpGoal').innerHTML = '<strong>목적:</strong> ';
     $('cpGoal').appendChild(document.createTextNode(st.goal));
     $('cpChat').innerHTML = '';
-    renderLit();
+    renderLit(); renderDoc();
+    renderInsights($('wkIns'), WK(wk), cur, STG(wk).map(function (s) { return s.ko; }));
     if (!state.history.length) next(); else state.history.forEach(addMsg);
     // 5단계(도식화): 두 답을 다 썼는데 정리가 없으면(새로고침 등) 정리를 다시 부탁한다
     if (ST()[i].mc && !state.done && !(state.mc && state.mc.sum) && state.history.filter(function (m) { return m.role === 'me'; }).length >= 2) mcNext();
@@ -179,6 +197,7 @@
       prev.push('- ' + r[0] + '주차 ' + pad(r[1]) + ' ' + STG(r[0])[r[1] - 1].ko + ': ' + (a.length ? clip(a.join(' / '), 500) : '(아직 답이 없음 — 학생에게 그때의 생각을 떠올려 적게 한다)'));
     });
     if (prev.length) out.push('[학생이 앞에서 쓴 답 — 학생 화면 오른쪽에도 보인다. 질문에 인용하거나 연결할 수 있다]\n' + prev.join('\n'));
+    var dc = docContext(); if (dc) out.push(dc);
     var lc = litContext(); if (lc) out.push(lc);
     return out.join('\n\n');
   }
@@ -267,6 +286,24 @@
       li.querySelector('.chk').textContent = L.check;
       ol.appendChild(li);
     });
+  }
+  // 단계에 딸린 읽기 자료(예: 4주차 3단계 ‘AI는 어떻게 배우고, 어떻게 답을 만드는가’)
+  function renderDoc() {
+    var x = WK(wk).steps[cur].explain, box = $('cpDoc');
+    box.hidden = !x; if (!x) return;
+    $('cpDocTitle').textContent = x.title; $('cpDocLead').textContent = x.lead;
+    var fl = $('cpDocFlow'); fl.innerHTML = '';
+    (x.flow || []).forEach(function (t, i) { var li = document.createElement('li'); li.textContent = t; fl.appendChild(li); });
+    var pt = $('cpDocParts'); pt.innerHTML = '';
+    (x.parts || []).forEach(function (p) { var d = document.createElement('div'); d.className = 'cp-doc-part'; var h = document.createElement('h4'); h.textContent = p.k; var q = document.createElement('p'); q.textContent = p.t; d.appendChild(h); d.appendChild(q); pt.appendChild(d); });
+    var ul = $('cpDocAsk'); ul.innerHTML = '';
+    (x.ask || []).forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+  }
+  function docContext() {
+    var x = WK(wk).steps[cur].explain;
+    if (!x) return '';
+    return '[학생이 읽는 자료 — 학생 화면에 아래 자료가 함께 보인다. 자료를 되풀이해 설명하지 말고, 학생이 자기 말로 풀게 하며 학생의 경험과 잇게 묻는다. 자료 밖의 기술 설명을 새로 늘어놓지 않는다.]\n' + x.title + '\n흐름: ' + (x.flow || []).join(' → ') + '\n' +
+      (x.parts || []).map(function (p) { return p.k + ': ' + p.t; }).join('\n');
   }
   function litContext() {
     var lit = WK(wk).steps[cur].lit || [];

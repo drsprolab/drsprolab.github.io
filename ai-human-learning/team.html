@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/style.css?v=20261124" />
 <link rel="stylesheet" href="css/components.css?v=20261129b" />
 <link rel="stylesheet" href="css/report.css?v=20261224a" />
-<link rel="stylesheet" href="css/team.css?v=20261224a" />
+<link rel="stylesheet" href="css/team.css?v=20261224c" />
 <link rel="stylesheet" href="css/glossary.css?v=20261129c" />
 <style>
 #pw-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:var(--paper,#fff)}
@@ -131,6 +131,11 @@
     </section>
     <p class="wk-summary" id="tmWkSummary"></p>
     <p class="wk-output"><b>이번 주 결과물:</b> <span id="tmWkOutput"></span></p>
+    <details class="wk-ins" id="tmIns" hidden>
+      <summary>이번 주 함께 읽을 Weekly Insight <span data-n></span></summary>
+      <p class="wk-ins-note">송지훈 교수의 Weekly Insight 가운데 이번 주 주제와 이어지는 글이에요. 글 위에 적힌 단계와 함께 읽으면 좋아요(새 창에서 열려요). 정답을 찾으려 읽기보다 내 생각과 견주어 보세요.</p>
+      <ol></ol>
+    </details>
     <ol class="cp-steps" id="tmSteps"></ol>
     <div class="tm-panel-head" id="tmPanelHead"><div class="eyebrow" id="tmPanelEyebrow"></div></div>
     <p class="tm-goal" id="tmGoal"></p>
@@ -241,10 +246,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js?v=20261214b"></script>
 <script src="js/team-sync.js?v=20261214a"></script>
-<script src="js/weeks.js?v=20261224a"></script>
+<script src="js/weeks.js?v=20261224c"></script>
 <script src="js/report.js?v=20261224a"></script>
 <script src="js/glossary.js?v=20261129b"></script>
 <script src="js/glossary-ui.js?v=20261129b"></script>
-<script src="js/team.js?v=20261224a"></script>
+<script src="js/team.js?v=20261224c"></script>
 </body>
 </html>

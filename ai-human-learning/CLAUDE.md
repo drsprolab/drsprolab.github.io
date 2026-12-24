@@ -80,3 +80,5 @@ service cloud.firestore {
 - 코드: 주차는 `WK(no)`로 찾는다(배열 순번 아님). 단계는 `STG(no)`(주차의 stages). 저장 키 **aihl-v3-w<주차>-s<1~5>**, **aihl-v3-w<주차>-mc**(예전 1~3주차 기록 aihl-v2와 섞이지 않게).
 - 개인 요약의 [팀 학습용 복사] 버튼은 지웠다(팀 학습 연계는 9·14주차에만). 팀 페이지는 9·14주차만 보이고(`team.html?w=9`), [내가 지금까지 쓴 개인 학습 기록 보기](이 브라우저 기록, 팀원에게 공유 안 됨)와 [내 개인 학습 불러오기](focus 주차의 report.teamText)를 준다. Conceptualization 주차 카드에서 9·14주차는 점선 카드로 팀 페이지에 링크.
 - PDF 5종은 build.py가 새 구조로 만든다(SOLO/TEAMW, 주차별 stages, fig_weeks 두 줄 흐름). 수업 구성안 31쪽.
+- 단계 읽기 자료: `steps[i].explain`({title, lead, flow[], parts[{k,t}], ask[]}) → 화면 `#cpDoc`, AI 프롬프트에도 들어감(docContext). 4주차 3단계 ‘AI는 어떻게 배우고, 어떻게 답을 만드는가’, 6주차 4단계 ‘AI에 의존하면 어떤 일이 생기는가’(교수님 요청).
+- 주차 `insights[]`({t,url,sum,step,why}): 교수님 Weekly Insight 가운데 주차 주제에 꼭 맞는 글만(교수님: "억지로 연결하지 말 것"). 3·4·12주차는 맞는 글이 없어 비워 둠. sum은 글의 front matter summary 그대로. 화면 `#wkIns`/`#tmIns`, 지금 단계의 글은 강조.

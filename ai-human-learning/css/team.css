@@ -233,3 +233,17 @@ button.cp-step:hover{border-color:var(--accent)}
 .tm-mine-wk .st{font-size:12px;color:var(--muted)}
 .tm-mine-wk.empty .t{color:var(--muted);font-weight:400}
 .tm-mine-body{margin-top:10px}
+
+/* 이번 주 함께 읽을 Weekly Insight */
+.wk-ins{margin:10px 0 16px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.wk-ins>summary{cursor:pointer;padding:11px 14px;font-weight:600;font-size:15px}
+.wk-ins>summary span{font-weight:400;font-size:13px;color:var(--muted);margin-left:6px}
+.wk-ins-note{margin:0 14px 8px;font-size:13.5px;color:var(--muted)}
+.wk-ins ol{list-style:none;margin:0;padding:0 14px 12px;display:grid;gap:8px}
+.wk-ins li{padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.wk-ins li.now{border-color:var(--ph2);background:var(--tint)}
+.wk-ins .st{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;background:var(--tint);font-size:12px;font-weight:600;color:var(--ph2)}
+.wk-ins li.now .st{background:var(--paper)}
+.wk-ins a{font-weight:600;font-size:14.5px}
+.wk-ins .why{margin:4px 0 0;font-size:13.5px;line-height:1.65}
+.wk-ins .sum{margin:4px 0 0;font-size:13px;line-height:1.6;color:var(--muted)}
