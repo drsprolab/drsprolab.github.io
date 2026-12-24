@@ -331,6 +331,24 @@ def phase_table():
             + ''.join(rows) + '</tbody></table>')
 
 
+def week_purpose(w):
+    team = w.get('type') == 'team'
+    c = PHC[3] if team else PHC[0]
+    if team:
+        flow = ' → '.join(t['ko'] for t in TM)
+    else:
+        flow = ' → '.join(x['ko'] for x in w['stages'])
+    reads = []
+    for i, st in enumerate(w.get('steps') or []):
+        if st.get('explain'): reads.append(f"{i + 1}단계 읽기 자료 「{st['explain']['title'].replace('읽어 보기 · ', '')}」")
+    if w.get('insights'): reads.append('Weekly Insight ' + ' · '.join(f"「{x['t'].split(':')[0]}」" for x in w['insights']))
+    rd = f'<div class="wp-r"><b>함께 읽을 자료</b><span>{e(" / ".join(reads))}</span></div>' if reads else ''
+    return f'''<div class="wp" style="border-left-color:{c}"><div class="wp-h"><span style="color:{c}">{w['no']}주차{' · 팀 학습' if team else ''}</span> {e(w['title'])}</div>
+<div class="wp-p"><b>목적</b><span>{e(w['purpose'])}</span></div>
+<div class="wp-r"><b>학습 흐름</b><span>{e(flow)}</span></div>
+<div class="wp-r"><b>결과물</b><span>{e(w.get('teamOutput') or w['output'])}</span></div>{rd}</div>'''
+
+
 def week_page(wk):
     rows = []
     for i, st in enumerate(wk['steps']):
@@ -339,6 +357,8 @@ def week_page(wk):
         if st.get('refs'):
             refs = '<div class="ref">끌어오는 답: ' + ', '.join(f"{a}주차 {b:02d}" for a, b in st['refs']) + '</div>'
         first = st['script'][0].replace('\n', ' ')
+        if st.get('explain'):
+            refs += f'<div class="ref">읽기 자료: {e(st["explain"]["title"].replace("읽어 보기 · ", ""))} (' + ' · '.join(e(x['k'].split(' — ')[0]) for x in st['explain']['parts']) + ')</div>'
         rows.append(f'''<tr><td class="no" style="color:{c}">{s['no']:02d}</td>
 <td><b>{e(s['ko'])}</b><span class="chip" style="background:{PHS[s['phase']]};color:{c}">{e(PH[s['phase']]['ko'])}</span></td>
 <td><b>{e(st['q'])}</b><div class="first">{e(first)}</div>{refs}</td>
@@ -346,6 +366,7 @@ def week_page(wk):
     return f'''<section class="page">
 <div class="eyebrow">6. 주차별 문답 설계 (개인 학습)</div>
 <h2>{wk['no']}주차 · {e(wk['title'])}</h2>
+<p class="out"><b>목적</b> {e(wk['purpose'])}</p>
 <p class="out"><b>결과물</b> {e(wk['output'])}</p>
 <p class="out"><b>이번 주의 물음</b> {e(' · '.join(wk.get('qs') or []))}</p>
 <table class="tbl wk"><thead><tr><th></th><th>문답 단계</th><th>핵심 질문 · AI의 첫 질문</th><th>AI가 확인할 사항</th><th>단계 종료 조건</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
@@ -358,6 +379,10 @@ CSS = f'''
 body {{ margin: 0; font-family: "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif; color: {INK}; font-size: 10.2pt; line-height: 1.62; word-break: keep-all; -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
 .page {{ break-after: page; }}
 .page:last-child {{ break-after: auto; }}
+.wp {{ border-left: 4px solid; padding: 6px 10px 7px; margin: 0 0 8px; background: #fafbfc; break-inside: avoid; }}
+.wp-h {{ font-weight: 600; font-size: 11.2pt; margin-bottom: 3px; }}
+.wp-p, .wp-r {{ font-size: 9pt; line-height: 1.55; display: grid; grid-template-columns: 78px 1fr; }}
+.wp b {{ color: {MUTED}; font-weight: 600; }}
 .eyebrow {{ font-family: "IBM Plex Mono", monospace; font-size: 8.2pt; letter-spacing: .12em; text-transform: uppercase; color: {PHC[0]}; margin-bottom: 4px; }}
 h1 {{ font-size: 25pt; line-height: 1.28; margin: 0 0 8px; letter-spacing: -.01em; }}
 h2 {{ font-size: 16pt; margin: 0 0 8px; line-height: 1.35; }}
@@ -499,9 +524,12 @@ pages.append(f'''<section class="page">
 <h2>개인 학습 9개 주차와 팀 학습 2개 주차</h2>
 <p class="lead">1부(2~9주차)는 인간의 학습에서 출발해 AI의 학습, 함께 학습, 그 한계를 거쳐 내가 생각하는 협력학습에 이르고, 9주차에 팀의 협력학습으로 모은다. 2부(11~14주차)는 개인을 넘어 조직학습으로 넓히고, 14주차에 팀이 AI를 활용한 조직학습 모델을 설계한다. 개인 학습 주차는 모두 5단계지만 2~4단계는 주차 목적에 맞게 짰다. 앞 주차에서 세운 정의와 과정은 다음 주차 질문의 기준으로 다시 꺼내 쓴다.</p>
 <figure>{fig_weeks()}<figcaption><b>그림 5. 한 학기의 흐름.</b> 실선 상자는 개인 학습, 점선 상자는 팀 학습 주차다. AI는 앞 주차의 답을 인용해 질문한다.</figcaption></figure>
-<table class="tbl"><thead><tr><th>주차</th><th>주제</th><th>결과물</th></tr></thead><tbody>
-{''.join(f'<tr><td><b>{w["no"]}주차</b>{" · 팀" if w.get("type") == "team" else ""}</td><td>{e(w["title"])}</td><td>{e(w["output"])}</td></tr>' for w in WK)}
-</tbody></table>
+</section>
+<section class="page">
+<div class="eyebrow">5. 주차 구성 · 주차별 수업 제목과 목적</div>
+<h2>주차별 수업 제목과 목적</h2>
+<p class="lead">개인 학습 주차는 모두 5단계로 진행하되 2~4단계를 주차 목적에 맞게 짰다. 9·14주차는 팀 학습 주차다. 1·8·10·15·16주차(오리엔테이션, 중간, 휴강, 현상 분석·기말)는 이 학습 도구 밖에서 진행한다.</p>
+{''.join(week_purpose(w) for w in WK)}
 </section>''')
 
 
@@ -628,6 +656,7 @@ mdoc = f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>팀
 <h3>AI 촉진 질문 쓰는 법</h3>
 <ul class="tips">
 <li>2~5 단계를 열면 맨 위에 AI 질문이 먼저 나옵니다. 팀이 함께 생각하고 이야기한 뒤 칸을 채우고 [다음 질문 받기]를 누르면, AI가 팀이 쓴 내용을 읽고 이어서 묻습니다.</li>
+<li>주차 제목 아래 ‘이번 주 함께 읽을 Weekly Insight’에 팀 토론에 참고할 글이 있어요.</li>
 <li>AI는 답을 알려 주지 않습니다. 팀원 생각의 공통점과 차이를 짚고, 왜 그렇게 보았는지 스스로 확인하게 묻습니다.</li>
 <li>AI에는 팀원 이름이 가지 않습니다(‘팀원 1, 2…’로 보냄). 팀 기록은 팀 코드로 공유되니 코드는 팀원끼리만 나누고, 끝나면 꼭 PDF로 남기세요.</li>
 </ul>
@@ -647,7 +676,7 @@ STEPS_I = [
 midoc = mdoc.replace('<div class="eyebrow" style="color:{c}">'.format(c=PHC[3]), '<div class="eyebrow">').replace('<title>팀 학습 매뉴얼</title>', '<title>개인 학습 매뉴얼</title>').replace('<h1>팀 학습 매뉴얼</h1>', '<h1>개인 학습 매뉴얼</h1>')
 _a = midoc.index('<p class="lead">'); _b = midoc.index('<h3>AI 촉진 질문 쓰는 법</h3>')
 midoc = midoc[:_a] + '<p class="lead">질문에 답하며 스스로 개념을 세우는 활동입니다. 정답을 먼저 배우지 않고, 먼저 내가 생각하고 AI의 질문에 답하며 개념을 세웁니다. 주소: hrdpro.hanyang.ac.kr/ai-human-learning/ → 개인 Conceptualization 탭</p></div>' + ''.join(f'<div class="mstep{" pre" if t in ("시작", "마무리", "오른쪽") else ""}"><div class="tag">{e(t)}</div><div><b>{e(h)}</b><p>{e(d)}</p></div></div>' for t, h, d in STEPS_I) + \
-    '<h3>알아 두면 좋은 것</h3><ul class="tips"><li>단계 카드를 누르면 그 단계로 바로 갈 수 있지만, 1단계부터 차례로 하는 것이 좋아요. [수업 안내 다시 보기]로 안내를 다시 읽을 수 있어요.</li><li>[이 단계 기록 지우고 처음부터], [이번 주차 모든 단계 지우고 다시 작성하기]로 다시 시작할 수 있어요.</li><li>답은 이 브라우저에만 저장됩니다. 끝나면 꼭 PDF로 남기세요.</li></ul>' + \
+    '<h3>알아 두면 좋은 것</h3><ul class="tips"><li>단계 카드를 누르면 그 단계로 바로 갈 수 있지만, 1단계부터 차례로 하는 것이 좋아요. [수업 안내 다시 보기]로 안내를 다시 읽을 수 있어요.</li><li>[이 단계 기록 지우고 처음부터], [이번 주차 모든 단계 지우고 다시 작성하기]로 다시 시작할 수 있어요.</li><li>4주차 3단계와 6주차 4단계에는 질문 위에 ‘읽어 보기’ 자료가 먼저 나와요. 읽고 나서 답하세요.</li><li>주차 제목 아래 ‘이번 주 함께 읽을 Weekly Insight’를 열면 그 주 주제와 이어지는 글을 새 창으로 읽을 수 있어요.</li><li>답은 이 브라우저에만 저장됩니다. 끝나면 꼭 PDF로 남기세요.</li></ul>' + \
     midoc[midoc.index('<div class="foot">'):]
 
 tmp = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(tempfile.mkdtemp()) / 'method.html'
