@@ -150,6 +150,7 @@
     $('cpGoal').appendChild(document.createTextNode(st.goal));
     $('cpChat').innerHTML = '';
     renderLit(); renderDoc();
+    $('cpMapTitle').textContent = procName() + '을 순서대로 작성해 보아요';
     renderInsights($('wkIns'), WK(wk), cur, STG(wk).map(function (s) { return s.ko; }));
     if (!state.history.length) next(); else state.history.forEach(addMsg);
     // 5단계(도식화): 두 답을 다 썼는데 정리가 없으면(새로고침 등) 정리를 다시 부탁한다
