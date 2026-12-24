@@ -2,10 +2,12 @@
  * - 개인: 한 주차 5단계를 마치면 요약을 화면에 보여 주고 PDF로 내려받게 한다.
  * - 팀 학습용 복사: 요약을 [표시]가 붙은 글로 만들어 팀 학습 페이지에 붙여 넣게 한다(팀 페이지가 이 표시로 정의·관계를 읽는다).
  * - PDF는 html2pdf.js(그림으로 찍어 A4 PDF)로 만든다. 불러오지 못하면 인쇄 창(PDF로 저장)으로 대신한다.
- * 데이터: localStorage aihl-v2-w<주차>-s<1~5>(문답), aihl-v2-w<주차>-mc(도식), aihl-name(이름) */
+ * 데이터: localStorage aihl-v3-w<주차>-s<1~5>(문답), aihl-v3-w<주차>-mc(도식), aihl-name(이름) */
 (function () {
   'use strict';
   var D = window.AIHL, STAGES = D.stages, WEEKS = D.weeks;
+  function WK(n) { for (var i = 0; i < WEEKS.length; i++) if (WEEKS[i].no === +n) return WEEKS[i]; return null; }
+  function STG(n) { var w = WK(n); return (w && w.stages) || STAGES; }
   var H2P = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
 
   function get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -13,7 +15,7 @@
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function para(t) { return esc(t).replace(/\n/g, '<br>'); }
   function name() { try { return localStorage.getItem('aihl-name') || ''; } catch (e) { return ''; } }
-  function stage(w, i) { return get('aihl-v2-w' + w + '-s' + (i + 1)) || { history: [], done: false }; }
+  function stage(w, i) { return get('aihl-v3-w' + w + '-s' + (i + 1)) || { history: [], done: false }; }
   function mine(w, i) { return stage(w, i).history.filter(function (m) { return m.role === 'me'; }).map(function (m) { return m.text; }); }
   function last(a) { return a.length ? a[a.length - 1] : ''; }
   function weekDone(w) { for (var i = 0; i < STAGES.length; i++) if (!stage(w, i).done) return false; return true; }
@@ -66,17 +68,17 @@
   }
 
   function weekData(w) {
-    var W = WEEKS[w - 1], mc = get('aihl-v2-w' + w + '-mc') || {};
+    var W = WK(w), mc = get('aihl-v3-w' + w + '-mc') || {};
     var M = stage(w, 4).mc || {}, F = M.final || null;
     var rels = M.text != null ? relLines(M.text.split('\n')) : M.steps ? flowRels(M.steps, M.extras) : relLines(mc.text != null ? mc.text.split('\n') : mine(w, 4));
     var fin = stage(w, 4).finishedAt || stage(w, 3).finishedAt;
     return {
-      final: F, explain: M.explain || '', topic: W.topic, steps: M.text != null ? null : (M.steps || null), extras: M.extras || [], mcMode: M.mode || 'text',
+      final: F, explain: M.explain || '', topic: W.topic, qs: W.qs, steps: M.text != null ? null : (M.steps || null), extras: M.extras || [], mcMode: M.mode || 'text',
       w: w, title: W.title, output: W.output, name: name(), date: fmtDate(fin),
       first: mine(w, 0)[0] || '', def: F ? F.def : last(mine(w, 3)), rels: rels,
       img: M.mode === 'sketch' ? ((mc.sketch && mc.sketch.png) || '') : M.mode === 'upload' ? (mc.upload || '') : M.mode === 'text' ? '' : ((mc.sketch && mc.sketch.png) || mc.upload || ''), mcText: rels.join('\n'),
       lit: W.steps[3].lit || [],
-      stages: STAGES.map(function (S, i) { return { no: pad(i + 1), ko: S.ko, q: W.steps[i].q, answers: mine(w, i) }; })
+      stages: STG(w).map(function (S, i) { return { no: pad(i + 1), ko: S.ko, q: W.steps[i].q, answers: mine(w, i) }; })
     };
   }
 
@@ -91,12 +93,13 @@
   }
 
   // 이번 주차의 물음 세 가지에 대한 나의 답 (도식 + 도식 설명 포함). 화면 미리 보기와 PDF가 같은 HTML을 쓴다.
-  function answerHTML(F, topic, png, explain, title) {
+  function answerHTML(F, topic, png, explain, title, qs) {
     var h = [];
+    qs = qs || ['내가 생각하는 ' + topic + '이란 무엇인가?', topic + '이 일어나는 데 필요한 요소는 무엇인가?', topic + '은 어떤 과정으로 일어나는가?'];
     h.push('<div class="rp-sec"><div class="rp-k">나의 답 · ' + esc(title || topic) + '</div>');
-    h.push('<div class="rp-qa"><div class="rp-q">1. 내가 생각하는 ' + esc(topic) + '이란 무엇인가?</div><div class="rp-box em"><p><b>' + para(F.def) + '</b></p></div></div>');
-    h.push('<div class="rp-qa"><div class="rp-q">2. ' + esc(topic) + '이 일어나는 데 필요한 요소는 무엇인가?</div><div class="rp-defs"><div class="rp-box"><div class="rp-k">꼭 필요한 요소</div><p>' + para(F.elems) + '</p></div><div class="rp-box"><div class="rp-k">가장 먼저 오는 요소와 이유</div><p>' + para(F.first) + '</p></div></div></div>');
-    h.push('<div class="rp-qa"><div class="rp-q">3. ' + esc(topic) + '은 어떤 과정으로 일어나는가?</div><div class="rp-box"><p>' + para(F.proc) + '</p></div>' +
+    h.push('<div class="rp-qa"><div class="rp-q">1. ' + esc(qs[0]) + '</div><div class="rp-box em"><p><b>' + para(F.def) + '</b></p></div></div>');
+    h.push('<div class="rp-qa"><div class="rp-q">2. ' + esc(qs[1]) + '</div><div class="rp-defs"><div class="rp-box"><div class="rp-k">꼭 필요한 요소</div><p>' + para(F.elems) + '</p></div><div class="rp-box"><div class="rp-k">가장 먼저 오는 요소와 이유</div><p>' + para(F.first) + '</p></div></div></div>');
+    h.push('<div class="rp-qa"><div class="rp-q">3. ' + esc(qs[2]) + '</div><div class="rp-box"><p>' + para(F.proc) + '</p></div>' +
       (png ? '<img class="rp-img" src="' + png + '" alt="나의 과정 도식">' : '') + '</div>');
     if (explain) h.push('<div class="rp-qa"><div class="rp-q">4. 내 경험과 성찰로 도식을 설명하면?</div><div class="rp-box em"><p>' + para(explain) + '</p></div></div>');
     h.push('</div>');
@@ -110,7 +113,7 @@
     h.push('<div class="rp-head"><div class="rp-eyebrow">DET0000 AI와 인간의 학습 · ' + d.w + '주차 학습 요약</div>');
     h.push('<h3 class="rp-title">' + esc(d.title) + '</h3>');
     h.push('<div class="rp-meta"><span>학습자 <b>' + esc(d.name || '이름 없음') + '</b></span><span>' + esc(d.date) + '</span><span>결과물: ' + esc(d.output) + '</span></div></div>');
-    if (d.final) h.push(answerHTML(d.final, d.topic, png, d.explain, d.title));
+    if (d.final) h.push(answerHTML(d.final, d.topic, png, d.explain, d.title, d.qs));
     h.push('<div class="rp-change"><div class="rp-box"><div class="rp-k">처음 생각 · 01 경험 떠올리기</div><p>' + para(d.first || '—') + '</p></div>' +
       '<div class="rp-arrow" aria-hidden="true">→</div>' +
       '<div class="rp-box em"><div class="rp-k">나의 정의 · 04 사고 검증</div><p>' + para(d.def || '—') + '</p></div></div>');
@@ -131,6 +134,8 @@
   }
 
   // 팀 학습용 복사 글: 팀 페이지가 [나의 정의], [핵심 관계] 표시로 읽는다
+  // 이 브라우저에 그 주차 개인 학습 기록이 있는가(9·14주차 팀 학습에서 내 기록을 보여 줄 때)
+  function hasWeek(w) { for (var i = 0; i < STAGES.length; i++) if (stage(w, i).history.length) return true; return false; }
   function teamText(w) {
     var d = weekData(w);
     return ['■ AI와 인간의 학습 · ' + w + '주차 · ' + (d.name || '이름 없음'),
@@ -176,5 +181,5 @@
   }
 
   window.AIHLReport = { esc: esc, para: para, name: name, weekDone: weekDone, weekData: weekData, diagramPng: diagramPng,
-    summaryHTML: summaryHTML, answerHTML: answerHTML, teamText: teamText, pdfOpts: pdfOpts, loadH2P: loadH2P, relLines: relLines, flowEl: flowEl, flowRels: flowRels, stage: stage, pdf: pdf, copy: copy, fmtDate: fmtDate };
+    summaryHTML: summaryHTML, answerHTML: answerHTML, teamText: teamText, hasWeek: hasWeek, WK: WK, pdfOpts: pdfOpts, loadH2P: loadH2P, relLines: relLines, flowEl: flowEl, flowRels: flowRels, stage: stage, pdf: pdf, copy: copy, fmtDate: fmtDate };
 })();

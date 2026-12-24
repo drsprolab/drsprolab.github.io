@@ -221,3 +221,15 @@ button.cp-step:hover{border-color:var(--accent)}
 .tm-who-pick button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
 .tm-who-new{margin:10px 0}.tm-who-new select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
 .tm-setup .mc-tabs{margin:12px 0}
+
+/* 9·14주차: 내가 지금까지 쓴 개인 학습 기록 */
+.tm-mine{margin:0 0 18px;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px 14px}
+.tm-mine>summary{cursor:pointer;font-weight:600}
+.tm-mine>summary span{font-weight:400;color:var(--muted);font-size:13px}
+.tm-mine-wk{border-top:1px solid var(--line);padding:8px 0}
+.tm-mine-wk>summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.tm-mine-wk .no{font-family:var(--f-mono);font-size:12px;color:var(--accent)}
+.tm-mine-wk .t{font-weight:600}
+.tm-mine-wk .st{font-size:12px;color:var(--muted)}
+.tm-mine-wk.empty .t{color:var(--muted);font-weight:400}
+.tm-mine-body{margin-top:10px}

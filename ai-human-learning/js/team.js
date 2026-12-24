@@ -8,19 +8,21 @@
 (function () {
   'use strict';
   var ASK_URL = 'https://script.google.com/macros/s/AKfycbz0-YhA73OcU0QqDDUrXS2eIDOd3E6Ij0Wg3m-7ND1Dh2hxiCRSXHXkfP0Ww9ln894c/exec';
-  var D = window.AIHL, WEEKS = D.weeks, R = window.AIHLReport, RHM = window.ResearchHelpModel;
+  var D = window.AIHL, ALLW = D.weeks, WEEKS = ALLW.filter(function (w) { return w.type === 'team'; }), R = window.AIHLReport, RHM = window.ResearchHelpModel;
   var SEC = {}; D.team.forEach(function (t) { SEC[t.key] = t; });
 
   function $(id) { return document.getElementById(id); }
   function get(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { alert('이 브라우저에 저장하지 못했습니다(저장 공간 부족). 그림을 PNG로 내려받아 두세요.'); return false; } }
   function clean(t) { return String(t || '').replace(/\s+/g, ' ').trim(); }
-  function topic() { return WEEKS[wk - 1].topic; }
+  function WK(n) { for (var i = 0; i < ALLW.length; i++) if (ALLW[i].no === +n) return ALLW[i]; return null; }
+  function topic() { return WK(wk).topic; }
   function tx(s) { return String(s || '').replace(/○○/g, topic()); }
 
   var SYNC = window.AIHLSync ? window.AIHLSync.get() : null;   // 실시간 공유(Firebase 또는 시험용 demo). 없으면 이 브라우저에만 저장
-  var team = get('aihl-team', null), wk = 1, T = null;
-  try { wk = Math.min(3, Math.max(1, +localStorage.getItem('aihl-team-week') || 1)); } catch (e) { /* 무시 */ }
+  var team = get('aihl-team', null), wk = WEEKS[0].no, T = null;
+  // 팀 학습 주차(9·14주차)만. 주소의 ?w=9 가 먼저, 없으면 마지막으로 본 주차
+  try { var qw = (location.search.match(/[?&]w=(\d+)/) || [])[1], sw = WK(qw || localStorage.getItem('aihl-team-week')); if (sw && sw.type === 'team') wk = sw.no; } catch (e) { /* 무시 */ }
   function tkey() { return 'aihl-team2-w' + wk; }
   function loadT() {
     T = get(tkey(), {});
@@ -226,7 +228,7 @@
       var b = document.createElement('button'); b.type = 'button'; b.className = 'cp-week';
       if (w.no === wk) b.setAttribute('aria-current', 'true');
       b.innerHTML = '<span class="wn"></span><span class="wt"></span>';
-      b.querySelector('.wn').textContent = w.no + '주차 팀 학습';
+      b.querySelector('.wn').textContent = w.no + '주차 · 팀 학습';
       b.querySelector('.wt').textContent = w.title;
       b.addEventListener('click', function () { selectWeek(w.no); });
       nav.appendChild(b);
@@ -235,13 +237,14 @@
   function selectWeek(n) {
     wk = n; try { localStorage.setItem('aihl-team-week', String(n)); } catch (e) { /* 무시 */ }
     loadT(); renderWeeks();
-    var WW = WEEKS[wk - 1];
+    var WW = WK(wk);
     $('tmWkTitle').textContent = wk + '주차 팀 학습: ' + WW.title;
     $('tmWkSummary').textContent = WW.teamSummary || '';
     $('tmWkOutput').textContent = WW.teamOutput || '';
     $('tmGoal').textContent = '팀 학습의 목적 — ' + D.teamGoal;
     [].forEach.call(document.querySelectorAll('[data-does]'), function (p) { p.textContent = tx(SEC[p.getAttribute('data-does')].does); });
-    document.querySelector('label[for="tmDef"]').textContent = '우리 팀의 정의 — ' + topic() + '이란 무엇인가?';
+    document.querySelector('label[for="tmDef"]').textContent = '우리 팀의 정의 — ' + (WW.defQ || topic() + '이란 무엇인가?');
+    renderMine();
     startLive();
     renderAll(true);
     var saved = null; try { saved = localStorage.getItem('aihl-team-step-w' + wk); } catch (e) { /* 무시 */ }
@@ -334,17 +337,20 @@
     var box = $('tmInputs'); box.innerHTML = '';
     team.members.forEach(function (name, i) {
       var c = document.createElement('div'); c.className = 'tm-input';
-      c.innerHTML = '<h3></h3><textarea placeholder="Conceptualization 요약에서 [팀 학습용 복사]한 내용을 붙여 넣으세요."></textarea><div class="mc-bar"><button type="button" class="btn btn-sm">이 브라우저의 내 학습 불러오기</button><span class="st"></span></div>';
+      c.innerHTML = '<h3></h3><textarea placeholder="[내 개인 학습 불러오기]를 누르거나, 내 생각(정의·필요한 요소·과정)을 직접 적어 주세요."></textarea><div class="mc-bar"><button type="button" class="btn btn-sm">내 개인 학습 불러오기</button><span class="st"></span></div>';
       c.querySelector('h3').textContent = (i + 1) + '. ' + name;
       var ta = c.querySelector('textarea'), st = c.querySelector('.st');
       ta.value = T.inputs[i] || '';
       function status() { var p = parse(ta.value); st.textContent = ta.value.trim() ? (p.def ? '정의를 읽었습니다' + (p.rels.length ? ' · 과정 ' + p.rels.length + '줄' : '') : '[나의 정의]를 찾지 못했습니다') : '아직 비어 있습니다'; st.className = 'st' + (ta.value.trim() && p.def ? ' ok' : ''); }
       ta.addEventListener('input', function () { T.inputs[i] = ta.value; saveT(); status(); renderIdeas(); renderCompare(); renderDefs(); renderGloss(); });
       c.querySelector('button').addEventListener('click', function () {
-        var d = R.weekData(wk);
-        if (!d.def && !d.rels.length) { alert('이 브라우저에는 ' + wk + '주차 개인 학습 기록이 없습니다. Conceptualization에서 먼저 학습하거나, 복사한 글을 붙여 넣어 주세요.'); return; }
-        if (!R.weekDone(wk) && !confirm(wk + '주차 개인 학습을 아직 다 마치지 않았습니다. 지금까지의 답으로 불러올까요?')) return;
-        ta.value = R.teamText(wk); ta.dispatchEvent(new Event('input'));
+        // 이번 팀 학습의 바탕 주차(9주차 → 7주차, 14주차 → 13주차). 그 주차 기록이 없으면 앞선 주차 가운데 가장 최근 것
+        var W = WK(wk), src = [W.focus].concat((W.from || []).slice().sort(function (a, b) { return b - a; })), use = 0;
+        for (var k = 0; k < src.length; k++) { var dk = R.weekData(src[k]); if (dk.def || dk.rels.length) { use = src[k]; break; } }
+        if (!use) { alert('이 브라우저에는 앞선 주차의 개인 학습 기록이 없습니다. Conceptualization에서 먼저 학습하거나, 내 생각을 직접 적어 주세요.'); return; }
+        if (use !== W.focus && !confirm(W.focus + '주차 개인 학습 기록이 없어 ' + use + '주차 기록을 불러옵니다. 괜찮을까요?')) return;
+        if (use === W.focus && !R.weekDone(use) && !confirm(use + '주차 개인 학습을 아직 다 마치지 않았습니다. 지금까지의 답으로 불러올까요?')) return;
+        ta.value = R.teamText(use); ta.dispatchEvent(new Event('input'));
       });
       status(); box.appendChild(c);
     });
@@ -445,15 +451,44 @@
   }
   function renderAgree() {
     $('tmDiff').value = T.diff || ''; $('tmHow').value = T.how || ''; $('tmDef').value = T.def || '';
-    document.querySelector('label[for="tmDef"]').textContent = '합의한 정의 — 우리 팀은 ' + topic() + '이란 무엇이라고 합의했나요?';
+    document.querySelector('label[for="tmDef"]').textContent = '합의한 정의 — ' + (WK(wk).defQ || '우리 팀은 ' + topic() + '이란 무엇이라고 합의했나요?');
     renderDefs();
   }
   $('tmDiff').addEventListener('input', function () { T.diff = this.value; saveT(); renderGloss(); });
   $('tmHow').addEventListener('input', function () { T.how = this.value; saveT(); renderGloss(); });
 
+  // 팀 주차에 함께 볼 문헌: 앞선 개인 학습 주차(litFrom)의 4단계 논문
+  function litList() {
+    var out = [], seen = {};
+    (WK(wk).litFrom || []).forEach(function (n) { var w = WK(n); ((w && w.steps && w.steps[3].lit) || []).forEach(function (L) { if (!seen[L.doi]) { seen[L.doi] = 1; out.push(L); } }); });
+    return out;
+  }
+  // 내가 지금까지 쓴 개인 학습 기록(이 브라우저에만 있다. 팀원에게는 보이지 않는다)
+  function renderMine() {
+    var W = WK(wk), list = $('tmMineList'), n = 0; if (!list) return; list.innerHTML = '';
+    (W.from || []).forEach(function (no) {
+      var w = WK(no); if (!w) return;
+      var has = R.hasWeek(no), done = has && R.weekDone(no); if (has) n++;
+      var d = document.createElement('details'); d.className = 'tm-mine-wk';
+      d.innerHTML = '<summary><span class="no"></span><span class="t"></span><span class="st"></span></summary><div class="rp tm-mine-body"></div>';
+      d.querySelector('.no').textContent = no + '주차' + (no === W.focus ? ' · 이번 팀 학습의 바탕' : '');
+      d.querySelector('.t').textContent = w.title;
+      d.querySelector('.st').textContent = done ? '완료' : has ? '진행 중' : '기록 없음';
+      if (!has) d.classList.add('empty');
+      d.addEventListener('toggle', function () {
+        if (!d.open || d.dataset.drawn) return; d.dataset.drawn = '1';
+        var body = d.querySelector('.tm-mine-body');
+        if (!has) { body.innerHTML = '<p class="rp-muted">이 브라우저에는 ' + no + '주차 개인 학습 기록이 없습니다. 다른 기기에서 학습했다면 그 기기에서 이 페이지를 열어 보세요.</p>'; return; }
+        var dd = R.weekData(no); body.innerHTML = R.summaryHTML(dd, '');
+        R.diagramPng(dd).then(function (png) { if (png) body.innerHTML = R.summaryHTML(dd, png); });
+      });
+      list.appendChild(d);
+    });
+    $('tmMineN').textContent = n ? '· 기록 있는 주차 ' + n + '개' : '· 이 브라우저에 기록 없음';
+  }
   function renderLit() {
     var ul = $('tmLit'); ul.innerHTML = '';
-    (WEEKS[wk - 1].steps[3].lit || []).forEach(function (L) { var li = document.createElement('li'); li.textContent = L.concept + ' — ' + L.apa; ul.appendChild(li); });
+    litList().forEach(function (L) { var li = document.createElement('li'); li.textContent = L.concept + ' — ' + L.apa; ul.appendChild(li); });
   }
   var gloss = null;
   function teamText() {
@@ -572,7 +607,7 @@
     return '합의한 정의: ' + (clean(T.def) || '(비어 있음)') + '\n도식: ' + (clean($('tmModelText').value) || '(없음)') + '\n개념의 확장: ' + team.members.map(function (m, i) { return lab(i) + ' ' + (clean(T.grow[i]) || '(없음)'); }).join(' / ');
   }
   function ask(sec) {
-    var S = SEC[sec], W = WEEKS[wk - 1], ms = members(), w = wk, q = tx(S.q);
+    var S = SEC[sec], W = WK(wk), ms = members(), w = wk, q = tx(S.q);
     T.ai[sec] = T.ai[sec] || [];
     if (!T.ai[sec].length) { T.ai[sec].push(q); saveT(); renderAI(sec); return; }   // 첫 질문은 정해 둔 질문
     var ctx = ['[수업] ' + D.course, '[팀 학습의 목적] ' + D.teamGoal,
@@ -596,7 +631,7 @@
 
   // ── 팀 요약 · PDF ──
   function teamHTML(png) {
-    var W = WEEKS[wk - 1], ms = members(), e = R.esc, p = R.para, h = [], b = board(), ps = procFilled();
+    var W = WK(wk), ms = members(), e = R.esc, p = R.para, h = [], b = board(), ps = procFilled();
     h.push('<div class="rp-head"><div class="rp-eyebrow">DET0000 AI와 인간의 학습 · ' + wk + '주차 팀 학습 요약</div><h3 class="rp-title">' + e(W.title) + '</h3>');
     h.push('<div class="rp-meta"><span>팀 <b>' + e(team.team) + '</b></span><span>' + R.fmtDate() + '</span></div><ul class="rp-team-members">' + team.members.map(function (m) { return '<li>' + e(m) + '</li>'; }).join('') + '</ul></div>');
     h.push('<div class="rp-sec"><div class="rp-k">팀이 합의한 정의 · ' + e(topic()) + '</div><div class="rp-box em"><p><b>' + p(T.def || '—') + '</b></p></div></div>');
