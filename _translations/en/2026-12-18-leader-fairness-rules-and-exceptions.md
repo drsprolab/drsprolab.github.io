@@ -66,7 +66,7 @@ Consider the case where exception requests repeat. If requests increase until mo
 <line class="fw-ar" x1="152" y1="152" x2="152" y2="170"/><polygon class="fw-ah" points="147,169 157,169 152,176"/>
 <line class="fw-ar" x1="448" y1="152" x2="448" y2="170"/><polygon class="fw-ah" points="443,169 453,169 448,176"/>
 <rect class="fw-g" x="16" y="176" width="272" height="64" rx="8"/><text class="fw-l" x="152.0" y="198" text-anchor="middle">Coworkers accept the</text><text class="fw-l" x="152.0" y="217" text-anchor="middle">exception more easily</text><text class="fw-s" x="152.0" y="234" text-anchor="middle">Lai et al., 2009</text>
-<rect class="fw-r" x="312" y="176" width="272" height="64" rx="8"/><text class="fw-l" x="448.0" y="198" text-anchor="middle">“Why them and not me?”</text><text class="fw-l" x="448.0" y="217" text-anchor="middle">questions arise</text><text class="fw-s" x="448.0" y="234" text-anchor="middle">Hypothetical case</text>
+<rect class="fw-r" x="312" y="176" width="272" height="64" rx="8"/><text class="fw-l" x="448.0" y="198" text-anchor="middle">“Why them and not me?”</text><text class="fw-l" x="448.0" y="217" text-anchor="middle">questions arise</text>
 <line class="fw-ar" x1="152" y1="240" x2="152" y2="256"/><polygon class="fw-ah" points="147,255 157,255 152,262"/>
 <line class="fw-ar" x1="448" y1="240" x2="448" y2="256"/><polygon class="fw-ah" points="443,255 453,255 448,262"/>
 <rect class="fw-g" x="16" y="262" width="272" height="64" rx="8"/><text class="fw-l" x="152.0" y="284" text-anchor="middle">Procedure is rated</text><text class="fw-l" x="152.0" y="303" text-anchor="middle">as fairer</text><text class="fw-s" x="152.0" y="320" text-anchor="middle">Lind et al., 1990</text>
@@ -78,12 +78,12 @@ Consider the case where exception requests repeat. If requests increase until mo
 <line class="fw-ar" x1="152" y1="412" x2="152" y2="428"/><polygon class="fw-ah" points="147,427 157,427 152,434"/>
 <line class="fw-ar" x1="448" y1="412" x2="448" y2="428"/><polygon class="fw-ah" points="443,427 453,427 448,434"/>
 <rect class="fw-g" x="16" y="434" width="272" height="64" rx="8"/><text class="fw-l" x="152.0" y="456" text-anchor="middle">Repeated exceptions lead</text><text class="fw-l" x="152.0" y="475" text-anchor="middle">to revising the rule</text><text class="fw-s" x="152.0" y="492" text-anchor="middle">Leventhal, 1980</text>
-<rect class="fw-r" x="312" y="434" width="272" height="64" rx="8"/><text class="fw-l" x="448.0" y="456" text-anchor="middle">Exceptions pile up and</text><text class="fw-l" x="448.0" y="475" text-anchor="middle">the rule stays as it is</text><text class="fw-s" x="448.0" y="492" text-anchor="middle">Hypothetical case</text>
+<rect class="fw-r" x="312" y="434" width="272" height="64" rx="8"/><text class="fw-l" x="448.0" y="456" text-anchor="middle">Exceptions pile up and</text><text class="fw-l" x="448.0" y="475" text-anchor="middle">the rule stays as it is</text>
 </svg>
-<figcaption><strong>Figure 1.</strong> The flow when exception requests are handled by criteria (left) versus by person (right). Under each box is the study the text cites as its basis. The hypothetical case is the example in Section 04.</figcaption>
+<figcaption><strong>Figure 1.</strong> The flow when exception requests are handled by criteria (left) versus by person (right). Under each box is the study the text cites as its basis.</figcaption>
 </figure>
 
-## 05 · Process and Explanation Shape Outcomes
+## 05 · Reactions to Outcomes Depend on Process and Explanation
 
 One summary holds that when the process is fair, members respond better to outcomes, and that organizations benefit when employees feel respected, can voice their opinions, and understand the reasons for decisions (Brockner, 2006). One company in that article spent heavily on a safety net for laid-off employees, but did not explain to its employees why the layoffs were needed or how the targets were chosen, and the notification was delivered clumsily. It is a case in which generous outcomes could not take the place of a fair process.
 
