@@ -23,7 +23,7 @@ module ResearchMap
     technical higher supportive toward always conceptual integrated positive negative
     career developing measurement transformational psychological mutual employees focus group small
     behavior behaviour change openness support complex content emotional influential locus quality
-    systematic improvement firms version country countries
+    systematic improvement firms version country countries human resource resources integrative
   ].freeze
   KOREAN_STOPWORDS = %w[
     연구 분석 관계 영향 효과 관한 대한 미치는 통한 활용 활용한 적용 적용한 중심 중심으로
@@ -78,7 +78,7 @@ module ResearchMap
           patterns.any? { |pattern| pattern.match?(paper['name']) } ||
             metadata[paper['id']].any? { |word| names.include?(normalize(word)) }
         end
-        next if matches.length < 2
+        next if matches.length < (keyword['min_papers'] || 2)
         keyword_node('taxonomy:' + normalize(field['field']) + ':' + normalize(keyword['name']),
                      keyword['en'] || keyword['name'], keyword['name'], fi, matches.map { |paper| paper['id'] },
                      'taxonomy', Array(keyword['also']).dup)

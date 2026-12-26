@@ -44,6 +44,15 @@ class ResearchMapTest < Minitest::Test
     refute_equal added['version'], edited['version']
   end
 
+  def test_taxonomy_keyword_can_opt_in_to_a_single_paper
+    terms = taxonomy
+    terms[0]['keywords'][0]['min_papers'] = 1
+    assert_empty ResearchMap.build([paper('Quiet teams')], terms)['keywords']
+    map = ResearchMap.build([paper('Quiet teams', keywords: ['Leadership'])], terms)
+    assert_equal ['Leadership'], map['keywords'].map { |kw| kw['name'] }
+    assert_equal 1, map['stats']['links']
+  end
+
   def test_titles_exclude_authors_and_journals_without_truncating_abbreviations
     pubs = [
       paper('U.S. workplaces and teams'),

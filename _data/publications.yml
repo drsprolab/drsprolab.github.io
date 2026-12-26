@@ -4,6 +4,7 @@
   citation: "Joo, J., Song, J., & Jang, C. (2026). Traversing longitudinal HR dynamics: Unraveling the reciprocal relationships among the CEO, HR department, and performance. Asia Pacific Journal of Human Resources, 65, e70100. https://doi.org/10.1111/1744-7941.70100"
   new_on: "2026-12-02"
   journal: "Asia Pacific Journal of Human Resources"
+  keywords: ["CEO & Top Management", "Training Effectiveness"]  # 초록 기반
   index:
     - "SSCI"
     - "SCOPUS"
@@ -23,6 +24,7 @@
   citation: "Joo, J., & Song, J. (2026). Beyond control: A phenomenological inquiry into leader and follower micromanagement experiences. Strategy & Leadership. Online published first. https://doi.org/10.1108/SL-06-2026-0269"
   new_on: "2026-12-02"
   journal: "Strategy & Leadership"
+  keywords: ["Micromanagement"]  # 초록 기반
   index:
     - "ESCI"
     - "SCOPUS"
@@ -33,6 +35,7 @@
   citation: "Joo, J., Kim, Y., Lee, R., Oh, S., & Song, J. (2026). Perceived workplace discrimination and its impacts on leaders: Latent class analysis. Strategy & Leadership. Online published first. https://doi.org/10.1108/SL-07-2026-0317"
   new_on: "2026-12-02"
   journal: "Strategy & Leadership"
+  keywords: ["Workplace Discrimination", "Engagement", "Org. Justice"]  # 초록 기반
   index:
     - "ESCI"
     - "SCOPUS"
@@ -43,6 +46,7 @@
   citation: "Shin, Y., Song, J., Choi, S., Cho, Y., Choe, J., & Kim, K. (2026). Exploring group cohesion dynamics and the role of regulation in collaborative problem-solving using multimodal learning analysis. Computers & Education, 256, 105739. https://doi.org/10.1016/j.compedu.2026.105739"
   new_on: "2026-12-03"
   journal: "Computers & Education"
+  keywords: ["Group Cohesion", "Socially Shared Regulation", "Learning Analytics"]  # 초록 기반
   index:
     - "SSCI"
     - "SCOPUS"
@@ -53,6 +57,7 @@
   citation: "김예서, 송지훈 (2026). 조직 냉소주의에 관한 국내 실증연구 메타분석. 기업경영연구, 33(4), 123-149."
   url: "https://doi.org/10.21052/kcmr.2026.33.4.123"
   journal: "기업경영연구"
+  keywords: ["Org. Cynicism", "Org. Justice"]  # 초록 기반
   index:
     - "KCI"
   professor: true
@@ -79,6 +84,7 @@
   citation: "전용찬, 최지수, 황수진, 송지훈 (2026). 과학기술인력의 변혁적 리더십과 재교육필요성 인식 간 관계에서 긍정심리자본의 매개효과: 전문가지향 및 관리자지향 집단 간 비교. 혁신기업연구,11(4),107-127."
   url: "https://doi.org/10.37297/ier.2026.8.11.4.107"
   journal: "혁신기업연구"
+  keywords: ["Structural Equation Modeling (SEM)"]  # 초록 기반
   index:
     - "KCI"
   professor: true
@@ -87,6 +93,7 @@
   month: 6
   citation: "최지수, 손완상, 최순리, 송지훈 (2026). 직무성과에 대한 인식이 심리적 임파워먼트를 매개하여 지식공유에 미치는 영향: 사회적 네트워크의 조절효과. 혁신기업연구, 11(3), 263-292. https://doi.org/10.37297/ier.2026.6.11.3.263"
   journal: "혁신기업연구"
+  keywords: ["Science & Technology Workforce"]  # 초록 기반
   index:
     - "KCI"
   professor: true
@@ -95,6 +102,7 @@
   month: 6
   citation: "최지수, 이룡재, 송지훈 (2026). 임파워링 리더십이 직무열의와 경력정체에 미치는 영향. 인적자원관리연구, 33(2), 89-114. https://doi.org/10.14396/jhrmr.2026.33.2.89"
   journal: "인적자원관리연구"
+  keywords: ["Structural Equation Modeling (SEM)", "Science & Technology Workforce"]  # 초록 기반
   index:
     - "KCI"
   professor: true
@@ -103,6 +111,7 @@
   month: null
   citation: "Joo, J., Kim, D., Song, J. H., & Yoo, M. (2025). Is career development resource always perceived good in SMEs? A comparative analysis of employment. European Journal of Training and Development, 49(7-8), 788-809. https://doi.org/10.1108/ejtd-07-2024-0098"
   journal: "European Journal of Training and Development"
+  keywords: ["Generation Z"]  # 초록 기반
   index:
     - "SCOPUS"
     - "ESCI"
@@ -121,6 +130,7 @@
   month: null
   citation: "Shim, M. J., Kim, S., & Song, J. H. (2025). The influence of team members’ and individual corporate entrepreneurship on unlearning process efficiency. Team Performance Management, 31(7-8), 733-753. https://doi.org/10.1108/tpm-12-2024-0138"
   journal: "Team Performance Management"
+  keywords: ["Unlearning", "Entrepreneurship"]  # 초록 기반
   index:
     - "SCOPUS"
     - "ESCI"
@@ -172,6 +182,7 @@
   month: null
   citation: "김예서, 오선빈, 박성경, 정수정 (2026). 잠재프로파일분석을 활용한 Z세대 근로자 직업가치 유형 탐색. 기업교육과인재연구, 28(2), 1-26. https://doi.org/10.46260/kslp.28.2.1"
   journal: "기업교육과 인재연구"
+  keywords: ["Job Satisfaction"]  # 초록 기반
   index:
     - "KCI"
   professor: false
