@@ -32,8 +32,6 @@ Study 1 (N = 246) compared AI users with an existing large sample (3,543 people)
 
 AI raised scores. Yet only about half of participants (55.28% in Study 1) outperformed AI working alone (mean 13.65). When the authors classified how participants described their own AI use, 58.94% in Study 1 pasted in the question and accepted AI's answer without examining it. Confidence barely differed between questions answered correctly and incorrectly (means of 82.49 and 77.00), meaning people were fairly confident even in wrong answers.
 
-**What to keep in mind · Nature of the evidence:** The task was a multiple-choice logic test requiring no legal knowledge, and participants had to ask the AI at least once per question. That differs from natural work settings. AI literacy was self-reported, and the authors note that the correlations were small and should be interpreted cautiously. They also state explicitly that this study cannot tell us what metacognition does in AI-supported learning.
-
 ## 02 · What It Means That the Dunning-Kruger Effect Disappeared
 
 Kruger and Dunning (1999) showed that people with lower skill overestimate their performance by a large margin, because the ability to recognize a wrong answer is the same ability that makes one good at the task. With AI, this pattern vanished. That sounds like good news, but in their limitations section the authors leave room for another reading: AI may have made participants **similarly capable but similarly unaware of their own performance**. Performance leaned on AI while self-judgment drifted away from performance. This is the point the paper's title refers to: AI makes you smarter, but not wiser.
@@ -65,8 +63,6 @@ Socratic questioning asks learners to examine their reasons through questions in
 3. **Help is sized to the learner.** If hints are layered in steps (a question, a cue, an example) and the tutor moves down only as far as the learner is stuck, the parts the learner can do stay with the learner and only the missing parts are supported. A flow that fades the hints leads directly into "checks without AI."
 4. **There is a case of effects in evidence-based writing.** Wang (2026) reports that, in English argumentative writing by 74 university students, the group that used question-only AI dialogue across several sessions improved in evidence use and counterargument integration compared with the comparison group. No difference was found in claim clarity.
 5. **There is a case where a research-based AI tutor was more efficient than class.** Kestin et al. (2025) report that, in a Harvard physics course, students studying with an AI tutor designed from research learned more in less time than they did in in-class active learning.
-
-**What to keep in mind · Nature of the evidence:** These studies differ in tasks, learners, and measures. None of the literature discussed here directly tests whether an AI tutor combining Socratic questioning and scaffolding raises metacognitive accuracy. Wang (2026) found that the effect of question-based feedback varied by measure, and Kestin et al. (2025) is a study of one course at one school. That learners can give up if questions simply keep coming, and that a rule for stepping down to a hint is needed when they are stuck for long, is also only my design proposal and not a verified result.
 
 > **DrSong's View · From an HRD Perspective**
 >

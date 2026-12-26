@@ -18,7 +18,7 @@ When we judge researchers' development only by their publication count, we can l
 
 This essay draws on commentary and critique about research productivity, a conference panel on AI in academic research, a literature review, and qualitative interviews with 29 HRD researchers and scholar-practitioners.
 
-These sources differ in purpose and method. Bringing them into conversation with a researcher's personal reflections, the essay asks what researchers should study and who they want to become under publication pressure. It offers a perspective and a set of questions, rather than a universal prescription for every discipline or evidence of a causal effect.
+These sources differ in purpose and method. Bringing them into conversation with a researcher's personal reflections, the essay asks what researchers should study and who they want to become under publication pressure.
 </div>
 
 ## 01 · Publishing Is Important. It Is Not the Purpose of Research.
@@ -31,7 +31,7 @@ In a commentary on publication culture in academic surgery, Moris and colleagues
 
 Generative AI can help organize literature, structure ideas, and refine expression. But researchers must continue to judge what they want to know, why a problem matters, and which evidence to accept. If they hand those questions and perspectives to a tool as well, outputs may arrive faster without a comparable accumulation of learning.
 
-The conference panel involving Cha and colleagues considers the productive possibilities of integrating AI into research alongside concerns about cognitive atrophy, declining skills, authorship, and graduate education. This is a discussion of researchers' perspectives and concerns, not an experiment demonstrating these risks. The useful distinction is between tasks that can be delegated and the thinking and verification for which people remain responsible.
+The conference panel involving Cha and colleagues considers the productive possibilities of integrating AI into research alongside concerns about cognitive atrophy, declining skills, authorship, and graduate education. The useful distinction is between tasks that can be delegated and the thinking and verification for which people remain responsible.
 
 > **Jaehong Joo's View · AI as a Way to Take Thinking Further**
 >

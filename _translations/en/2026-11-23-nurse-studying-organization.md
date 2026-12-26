@@ -20,7 +20,6 @@ This essay draws on a synthesis of healthcare teamwork research (Rosen et al., 2
 
 It presents the essay “Why Did a Nurse Choose Educational Technology (HRD) Instead of Nursing?” by Hee Je Yun, a nurse at Seoul National University Hospital and a doctoral student in Educational Technology at Hanyang University, in the Weekly Insight format. Drawing on many years as a nurse, the author connects questions raised at the bedside with research read in graduate school to explain why we need to study organizations.
 
-The cited sources differ in kind: a research synthesis, literature reviews, an experiment, surveys, and qualitative interview studies. The interview studies have small samples and describe particular institutions, so please read the research findings and the author's own field experience as separate things.
 </div>
 
 ## 01 · Why Did a Nurse Come to Educational Technology?

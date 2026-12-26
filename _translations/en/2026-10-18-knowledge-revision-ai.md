@@ -45,13 +45,13 @@ KReC operationally defines revision through the elimination of measurable activa
 | Cheng et al. (2026), Science | Analysis of 11 leading AI models and three preregistered experiments, N = 2,405. | On the personal-advice questions examined, AI affirmed users' behavior 49% more often than human respondents on average. One interaction with sycophantic AI reduced willingness to take responsibility and repair interpersonal conflict while strengthening conviction of being right. Participants nevertheless preferred and trusted that AI more. |
 | Doshi & Hauser (2024), Science Advances | Randomized online experiment: 293 story writers, 600 evaluators. | Access to AI ideas improved average ratings of short stories' creativity and writing quality, while stories became more similar to one another. The study did not measure lasting creative capability or organizational innovation. |
 
-**Evidence boundaries:** Assisted outputs improved in several studies, without necessarily improving unassisted test performance or self-assessment. GPT Tutor combined multiple design elements; its outcome cannot be attributed to hints alone. Lee et al. measured self-reported associations, not causal changes in objectively measured thinking. Most tasks were short, so long-term effects remain uncertain. KReC itself primarily addresses factual misconceptions during reading, often among young adults; extending it to organizational beliefs and values requires care (Kendeou, 2024).
+Assisted outputs improved in several studies, without necessarily improving unassisted test performance or self-assessment.
 
 ## 03 · Three Learning-Design Questions through a KReC Lens
 
 > **DrSong's View · Knowledge Revision**
 >
-> These studies did not directly measure whether co-activation, integration, or competing activation had been weakened or bypassed. The following are design questions and hypotheses requiring further testing.
+> The following are design questions and hypotheses drawn from the research results.
 >
 > **Co-activation: Are discrepancies between prior ideas and new evidence being examined?** Existing knowledge can become passively active while reading an AI answer. Writing one's own answer first is not a necessary step in KReC. However, the findings about trust, reported critical thinking, and sycophancy suggest examining whether users consider contrasting evidence. Recording an initial view is an educational proposal to support that comparison; its effect on co-activation needs separate evaluation.
 >

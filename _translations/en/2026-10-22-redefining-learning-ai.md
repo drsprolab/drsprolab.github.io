@@ -30,8 +30,6 @@ Soderstrom and Bjork (2015) distinguish observable performance during acquisitio
 
 The studies point to different aspects of the distinction. Unrestricted assistance did not ensure unassisted mathematical performance; the tutor's combined hints and teacher-prepared information largely reduced that problem. In the adult experiment, stronger assisted performance coexisted with overestimation. In the clinical study, unassisted detection was lower after AI became routine.
 
-**Evidence boundaries:** The mathematics experiment took place in one school, and the tutor combined several elements. Fernandes et al.'s initial performance comparison used historical data. Budzyń et al. was observational, not randomized, and the authors conclude that exposure *might* reduce unassisted detection. Findings from mathematics, logical reasoning, and endoscopy should not be generalized directly to all work.
-
 ## 02 · Whose Capability Are We Measuring?
 
 The gap is most apparent when learning means what remains inside an individual. Salomon and colleagues (1991) distinguished improved performance **with** a technology from changes remaining **of** its use after the technology is removed. They asked whether intelligence belongs to a person alone or can be a property of a person–machine system. Some of the evidence above concerns retained independent capability; the reasoning experiment instead examines monitoring of assisted performance.

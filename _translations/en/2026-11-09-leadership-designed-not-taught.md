@@ -75,8 +75,6 @@ The same experience does not give everyone the same result. Two people take on t
 
 Training is not meaningless. CCL explains that even though training is only 10% of the whole, well-designed training acts as an amplifier that clarifies and encourages the other 90% of learning. It is a real bonus when leader training is offered as a chance to organize accumulated experience and check one's own thinking.
 
-**What to keep in mind · Nature of the evidence:** The training investment figures come from an industry survey, and the 13% share and the $13 billion annual figure are rough estimates. Beer et al. (2016) is a working paper, and the "10% of programs are effective" figure is one they cite from other research. The 70-20-10 rule is a guideline rather than a precise measurement, and some critics say its empirical support is weak. No study discussed here directly compares experience-centered design with training.
-
 ## 04 · Start by Accepting the Limits of Training
 
 Training can give concepts, language, and a frame for organizing one's thinking. But judgment and trust come only from accumulated experience of failing, adjusting, and looking back. Trying to cover training's limits by adding more training only raises the cost. Beer et al. say training succeeds only when learners' goals align with the training's purpose, bosses and colleagues support the new behavior, and there are chances, time, and budget to apply it. All of these conditions belong to the organizational system. They therefore propose an "inverse logic" in which the organizational system is changed first and individual training comes after.

@@ -15,7 +15,6 @@ Knowledge management is more than storage. It is the systemic and interpersonal 
 
 Lim, Song, and Yoon (2014) outline three generations of knowledge management and conditions for integration with organizational learning. Song and Chermack (2008) examine individual learning and organizational knowledge formation. Edgar and Albright (2023) analyze conceptual problems in knowledge management activities; Edwards and Lönnqvist (2023) identify emerging issues, including AI and false knowledge.
 
-All four are conceptual or theoretical contributions, not empirical tests of organizational learning in generative AI environments. The fourth and “4.5” generations and the idea of less visible organizational learning are extensions proposed in this essay.
 </div>
 
 ## 01 · From Three Generations to a Fourth—and a “4.5”
@@ -39,8 +38,6 @@ Knowledge management connects these processes through systems and human interact
 Generative AI, GitHub, and shared “Second Brain” environments alter the path. Notes and commits enter a common repository immediately; AI retrieves and recombines them to answer another person's question. Individual contributions become part of an organizational information system without necessarily passing through shared interpretation, dialogue, and negotiation.
 
 It would be premature to conclude that learning among people has disappeared. Its location and visibility may have changed. Which note is retrieved, which draft is merged, and which answer becomes the default can be shaped by algorithms. What observers see may be logs and version histories rather than the conversations, disagreements, and negotiations emphasized in classical accounts.
-
-**Evidence boundary:** This diagnosis is an interpretation. None of the four sources directly studies these changes in generative AI collaboration spaces. Edwards and Lönnqvist (2023) identify AI and false knowledge as emerging issues and discuss earlier arguments that AI without knowledge management wastes effort and resources. Lim, Song, and Yoon (2014) also note the scarcity of empirical studies integrating knowledge management, organizational learning, and learning organizations.
 
 > **DrSong's View · Organizational Learning**
 >

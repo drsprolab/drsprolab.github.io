@@ -18,7 +18,7 @@ Niederhoffer, K., Kellerman, G. R., Lee, A., Liebscher, A., Rapuano, K., & Hanco
 
 Niederhoffer et al. (2025) coined the term from joint work by BetterUp Labs and the Stanford Social Media Lab and reported an online survey of 1,150 full-time U.S. desk workers in Harvard Business Review. The follow-up (Niederhoffer et al., 2026) re-analyzes the same data to ask why workslop arises and how it can be reduced.
 
-Both pieces are HBR articles, not journal papers. The survey is self-reported and recall-based, and two of the authors are BetterUp's chief scientist and CEO, whose company took part in the research. This post introduces the figures and claims in the two articles, and my own interpretation is kept to the DrSong Opinion.
+This post introduces the figures and claims in the two HBR articles, and my own interpretation is kept to the DrSong Opinion.
 </div>
 
 ## 01 · What Workslop Is
@@ -38,8 +38,6 @@ The third element is what sets the concept apart. Low quality alone does not mak
 The researchers surveyed 1,150 full-time U.S. desk workers online in September 2025. 40% said they had received workslop in the last month, and resolving each incident took about 2 hours on average. BetterUp estimated this at $186 per employee per month, or $9 million a year for a company of 10,000 people.
 
 Senders were not rare either. According to the follow-up, more than half of respondents admitted sending workslop to colleagues (53% at least sometimes), and 1 in 10 said half or more of the AI-generated work they sent was unhelpful. 41% could recall a specific instance that affected their work. The question wording may differ from the 40% on the research page, but the results are of similar size.
-
-**What to keep in mind · Nature of the evidence:** These figures are self-reported and rest on what respondents recalled. The cost of two hours per incident and $186 a month is an estimate based on survey responses. The sample is U.S. office workers, so it does not transfer directly to organizations elsewhere. And 40% is the share of people who recall receiving workslop, not the share of work products that are workslop.
 
 ## 03 · What Is Going On?
 
@@ -82,8 +80,6 @@ The researchers' response works on three levels: culture, practice, and accounta
 > I think workslop is the cognitive offloading discussed in [my previous post](/en/weekly-insight/2026-11-25-why-ai-enthusiasm-psychology/) (Risko & Gilbert, 2016) spreading between people. Where individual AI use ends with handing the burden of thinking to AI, workslop passes that burden on again to a colleague. This is what the follow-up means when its definition says the cognitive work is offloaded onto the recipient. The sender feels time was saved, but someone else is carrying the cost.
 >
 > Who sees the cost, and how much, is part of the problem too. For the person submitting, the task is recorded as done, while the time the receiver spends is measured by no one. If evaluation and rewards hinge on output volume or on "using AI," this happens more often. An executive quoted in the follow-up describes the same atmosphere, in which AI use and quantity are prized over quality and effectiveness.
->
-> There are limits to this reading. It is my own overlay of the two articles' claims onto the concept of cognitive offloading, not direct evidence that the two are the same phenomenon. The researchers' causal analysis also rests on self-reported surveys, so it shows that unclear directives and overload go with more workslop but not how large each factor is.
 
 ## 04 · What Should HRD Think About, and How?
 

@@ -17,7 +17,6 @@ Reif, J. A., Larrick, R. P., & Soll, J. B. (2025). Evidence of a social evaluati
 
 The Duke University researchers separately examined users' expectations and observers' evaluations in four preregistered online experiments, totaling 4,439 participants. People anticipated appearing lazy and less competent, and observers did evaluate AI users in those terms.
 
-The data came from online convenience samples in scenario-based experiments between March 2024 and February 2025. Whether the same patterns occur in actual workplace appraisal and task allocation remains an open empirical question.
 </div>
 
 ## 01 · What the Four Experiments Found
@@ -43,7 +42,7 @@ Organizations can then face a paradox: people improving productivity with AI con
 
 **The legitimate connection between task and tool matters.** Explicitly stating that generative AI was useful and permitted for the email task removed the suitability difference. A perception of greater laziness nevertheless remained. In the manual task, where AI was not useful, the suitability penalty persisted.
 
-**Evidence boundary:** A supplementary study found that being told most colleagues use AI did not reduce the penalty. Diffusion alone was insufficient. Personal experience and norms legitimizing the use mattered. The moderation by evaluator experience was significant for Study 3's hiring choice; Study 4's hiring recommendation showed the same direction without reaching statistical significance (P = .103).
+A supplementary study found that being told most colleagues use AI did not reduce the penalty. Diffusion alone was insufficient. Personal experience and norms legitimizing the use mattered. The moderation by evaluator experience was significant for Study 3's hiring choice; Study 4's hiring recommendation showed the same direction without reaching statistical significance (P = .103).
 
 ## 04 · Can This Be Understood as Cultural Lag?
 

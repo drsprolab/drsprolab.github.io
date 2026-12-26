@@ -164,8 +164,6 @@ Each definition divides into what it explains well in an AI environment and what
 
 The old definitions illuminate an AI environment only one side at a time. Seen through system-side definitions (Huber, Nonaka's combination, 4I's institutionalization), organizations appear to learn faster than before; seen through person-side definitions (Dewey, Argyris, shared belief), the core scene of learning is emptying out. Raisch and Krakowski (2021) argued that automation and augmentation around AI are intertwined, so pursuing only one of them creates problems, and the same holds for defining learning. If we choose only one side's definition, we cannot see the losses occurring on the other.
 
-**What to keep in mind now · Nature of the evidence:** The table above is my own analysis, applying each source's definition to a generative AI environment. The original authors did not write their definitions with generative AI in mind. Raisch and Krakowski (2021) is also a conceptual paper, and empirical studies showing how organizational learning changes in AI collaboration spaces are still few.
-
 ## 05 · If We Were to Redefine Learning and Knowledge
 
 > **DrSong's View · Defining Learning and Knowledge**

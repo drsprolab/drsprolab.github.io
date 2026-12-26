@@ -42,8 +42,6 @@ Parry et al. (2021) use **organizational cultural lag** to describe organization
 
 **Training alone does not ensure changed practice.** In an eight-week study involving six hospital training professionals, instructional guides and microlearning videos increased knowledge without immediately changing practice. Confidence declined as participants learned more, which the researchers suggest may reflect more discriminating judgment rather than simple failure. They identify tool access, protected learning time, and institutional endorsement as important conditions (Naffi et al., 2026).
 
-**Evidence boundaries:** The HRD sources include small qualitative studies with seventeen and six participants, and conceptual argument without empirical data in Dittmar and Sposato. They indicate issues and possible directions rather than effect magnitudes. This essay uses only the abstract-reported findings for Naffi et al.
-
 ## 04 · Partnership Requires a Culture That Can Sustain It
 
 > **DrSong's View · Organizational Culture**
