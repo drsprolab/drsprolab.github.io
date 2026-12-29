@@ -1072,8 +1072,10 @@ tfoot td { font-weight: 600; border-bottom: 0; }
   .inquiry-actions .solution-btn { font-size: 11px; padding: 9px 8px; }
 }
 
-.inquiry-actions .video-btn { grid-column: 1; grid-row: 2; }
-.video-dialog { width: min(640px, calc(100vw - 32px)); padding: 22px 22px 18px; }
+.inquiry-actions .video-btn { grid-column: 1; grid-row: 2; position: relative; }
+.video-new { position: absolute; top: -7px; right: 14px; padding: 1px 5px 0; border-radius: 4px; background: #e5484d; color: #fff; font-family: var(--f-mono); font-size: 9px; font-weight: 600; letter-spacing: .04em; line-height: 1.4; pointer-events: none; animation: nav-new-blink 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .video-new { animation: none; } }
+.video-dialog { width: min(1280px, calc(100vw - 32px), calc((100vh - 170px) * 16 / 9 + 36px)); max-width: none; max-height: none; padding: 18px 18px 14px; }
 .video-dialog .solution-title { font-size: 18px; }
 .video-dialog .video-done { justify-self: center; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; padding: 8px 28px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: #fff; }
 .video-dialog .video-done:hover { filter: brightness(1.1); }
