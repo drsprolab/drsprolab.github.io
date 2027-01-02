@@ -19,7 +19,7 @@ image:
   <div class="inquiry-actions">
     <button type="button" class="solution-btn" id="admissions-btn" aria-haspopup="dialog" aria-controls="admissions-dialog">대학원진학 및 컨설팅 문의</button>
     <button type="button" class="solution-btn" id="solution-btn" aria-haspopup="dialog" aria-controls="solution-dialog">개인진단 및 조직진단 Solution</button>
-    <button type="button" class="solution-btn video-btn" id="video-btn" aria-haspopup="dialog" aria-controls="video-dialog">Lab 홍보영상<span class="video-new" aria-hidden="true">NEW</span></button>
+    <button type="button" class="solution-btn video-btn" id="video-btn" aria-haspopup="dialog" aria-controls="video-dialog">PRO-AX Lab 소개 영상<span class="video-new" aria-hidden="true">NEW</span></button>
     <a class="solution-link" href="{{ '/blog/' | relative_url }}">(진단도구 활용 예시)</a>
   </div>
   <dialog class="solution-dialog" id="admissions-dialog" aria-labelledby="admissions-dialog-title">
@@ -54,9 +54,9 @@ image:
   <dialog class="solution-dialog video-dialog" id="video-dialog" aria-labelledby="video-dialog-title">
     <button type="button" class="solution-close" id="video-close" aria-label="닫기">×</button>
     <div class="solution-kicker">Lab Video</div>
-    <h2 class="solution-title" id="video-dialog-title">Lab 홍보영상</h2>
-    <video class="lab-video" controls playsinline preload="none" poster="{{ '/assets/videos/lab-intro-poster.jpg' | relative_url }}">
-      <source src="{{ '/assets/videos/lab-intro.mp4' | relative_url }}" type="video/mp4">
+    <h2 class="solution-title" id="video-dialog-title">PRO-AX Lab 소개 영상</h2>
+    <video class="lab-video" controls playsinline preload="none" poster="{{ '/assets/videos/lab-intro-poster.jpg' | relative_url }}?v=20270102">
+      <source src="{{ '/assets/videos/lab-intro.mp4' | relative_url }}?v=20270102" type="video/mp4">
     </video>
     <button type="button" class="video-done" id="video-done">닫기</button>
   </dialog>
