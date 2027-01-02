@@ -1,6 +1,15 @@
 # 논문 목록. professor: 교수 논문 페이지에 표시, lab: 연구실 논문 페이지에 표시
 - year: 2026
   month: 12
+  citation: "서의영, 이나리, 강보경, 송지훈, 정수정 (2026). AI 생성 정보를 학습자는 어떻게 인식하고 검증하는가. 교육정보미디어연구, 32(6), 4635–4660."
+  url: "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003424664"
+  journal: "교육정보미디어연구"
+  index:
+    - "KCI"
+  professor: true
+  lab: true
+- year: 2026
+  month: 12
   citation: "Joo, J., Song, J., & Jang, C. (2026). Traversing longitudinal HR dynamics: Unraveling the reciprocal relationships among the CEO, HR department, and performance. Asia Pacific Journal of Human Resources, 65, e70100. https://doi.org/10.1111/1744-7941.70100"
   new_on: "2026-12-02"
   journal: "Asia Pacific Journal of Human Resources"
